@@ -27,6 +27,8 @@ export interface Pokemon {
   sta: number;
   quick: string[];
   charged: string[];
+  /** Moves only available through Elite TMs or past events (legacy). */
+  elite?: string[];
   released: boolean;
 }
 
@@ -40,7 +42,9 @@ export interface Move {
   category: 'fast' | 'charged';
 }
 
-export type RaidTier = '1' | '3' | '5' | '6' | '7' | 'custom';
+export type RaidTier = '1' | '3' | '4' | '5' | '6' | '7' | 'custom';
+/** How the boss's moveset is treated when ranking attackers. */
+export type BossMovesetMode = 'selected' | 'average' | 'worst';
 export type AdventureEffect = 'none' | 'blade' | 'bash';
 export type WeatherCondition =
   | 'none'
@@ -75,7 +79,9 @@ export interface BattleConfig {
   megaAllyId: string;
   partyPower: number;
   adventureEffect: AdventureEffect;
+  /** 1 = no dodging; 0.25 = dodge every boss charged move (75% less damage, costs time). */
   dodgeBoss: number;
+  bossMovesetMode: BossMovesetMode;
 }
 
 export interface CalculationResult {
@@ -114,7 +120,14 @@ export interface CalculationResult {
   faintsSolo: number;
   faintsTeam: number;
   teamSize: number;
+  /** Solo time including swaps after each faint and relobbies every 6 faints. */
   totalTimeWithRelobby: number;
+  /** Time for the recommended group (each trainer's share + their overhead). */
+  teamTime: number;
+  /** Fraction of the attacker's time spent dodging. */
+  dodgeTimeFraction: number;
+  /** Energy per second the attacker gains from damage taken. */
+  energyFromDamagePerSec: number;
   raidTime: number;
   canSolo: boolean;
   recommended: number;
@@ -133,6 +146,7 @@ export interface MovesetRankEntry {
   chargedEff: number;
   fastSTAB: number;
   chargedSTAB: number;
+  usesElite: boolean;
   isCurrent: boolean;
 }
 
@@ -147,6 +161,10 @@ export type TopCounterSort = 'dps' | 'tdo' | 'er';
 
 export interface TopCounterFilters {
   includeMega: boolean;
+  /** Keep only the best Mega/Primal (a raid party can only have one active). */
+  oneMega: boolean;
+  /** Allow Elite TM / legacy moves. */
+  includeElite: boolean;
   includeShadow: boolean;
   includeUnreleased: boolean;
 }
@@ -156,6 +174,7 @@ export interface TopCounterEntry {
   fastMove: Move;
   chargedMove: Move;
   isShadow: boolean;
+  usesElite: boolean;
   attackerCp: number;
   dps: number;
   tdo: number;

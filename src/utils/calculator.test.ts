@@ -3,8 +3,16 @@ import type { BattleConfig } from '../types/pokemon';
 import {
   CPM_TABLE,
   POKEMON_MAP,
+  BATTLE,
+  attackerRates,
+  bossPressure,
   calculateRaidBattle,
   computeCp,
+  getBossMovesets,
+  getRaidTierInfo,
+  soloTimeline,
+  trainersNeeded,
+  MOVES_MAP,
   getCPM,
   getMegaMultiplier,
   getWeatherMultiplier,
@@ -36,6 +44,7 @@ function machampVsTyranitar(patch: Partial<BattleConfig> = {}): BattleConfig {
     partyPower: 1,
     adventureEffect: 'none',
     dodgeBoss: 1,
+    bossMovesetMode: 'selected',
     ...patch,
   };
 }
@@ -100,7 +109,6 @@ describe('weather boost', () => {
     expect(r.chargedDmg).toBe(147);
     expect(r.fastsNeeded).toBe(6);
     expect(r.cycleTime).toBe(8.5);
-    expect(r.dps).toBeCloseTo((6 * 23 + 147) / 8.5, 10);
   });
 
   it('cloudy weather boosts Fighting moves', () => {
@@ -121,8 +129,11 @@ describe('weather boost', () => {
   it('fog boosts the boss Dark moves but not the Fighting attacker', () => {
     const base = calculateRaidBattle(machampVsTyranitar())!;
     const fog = calculateRaidBattle(machampVsTyranitar({ weather: 'fog' }))!;
-    expect(fog.dps).toBe(base.dps);
+    expect(fog.fastDmg).toBe(base.fastDmg);
+    expect(fog.chargedDmg).toBe(base.chargedDmg);
     expect(fog.bossDps).toBeGreaterThan(base.bossDps);
+    // More damage taken means more energy, so slightly more DPS.
+    expect(fog.dps).toBeGreaterThan(base.dps);
   });
 });
 
@@ -170,7 +181,7 @@ describe('Mega boost', () => {
 
   it('top counters apply the self-boost to Mega attackers', () => {
     const config = machampVsTyranitar();
-    const filters = { includeShadow: false, includeMega: true, includeUnreleased: false };
+    const filters = { includeShadow: false, includeMega: true, oneMega: false, includeElite: true, includeUnreleased: false };
     const list = rankTopCounters(config, filters, 'dps', 40, 2000);
     const lucario = list.find((e) => e.pokemon.id === 'lucario_mega')!;
     expect(lucario).toBeDefined();
@@ -182,5 +193,111 @@ describe('Mega boost', () => {
     })!;
     expect(direct.fastMega).toBe(1.3);
     expect(lucario.dps).toBeCloseTo(direct.dps, 10);
+  });
+});
+
+describe('battle model', () => {
+  const counter = () => MOVES_MAP['COUNTER'];
+  const dynamicPunch = () => MOVES_MAP['DYNAMIC_PUNCH'];
+
+  it('carries leftover energy over (continuous energy model)', () => {
+    // Counter 9 energy / 1.0s, Dynamic Punch 50 energy / 2.5s, no damage taken.
+    const r = attackerRates(counter(), 23, dynamicPunch(), 147, 0, 0);
+    const expected = (23 * 50 + 147 * 9) / (50 * 1 + 9 * 2.5);
+    expect(r.dps).toBeCloseTo(expected, 10);
+    // Higher than the whole-cycle model, which wastes 4 energy per cycle.
+    expect(r.dps).toBeGreaterThan((6 * 23 + 147) / 8.5);
+  });
+
+  it('gains 0.5 energy per HP lost', () => {
+    const calm = attackerRates(counter(), 23, dynamicPunch(), 147, 0, 0);
+    const hit = attackerRates(counter(), 23, dynamicPunch(), 147, 10, 0);
+    expect(hit.energyFromDamage).toBe(5);
+    expect(hit.dps).toBeGreaterThan(calm.dps);
+  });
+
+  it('dodging costs attack time', () => {
+    const r = attackerRates(counter(), 23, dynamicPunch(), 147, 0, 0.1);
+    const full = attackerRates(counter(), 23, dynamicPunch(), 147, 0, 0);
+    expect(r.dps).toBeCloseTo(full.dps * 0.9, 10);
+  });
+
+  it('boss waits 2s on average between moves and uses its charged move half the time', () => {
+    const bite = MOVES_MAP['BITE'];
+    const crunch = MOVES_MAP['CRUNCH'];
+    const p = bossPressure(200, 150, ['Normal'], bite, crunch, 'none', false);
+    const interval = 0.5 * (bite.duration + BATTLE.bossAttackDelay) + 0.5 * (crunch.duration + BATTLE.bossAttackDelay);
+    expect(p.dps).toBeCloseTo((0.5 * p.fastDmg + 0.5 * p.chargedDmg) / interval, 10);
+    const dodged = bossPressure(200, 150, ['Normal'], bite, crunch, 'none', true);
+    expect(dodged.chargedDmg).toBeLessThan(p.chargedDmg);
+    expect(dodged.fastDmg).toBe(p.fastDmg);
+  });
+
+  it('swaps take 1s and relobby only every 6 faints', () => {
+    // 13 Pokémon used = 12 faints = 2 relobbies + 10 swaps.
+    const t = soloTimeline(1300, 10, 100);
+    expect(t.pokemonUsed).toBe(13);
+    expect(t.faints).toBe(12);
+    expect(t.overhead).toBe(10 * BATTLE.swapSeconds + 2 * BATTLE.relobbySeconds);
+    expect(t.total).toBeCloseTo(130 + t.overhead, 10);
+  });
+
+  it('uses each tier timer', () => {
+    expect(getRaidTierInfo('1', 0).timer).toBe(180);
+    expect(getRaidTierInfo('3', 0).timer).toBe(180);
+    expect(getRaidTierInfo('4', 0)).toEqual({ hp: 9000, cpm: 0.79, timer: 300 });
+    expect(getRaidTierInfo('5', 0).timer).toBe(300);
+    expect(getRaidTierInfo('custom', 5000).hp).toBe(5000);
+  });
+
+  it('recommends the smallest group that beats the timer', () => {
+    // 15000 HP at 20 DPS: 750s solo, so 3 trainers (250s each + swaps).
+    const g = trainersNeeded(15000, 20, 600, 300);
+    expect(g.trainers).toBe(3);
+    expect(g.time).toBeLessThanOrEqual(300);
+  });
+
+  it('can solo when the solo time fits the timer', () => {
+    const r = calculateRaidBattle(machampVsTyranitar({ raidTier: '3' }))!;
+    expect(r.raidTime).toBe(180);
+    expect(r.canSolo).toBe(r.totalTimeWithRelobby <= 180);
+    expect(r.canSolo).toBe(r.recommended === 1);
+  });
+
+  it('boss movesets skip Elite TM moves', () => {
+    const mewtwo = POKEMON_MAP['mewtwo'];
+    const sets = getBossMovesets(mewtwo);
+    expect(sets.length).toBeGreaterThan(0);
+    for (const s of sets) {
+      expect(mewtwo.elite ?? []).not.toContain(s.fast.id);
+      expect(mewtwo.elite ?? []).not.toContain(s.charged.id);
+    }
+  });
+});
+
+describe('top counters filters', () => {
+  const config = machampVsTyranitar({ defenderId: 'mewtwo', defType1: 'Psychic', defType2: '', defFastId: 'PSYCHO_CUT', defChargedId: 'PSYCHIC' });
+  const base = { includeShadow: true, includeMega: true, includeUnreleased: false };
+
+  it('keeps at most one Mega when asked', () => {
+    const list = rankTopCounters(config, { ...base, oneMega: true, includeElite: true }, 'er', 40, 40);
+    const megas = list.filter((e) => /_mega|_primal/.test(e.pokemon.id));
+    expect(megas.length).toBeLessThanOrEqual(1);
+  });
+
+  it('drops legacy moves when Elite TM moves are excluded', () => {
+    const list = rankTopCounters(config, { ...base, oneMega: false, includeElite: false }, 'er', 40, 40);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((e) => !e.usesElite)).toBe(true);
+  });
+
+  it('average over boss movesets differs from the selected moveset', () => {
+    const filters = { ...base, oneMega: false, includeElite: true };
+    const sel = rankTopCounters(config, filters, 'dps', 40, 5);
+    const avg = rankTopCounters({ ...config, bossMovesetMode: 'average' }, filters, 'dps', 40, 5);
+    const worst = rankTopCounters({ ...config, bossMovesetMode: 'worst' }, filters, 'tdo', 40, 5);
+    expect(avg.length).toBe(5);
+    expect(worst.length).toBe(5);
+    expect(avg.map((e) => e.tdo)).not.toEqual(sel.map((e) => e.tdo));
   });
 });

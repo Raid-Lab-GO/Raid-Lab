@@ -31,7 +31,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
   const chargedEffInfo = formatLocalizedEffectiveness(result.chargedEff, locale);
 
   const soloProgressPct = Math.min(100, (result.totalTimeWithRelobby / result.raidTime) * 100);
-  const teamTotalTime = result.bossHp / Math.max(result.dps * result.teamSize, 0.01);
+  const teamTotalTime = result.teamTime;
 
   const attackerName = localizePokemonName(result.attacker.name, locale);
   const defenderName = localizePokemonName(result.defender.name, locale);
@@ -239,6 +239,16 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             value={`${result.totalTimeWithRelobby.toFixed(1)}s`}
           />
           <MetricRow label={t.bossDpsLabel} value={`${result.bossDps.toFixed(1)}`} />
+          <MetricRow
+            label={t.energyFromDamageLabel}
+            value={`${result.energyFromDamagePerSec.toFixed(2)}/s`}
+          />
+          {result.dodgeTimeFraction > 0 && (
+            <MetricRow
+              label={t.dodgeTimeLabel}
+              value={`${(result.dodgeTimeFraction * 100).toFixed(1)}%`}
+            />
+          )}
         </div>
       </div>
 
@@ -298,7 +308,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            {t.partyShort}: {config.partyPower}×
+            {t.partyShort}: {Number(config.partyPower.toFixed(2))}×
           </span>
           {config.adventureEffect !== 'none' && (
             <>
@@ -311,7 +321,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           )}
           <span aria-hidden="true">·</span>
           <span>
-            {t.dodgeShort}: {config.dodgeBoss === 0.25 ? t.yesDodge : t.no}
+            {t.dodgeShort}: {config.dodgeBoss < 1 ? t.yesDodge : t.no}
           </span>
         </div>
 

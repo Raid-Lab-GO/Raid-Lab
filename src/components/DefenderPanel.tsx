@@ -23,7 +23,7 @@ interface DefenderPanelProps {
   onChange: (patch: Partial<BattleConfig>) => void;
 }
 
-const RAID_TIER_IDS: RaidTier[] = ['1', '3', '5', '6', '7', 'custom'];
+const RAID_TIER_IDS: RaidTier[] = ['1', '3', '4', '5', '6', '7', 'custom'];
 
 export const DefenderPanel: React.FC<DefenderPanelProps> = ({
   defender,

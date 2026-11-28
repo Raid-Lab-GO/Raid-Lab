@@ -97,6 +97,7 @@ export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({
   const palette: Record<string, [string, string]> = {
     '1': ['#F472B6', '#FB7185'],
     '3': ['#FACC15', '#F97316'],
+    '4': ['#C084FC', '#7C3AED'],
     '5': ['#38BDF8', '#1D4ED8'],
     '6': ['#A855F7', '#EC4899'],
     '7': ['#F59E0B', '#DC2626'],

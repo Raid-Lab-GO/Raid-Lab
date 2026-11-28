@@ -326,9 +326,14 @@ async function main() {
       for (const m of swap.add) (isQuick(m) ? quick : charged).push(m);
       notes.formChangeMoves.push({ id, added: [...swap.add].map((m) => resolveMove(m, id)), replaced: [...swap.remove].map((m) => resolveMove(m, id)) });
     }
+    // Elite TM moves: in the game master's elite lists, not the regular ones.
+    const elite = expandMoves([...(s.eliteQuickMove ?? []), ...(s.eliteCinematicMove ?? [])], id);
+    const regular = new Set(expandMoves([...(s.quickMoves ?? []), ...(s.cinematicMoves ?? [])], id));
     return {
       quick: expandMoves(quick, id),
       charged: expandMoves(charged, id).filter((m) => !SHADOW_ONLY_NOISE.has(m)),
+      elite: elite.filter((m) => !regular.has(m)),
+      _regular: regular,
     };
   };
 
@@ -388,6 +393,7 @@ async function main() {
       sta: p.baseStats.hp,
       quick: expandMoves(p.fastMoves, p.speciesId),
       charged: expandMoves(p.chargedMoves, p.speciesId).filter((m) => !SHADOW_ONLY_NOISE.has(m)),
+      elite: expandMoves([...(p.legacyMoves ?? []), ...(p.eliteMoves ?? [])], p.speciesId),
       released: typeof p.released === 'boolean' ? p.released : false,
     };
   };
@@ -415,6 +421,11 @@ async function main() {
     }
     const extra = expandMoves([...(p.legacyMoves ?? []), ...(p.eliteMoves ?? [])], entry.id)
       .filter((m) => !SHADOW_ONLY_NOISE.has(m));
+    // Legacy/elite per PvPoke counts as elite unless today's game master
+    // movepool teaches it normally.
+    const elite = new Set(entry.elite ?? []);
+    for (const m of extra) if (!entry._regular?.has(m)) elite.add(m);
+    entry.elite = [...elite];
     const added = [];
     for (const m of extra) {
       const list = moves.get(m)?.category === 'fast' ? entry.quick : entry.charged;
@@ -484,7 +495,15 @@ async function main() {
       }
     }
   }
-  const pokemonList = [...out.values()].sort((a, b) => a.id.localeCompare(b.id));
+  const pokemonList = [...out.values()]
+    .map(({ _regular, elite, ...e }) => {
+      const learnable = new Set([...e.quick, ...e.charged]);
+      const kept = [...new Set(elite ?? [])].filter((m) => learnable.has(m)).sort();
+      // Keep `released` last and only write `elite` when there is one.
+      const { released: rel, ...rest } = e;
+      return kept.length ? { ...rest, elite: kept, released: rel } : { ...rest, released: rel };
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));
   const movesList = [...moves.values()]
     .sort((a, b) => a.id.localeCompare(b.id));
 

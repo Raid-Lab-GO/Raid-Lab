@@ -103,7 +103,8 @@ function createInitialConfig(): BattleConfig {
     megaAllyId: '',
     partyPower: 1,
     adventureEffect: 'none',
-    dodgeBoss: 0.25,
+    dodgeBoss: 1,
+    bossMovesetMode: 'selected',
   };
 }
 

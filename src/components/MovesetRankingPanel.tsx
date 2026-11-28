@@ -4,6 +4,7 @@ import type { MovesetRankEntry, Pokemon } from '../types/pokemon';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
+import { isEliteMove } from '../utils/calculator';
 
 interface MovesetRankingPanelProps {
   attacker: Pokemon;
@@ -93,6 +94,14 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                         <span className="font-semibold text-slate-900 dark:text-white">
                           {item.fastMove.name}
                         </span>
+                        {isEliteMove(attacker, item.fastMove.id) && (
+                          <span
+                            className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                            title={t.eliteMoveTooltip}
+                          >
+                            {t.eliteBadge}
+                          </span>
+                        )}
                         {item.fastSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
                             STAB
@@ -106,6 +115,14 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                         <span className="font-semibold text-slate-900 dark:text-white">
                           {item.chargedMove.name}
                         </span>
+                        {isEliteMove(attacker, item.chargedMove.id) && (
+                          <span
+                            className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                            title={t.eliteMoveTooltip}
+                          >
+                            {t.eliteBadge}
+                          </span>
+                        )}
                         {item.chargedSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
                             STAB
