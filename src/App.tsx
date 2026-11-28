@@ -1,3 +1,4 @@
+// Root component: owns the BattleConfig, the saved team and comparisons, asks the engine for results and switches between the tabs.
 import { useEffect, useMemo, useState } from 'react';
 import type { BattleConfig, ComparisonSnapshot, Pokemon, SavedTeamPokemon, TopCounterEntry } from './types/pokemon';
 import {

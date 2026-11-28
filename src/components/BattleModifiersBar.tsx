@@ -1,3 +1,4 @@
+// Battle modifiers card: weather, friendship, Mega ally boost, Party Power, adventure effects and dodging.
 import React from 'react';
 import { Ban, Cloud, CloudFog, CloudRain, CloudSun, Shield, Snowflake, Sun, Wind } from 'lucide-react';
 import type { AdventureEffect, BattleConfig, WeatherCondition } from '../types/pokemon';

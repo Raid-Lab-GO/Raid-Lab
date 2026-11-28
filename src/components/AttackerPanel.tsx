@@ -1,3 +1,4 @@
+// Simulator tab, left card: the attacker, its level, IVs, moves and shadow bonus.
 import React from 'react';
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon } from '../types/pokemon';

@@ -1,3 +1,4 @@
+// One row of the Top Counters table: Pokémon, best moveset, DPS, ER, TDO, time to win and actions.
 import React from 'react';
 import { ArrowRight, BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import type { Move, Pokemon, TopCounterEntry, TopCounterSort } from '../../types/pokemon';

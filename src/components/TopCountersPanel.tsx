@@ -1,3 +1,4 @@
+// Top Counters tab: ranks every Pokémon against the boss (deferred, since it is the heaviest computation) with saved filters and search.
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, X } from 'lucide-react';
 import type {

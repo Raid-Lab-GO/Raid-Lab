@@ -1,3 +1,4 @@
+// Compare tab: results pinned from the simulator, side by side.
 import React from 'react';
 import { BookmarkPlus, Layers, Trash2 } from 'lucide-react';
 import type { ComparisonSnapshot } from '../types/pokemon';

@@ -1,3 +1,4 @@
+// Badge for legacy (Elite TM) moves.
 import React from 'react';
 import { TRANSLATIONS, type Locale } from '../../i18n/translations';
 

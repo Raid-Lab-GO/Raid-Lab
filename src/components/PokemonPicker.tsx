@@ -1,3 +1,4 @@
+// Searchable Pokémon dropdown with type filters, used for both the attacker and the boss.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Pokemon, PokemonType } from '../types/pokemon';

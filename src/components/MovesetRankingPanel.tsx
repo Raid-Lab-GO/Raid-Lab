@@ -1,3 +1,4 @@
+// Movesets tab: every moveset of the current attacker ranked against the boss.
 import React from 'react';
 import { ArrowRight, CheckCircle2, Trophy } from 'lucide-react';
 import type { MovesetRankEntry, Pokemon } from '../types/pokemon';
