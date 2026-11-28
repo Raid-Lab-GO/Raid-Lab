@@ -1,0 +1,36 @@
+# ai-memory marker (https://github.com/akitaonrails/ai-memory, docs/marker-file.md).
+# Read by the ai-memory hooks on the developer's machine; it carries no URL or
+# token. Without ai-memory installed, nothing reads this file.
+
+# Keep Raid Lab's sessions in their own workspace. The project name comes from
+# the git remote (Raid-Lab-GO/raid-lab-go.github.io).
+workspace = "raid-lab"
+
+# The repo was renamed on 2026-11-28 (hiagoyanes/Raid-Lab); keep its old
+# memory reachable under the new name.
+aliases = ["Raid-Lab"]
+
+# Start each session with the project's pinned/_rules pages and recent page
+# titles, so a new agent (Claude Code, Antigravity) doesn't re-explore.
+[briefing]
+inject_on_session_start = "true"
+
+[capture]
+ignore_paths = [
+  # The repo owns these decision records; a captured copy would go stale
+  # (ai-memory docs/usage.md, "Repo-native decision records").
+  "docs/decisions/**",
+  # Generated data: large and rebuilt by scripts, nothing to remember.
+  "data/snapshots/**",
+  "src/data/**",
+  "public/sprites/**",
+  "dist/**",
+  "coverage/**",
+  # Secrets and personal exports (Poke Genie CSVs) never go to memory.
+  ".env",
+  "**/.env",
+  ".env.*",
+  "**/.env.*",
+  "*.csv",
+  "**/*.csv",
+]

@@ -134,6 +134,8 @@ The last good copy of both files is kept in `data/snapshots/`, so the data can b
 - [docs/data.md](docs/data.md): where the game data and icons come from, and what the data script guesses
 - [docs/maintaining.md](docs/maintaining.md): deploy, automation, analytics and the Google AI Studio sync
 - [AGENTS.md](AGENTS.md): code rules for contributors and AI agents
+- [docs/decisions/](docs/decisions/README.md): product, UI and data decisions, the project's long-term memory
+- [docs/ai-memory.md](docs/ai-memory.md): how session memory is shared across Claude Code, Antigravity and Codex
 
 ## Feedback
 
