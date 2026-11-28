@@ -1,7 +1,17 @@
 import React from 'react';
 import { Shield } from 'lucide-react';
-import type { AdventureEffect, BattleConfig } from '../types/pokemon';
-import { TRANSLATIONS, type Locale } from '../i18n/translations';
+import type { AdventureEffect, BattleConfig, WeatherCondition } from '../types/pokemon';
+import {
+  TRANSLATIONS,
+  TYPE_NAMES,
+  localizePokemonName,
+  type Locale,
+} from '../i18n/translations';
+import {
+  MEGA_ALLY_OPTIONS,
+  WEATHER_BOOSTED_TYPES,
+  WEATHER_CONDITIONS,
+} from '../utils/calculator';
 import {
   AdventureEffectIcon,
   FriendshipHeartIcon,
@@ -38,25 +48,22 @@ export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({
             <WeatherBoostIcon size={16} />
             <span>{t.weatherBoost}</span>
           </div>
-          <div className="grid grid-cols-2 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {[
-              { label: t.weatherNone, value: 1 },
-              { label: '1.2×', value: 1.2 },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ weather: opt.value })}
-                className={`rounded-[12px] py-2 text-xs font-semibold transition-all ${
-                  config.weather === opt.value
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
+          <select
+            value={config.weather}
+            onChange={(e) => onChange({ weather: e.target.value as WeatherCondition })}
+            aria-label={t.weatherBoost}
+            className="glass-control h-[42px] w-full cursor-pointer px-3 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            {WEATHER_CONDITIONS.map((w) => (
+              <option key={w} value={w} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                {w === 'none'
+                  ? t.weatherNone
+                  : `${t.weatherNames[w]} (${WEATHER_BOOSTED_TYPES[w]
+                      .map((type) => TYPE_NAMES[locale][type])
+                      .join(', ')})`}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
 
         {/* Friendship (including new Forever Friends 1.12x) */}
@@ -98,26 +105,23 @@ export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({
             <MegaHelixIcon size={16} />
             <span>{t.megaAllyBoost}</span>
           </div>
-          <div className="grid grid-cols-3 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {[
-              { label: t.megaOff, value: 1 },
-              { label: '1.1×', value: 1.1 },
-              { label: '1.3×', value: 1.3 },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ megaBoost: opt.value })}
-                className={`rounded-[12px] py-2 font-mono text-xs font-semibold tabular-nums transition-all ${
-                  config.megaBoost === opt.value
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
+          <select
+            value={config.megaAllyId}
+            onChange={(e) => onChange({ megaAllyId: e.target.value })}
+            aria-label={t.megaAllyBoost}
+            title={t.megaAllyNote}
+            className="glass-control h-[42px] w-full cursor-pointer px-3 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+              {t.megaOff}
+            </option>
+            {MEGA_ALLY_OPTIONS.map((p) => (
+              <option key={p.id} value={p.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
+                {localizePokemonName(p.name, locale)}
+              </option>
             ))}
-          </div>
+          </select>
+          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t.megaAllyNote}</p>
         </div>
 
         {/* Party Power */}

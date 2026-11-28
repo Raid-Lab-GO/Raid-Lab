@@ -286,7 +286,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
           <span>
-            {t.weatherShort}: {config.weather}×
+            {t.weatherShort}: {t.weatherNames[config.weather]}
           </span>
           <span aria-hidden="true">·</span>
           <span>
@@ -294,7 +294,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            {t.megaShort}: {config.megaBoost}×
+            {t.megaShort}: {result.fastMega}× / {result.chargedMega}×
           </span>
           <span aria-hidden="true">·</span>
           <span>

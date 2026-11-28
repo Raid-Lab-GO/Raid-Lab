@@ -151,8 +151,8 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                         vs {defenderName} ({tierShort})
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                        {t.weatherShort}:{snap.config.weather}× · {t.megaShort}:
-                        {snap.config.megaBoost}× · {t.partyShort}:{snap.config.partyPower}×
+                        {t.weatherShort}:{t.weatherNames[snap.config.weather]} · {t.megaShort}:
+                        {snap.result.fastMega}×/{snap.result.chargedMega}× · {t.partyShort}:{snap.config.partyPower}×
                       </div>
                     </td>
                     <td className="py-3.5 px-3 text-right">
