@@ -58,7 +58,7 @@ Anything the script couldn't take straight from the game master goes into `src/d
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the app and publishes it to GitHub Pages on every push to `main`. Enable it once under **Settings > Pages > Source: GitHub Actions**. The workflow sets `VITE_BASE=/<repo>/` so asset and sprite paths work under the Pages subpath.
+`.github/workflows/deploy.yml` builds the app and publishes it to GitHub Pages on every push to `main`. Enable it once under **Settings > Pages > Source: GitHub Actions**. The live site is https://raid-lab-go.github.io/. The workflow reads the Pages base path and passes it as `VITE_BASE`, so the build works both at the domain root (`<owner>.github.io` repo or custom domain) and under a `/<repo>/` subpath.
 
 ## Working with Google AI Studio
 
