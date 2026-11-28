@@ -6,7 +6,7 @@ export interface MethodSection {
   formula?: string;
 }
 
-// "How we calculate" page. Numbers here must match src/utils/calculator.ts.
+// "How we calculate" page. Numbers here must match src/engine/ (battleModel.ts, raidTiers.ts, modifiers.ts).
 export const METHOD: Record<Locale, { title: string; intro: string; sections: MethodSection[]; sourcesTitle: string }> =
   {
     pt: {

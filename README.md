@@ -22,22 +22,48 @@ npm run dev      # http://localhost:3000
 | `npm run dev` | Start the dev server on port 3000 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm run lint` | Type-check with `tsc --noEmit` (strict mode) |
-| `npm test` | Run the calculator tests (Vitest) once |
+| `npm run lint` | Type-check with `tsc --noEmit` (strict mode, no unused code) |
+| `npm run format` / `format:check` | Format with Prettier / check formatting |
+| `npm test` | Run the tests (Vitest) once |
+| `npm run test:coverage` | Run the tests and fail below the coverage floor in `vitest.config.ts` |
+| `npm run check` | Everything CI runs: lint, format check, tests with coverage, build |
 | `npm run data` | Rebuild `src/data/pokemon.json` and `moves.json` from the game master (needs internet, see [docs/data.md](docs/data.md)) |
 | `npm run clean` | Delete `dist/` |
 
-Before pushing a change, run `npm run lint`, `npm test` and `npm run build`. CI (`.github/workflows/ci.yml`) runs the same three on every pull request.
+Before pushing a change, run `npm run check`. CI (`.github/workflows/ci.yml`) runs the same steps on every pull request. Rules for AI coding agents (and a short version for people) are in [AGENTS.md](AGENTS.md).
+
+## Architecture
+
+Everything runs in the browser. The UI never does battle math itself: it builds a `BattleConfig` and asks the engine.
+
+```mermaid
+flowchart LR
+  GM[(Game master + PvPoke)] -- npm run data --> DATA[src/data/*.json]
+  DATA --> ENGINE[src/engine/<br/>damage, DPS, TDO, rankings]
+  UI[src/components/ + App.tsx] -- BattleConfig --> ENGINE
+  ENGINE -- results --> UI
+  UI <--> STATE[src/state/<br/>localStorage + URL hash]
+```
 
 ## Project layout
 
-- `src/utils/calculator.ts`: all damage, DPS, TDO and ranking math. Its tests are in `src/utils/calculator.test.ts`.
-- `src/state/persistence.ts`: saving settings to the browser and to the URL
+- `src/engine/`: all damage, DPS, TDO and ranking math, one concern per file. UI code imports from `src/engine/index.ts`.
+  - `gameData.ts`: the Pokémon and move lists and lookup maps
+  - `typeChart.ts`: type effectiveness and STAB
+  - `stats.ts`: CP multiplier table, CP and the per-hit damage formula
+  - `modifiers.ts`: weather and Mega/Primal boosts
+  - `raidTiers.ts`: boss HP/CPM/timer per tier and the `BATTLE` constants
+  - `moves.ts`: movesets per Pokémon, Elite TM moves, boss movesets
+  - `battleModel.ts`: boss pressure, attacker energy and DPS, solo and group timelines
+  - `raidBattle.ts`: `calculateRaidBattle`, the full result for one matchup
+  - `rankings.ts`: `rankAttackerMovesets` and `rankTopCounters`
+  - `*.test.ts` next to the code; shared test configs in `testFixtures.ts`
+- `src/state/`: saving settings, snapshots and the team to the browser and the URL (`persistence.ts`), and the first-visit config (`defaultConfig.ts`)
 - `src/types/pokemon.ts`: `Pokemon`, `Move`, `BattleConfig` and result types
 - `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
 - `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
 - `scripts/build-data.mjs`: the data generator (no dependencies)
-- `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results)
+- `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab
 - `src/i18n/translations.ts`: UI strings; `src/i18n/method.ts`: the in-app "How we calculate" page
 - `public/sprites/`: local Pokémon icons (mapped in `src/data/localSprites.ts`); others load from Pokémon Showdown
 
