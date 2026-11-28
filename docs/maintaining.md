@@ -20,7 +20,7 @@ The fonts (Plus Jakarta Sans, JetBrains Mono) and the Pokémon icons ship with t
 
 The site uses [Umami Cloud](https://umami.is/) for cookieless, aggregate visit counts (see `public/privacidade.html`). There are no ads, no cookies and no personal data.
 
-The build only adds the Umami script when the `UMAMI_WEBSITE_ID` environment variable is set; the deploy workflow takes it from the repository variable of the same name (**Settings > Secrets and variables > Actions > Variables**). Local builds, AI Studio and forks send nothing, and the script's `data-domains` limits counting to `raid-lab-go.github.io`.
+The build only adds the Umami script when the `UMAMI_WEBSITE_ID` environment variable is set; `deploy.yml` sets it to this site's ID, `bd5bb00e-6766-4c2d-9c30-8ce7be6ff1bf` (public: it ships in every page), and a repository variable of the same name overrides it (**Settings > Secrets and variables > Actions > Variables**). Local builds and AI Studio send nothing, and the script's `data-domains` keeps any other host, such as a fork's Pages site, from being counted.
 
 Tag links you share with UTM parameters, for example `?utm_source=reddit_br&utm_medium=social&utm_campaign=lancamento-2026-12`, so visits can be compared by channel.
 
