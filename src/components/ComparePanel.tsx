@@ -1,12 +1,7 @@
 import React from 'react';
 import { BookmarkPlus, Layers, Trash2 } from 'lucide-react';
 import type { ComparisonSnapshot } from '../types/pokemon';
-import {
-  getRaidTierLabel,
-  localizePokemonName,
-  TRANSLATIONS,
-  type Locale,
-} from '../i18n/translations';
+import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
 
@@ -66,12 +61,8 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
 
       {snapshots.length === 0 ? (
         <div className="py-14 text-center max-w-md mx-auto">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            {t.compareEmptyTitle}
-          </p>
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-            {t.compareEmptyBody}
-          </p>
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{t.compareEmptyTitle}</p>
+          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t.compareEmptyBody}</p>
           <button
             type="button"
             onClick={onSaveCurrent}
@@ -105,10 +96,7 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                 const tierShort = getRaidTierLabel(snap.config.raidTier, locale).short;
 
                 return (
-                  <tr
-                    key={snap.id}
-                    className="hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] transition-colors"
-                  >
+                  <tr key={snap.id} className="hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] transition-colors">
                     <td className="py-3.5 pr-3">
                       <div className="flex items-center gap-2.5">
                         <PokemonIcon
@@ -119,17 +107,11 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                           isShadow={snap.config.atkShadow}
                         />
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-900 dark:text-white truncate">
-                            {attackerName}
-                          </div>
+                          <div className="font-semibold text-slate-900 dark:text-white truncate">{attackerName}</div>
                           <div className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                            {t.lvShort} {snap.config.atkLevel} · {snap.config.atkIV}/
-                            {snap.config.defIV}/{snap.config.staIV}
-                            {snap.config.atkShadow
-                              ? locale === 'pt'
-                                ? ' · Sombroso'
-                                : ' · Shadow'
-                              : ''}
+                            {t.lvShort} {snap.config.atkLevel} · {snap.config.atkIV}/{snap.config.defIV}/
+                            {snap.config.staIV}
+                            {snap.config.atkShadow ? (locale === 'pt' ? ' · Sombroso' : ' · Shadow') : ''}
                           </div>
                         </div>
                       </div>
@@ -151,8 +133,8 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                         vs {defenderName} ({tierShort})
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                        {t.weatherShort}:{t.weatherNames[snap.config.weather]} · {t.megaShort}:
-                        {snap.result.fastMega}×/{snap.result.chargedMega}× · {t.partyShort}:{Number(snap.config.partyPower.toFixed(2))}×
+                        {t.weatherShort}:{t.weatherNames[snap.config.weather]} · {t.megaShort}:{snap.result.fastMega}×/
+                        {snap.result.chargedMega}× · {t.partyShort}:{Number(snap.config.partyPower.toFixed(2))}×
                       </div>
                     </td>
                     <td className="py-3.5 px-3 text-right">
@@ -161,9 +143,7 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                       </div>
                       <div
                         className={`font-mono text-[11px] tabular-nums ${
-                          isBest
-                            ? 'font-semibold text-emerald-600 dark:text-emerald-400'
-                            : 'text-slate-400'
+                          isBest ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
                         }`}
                       >
                         {isBest ? t.bestDps : `${diffPct.toFixed(1)}%`}

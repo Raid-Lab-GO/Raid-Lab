@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react';
-import type {
-  BattleConfig,
-  ComparisonSnapshot,
-  Pokemon,
-  SavedTeamPokemon,
-  TopCounterEntry,
-} from './types/pokemon';
+import type { BattleConfig, ComparisonSnapshot, Pokemon, SavedTeamPokemon, TopCounterEntry } from './types/pokemon';
 import {
   calculateRaidBattle,
   CHARGED_MOVES,
@@ -64,14 +58,8 @@ function loadSavedTeam(): SavedTeamPokemon[] {
 }
 
 function createInitialConfig(): BattleConfig {
-  const defaultAttacker =
-    POKEMON_MAP['rayquaza_mega'] ||
-    POKEMON_MAP['zacian_crowned_sword'] ||
-    POKEMON_LIST[0];
-  const defaultDefender =
-    POKEMON_MAP['giratina_origin'] ||
-    POKEMON_MAP['mewtwo'] ||
-    POKEMON_LIST[0];
+  const defaultAttacker = POKEMON_MAP['rayquaza_mega'] || POKEMON_MAP['zacian_crowned_sword'] || POKEMON_LIST[0];
+  const defaultDefender = POKEMON_MAP['giratina_origin'] || POKEMON_MAP['mewtwo'] || POKEMON_LIST[0];
 
   const atkFastId =
     defaultAttacker.id === 'rayquaza_mega' && MOVES_MAP['DRAGON_TAIL']
@@ -361,12 +349,8 @@ export default function App() {
             <BrandPokeballIcon size={28} className="shrink-0" />
             <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
               <span className="font-extrabold">RaidLab</span>
-              <span className="hidden md:inline font-normal text-slate-400 dark:text-slate-500">
-                {' '}-{' '}
-              </span>
-              <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">
-                {t.appTitle}
-              </span>
+              <span className="hidden md:inline font-normal text-slate-400 dark:text-slate-500"> - </span>
+              <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">{t.appTitle}</span>
             </h1>
           </div>
 
@@ -478,13 +462,13 @@ export default function App() {
             {/* Live Calculation Results */}
             {result && (
               <div id="results" className="scroll-mt-24">
-              <ResultsPanel
-                result={result}
-                config={config}
-                locale={locale}
-                onPinComparison={handlePinComparison}
-                justPinned={justPinned}
-              />
+                <ResultsPanel
+                  result={result}
+                  config={config}
+                  locale={locale}
+                  onPinComparison={handlePinComparison}
+                  justPinned={justPinned}
+                />
               </div>
             )}
           </>
@@ -515,9 +499,7 @@ export default function App() {
             locale={locale}
             onSaveCurrentAttacker={handleSaveCurrentToTeam}
             onLoadTeamMember={handleLoadTeamMember}
-            onDeleteTeamMember={(id) =>
-              setSavedTeam((prev) => prev.filter((item) => item.id !== id))
-            }
+            onDeleteTeamMember={(id) => setSavedTeam((prev) => prev.filter((item) => item.id !== id))}
             onClearTeam={() => setSavedTeam([])}
           />
         )}
@@ -569,15 +551,16 @@ export default function App() {
             <span>
               TDO <span className="font-mono">{result.tdo.toFixed(0)}</span>
             </span>
-            <span className={result.canSolo ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+            <span
+              className={
+                result.canSolo ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+              }
+            >
               {result.canSolo ? t.soloOk : t.needsTrainers(result.recommended)}
             </span>
           </button>
         )}
-        <nav
-          aria-label="Primary navigation"
-          className="glass-bar grid grid-cols-6 gap-0.5 rounded-[18px] p-1"
-        >
+        <nav aria-label="Primary navigation" className="glass-bar grid grid-cols-6 gap-0.5 rounded-[18px] p-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}

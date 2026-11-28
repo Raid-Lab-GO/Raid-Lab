@@ -24,10 +24,8 @@ import { fileURLToPath } from 'node:url';
 
 // alexelgt's mirror is updated within hours of a game update. (PokeMiners'
 // latest.json was ~3 months behind when this script was written.)
-const GM_URL =
-  'https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json';
-const PVPOKE_URL =
-  'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
+const GM_URL = 'https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json';
+const PVPOKE_URL = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'src', 'data');
@@ -58,8 +56,7 @@ const titleCase = (s) =>
     .join(' ');
 
 // AEROBLAST_PLUS_PLUS -> "Aeroblast++"
-const moveName = (id) =>
-  titleCase(id.replace(/(_PLUS)+$/, '')) + '+'.repeat((id.match(/_PLUS/g) ?? []).length);
+const moveName = (id) => titleCase(id.replace(/(_PLUS)+$/, '')) + '+'.repeat((id.match(/_PLUS/g) ?? []).length);
 
 const gmType = (t) => (t ? t.replace('POKEMON_TYPE_', '') : null); // 'FIRE'
 const pokeType = (t) => titleCase(gmType(t)); // 'Fire'
@@ -91,8 +88,22 @@ const MOVE_NAME_OVERRIDES = {
 // a single Normal-type HIDDEN_POWER_FAST. Raid calculators list one entry per
 // possible type (every type except Normal and Fairy) with the same numbers.
 const HIDDEN_POWER_TYPES = [
-  'BUG', 'DARK', 'DRAGON', 'ELECTRIC', 'FIGHTING', 'FIRE', 'FLYING', 'GHOST',
-  'GRASS', 'GROUND', 'ICE', 'POISON', 'PSYCHIC', 'ROCK', 'STEEL', 'WATER',
+  'BUG',
+  'DARK',
+  'DRAGON',
+  'ELECTRIC',
+  'FIGHTING',
+  'FIRE',
+  'FLYING',
+  'GHOST',
+  'GRASS',
+  'GROUND',
+  'ICE',
+  'POISON',
+  'PSYCHIC',
+  'ROCK',
+  'STEEL',
+  'WATER',
 ];
 
 // Moves a Shadow Pokémon gets or loses only by being Shadow/Purified. They are
@@ -228,7 +239,11 @@ async function main() {
         name: oldMoveName.get(id) ?? `Hidden Power (${titleCase(t)})`,
         type: t,
       });
-      notes.derivedMoves.push({ id, from: 'HIDDEN_POWER_FAST', reason: 'type depends on IVs; numbers copied from the Normal-type entry' });
+      notes.derivedMoves.push({
+        id,
+        from: 'HIDDEN_POWER_FAST',
+        reason: 'type depends on IVs; numbers copied from the Normal-type entry',
+      });
     }
   }
 
@@ -280,9 +295,7 @@ async function main() {
     }
     let suffix = String(s.form);
     if (suffix.startsWith(`${s.pokemonId}_`)) suffix = suffix.slice(s.pokemonId.length + 1);
-    const key = suffix.endsWith('NORMAL')
-      ? norm(base)
-      : norm(`${base}_${FORM_SUFFIX[suffix] ?? suffix.toLowerCase()}`);
+    const key = suffix.endsWith('NORMAL') ? norm(base) : norm(`${base}_${FORM_SUFFIX[suffix] ?? suffix.toLowerCase()}`);
     if (!gmByKey.has(key) || suffix.endsWith('NORMAL')) {
       gmByKey.set(key, s);
       gmSpeciesOf.set(key, s.pokemonId);
@@ -324,7 +337,11 @@ async function main() {
       // Only drop the move it replaces if the form gains something in its place.
       charged = charged.filter((m) => !swap.remove.has(m) || swap.add.size === 0);
       for (const m of swap.add) (isQuick(m) ? quick : charged).push(m);
-      notes.formChangeMoves.push({ id, added: [...swap.add].map((m) => resolveMove(m, id)), replaced: [...swap.remove].map((m) => resolveMove(m, id)) });
+      notes.formChangeMoves.push({
+        id,
+        added: [...swap.add].map((m) => resolveMove(m, id)),
+        replaced: [...swap.remove].map((m) => resolveMove(m, id)),
+      });
     }
     // Elite TM moves: in the game master's elite lists, not the regular ones.
     const elite = expandMoves([...(s.eliteQuickMove ?? []), ...(s.eliteCinematicMove ?? [])], id);
@@ -350,8 +367,7 @@ async function main() {
     return false;
   };
 
-  const nameFor = (id, fallback) =>
-    oldPokemonName.get(id) ?? pvpokeById.get(id)?.speciesName ?? fallback;
+  const nameFor = (id, fallback) => oldPokemonName.get(id) ?? pvpokeById.get(id)?.speciesName ?? fallback;
 
   // Build the plain (non-shadow, non-mega) entry for a game-master template.
   // `rel` is the released flag; pass it when the entry may still be dropped
@@ -416,11 +432,15 @@ async function main() {
     if (!entry.quick.length || !entry.charged.length || placeholder) {
       entry.quick = expandMoves(p.fastMoves, entry.id);
       entry.charged = expandMoves(p.chargedMoves, entry.id).filter((m) => !SHADOW_ONLY_NOISE.has(m));
-      notes.movesFromPvpoke.push({ id: entry.id, why: placeholder ? 'game master movepool is a placeholder' : 'game master movepool is empty' });
+      notes.movesFromPvpoke.push({
+        id: entry.id,
+        why: placeholder ? 'game master movepool is a placeholder' : 'game master movepool is empty',
+      });
       return;
     }
-    const extra = expandMoves([...(p.legacyMoves ?? []), ...(p.eliteMoves ?? [])], entry.id)
-      .filter((m) => !SHADOW_ONLY_NOISE.has(m));
+    const extra = expandMoves([...(p.legacyMoves ?? []), ...(p.eliteMoves ?? [])], entry.id).filter(
+      (m) => !SHADOW_ONLY_NOISE.has(m)
+    );
     // Legacy/elite per PvPoke counts as elite unless today's game master
     // movepool teaches it normally.
     const elite = new Set(entry.elite ?? []);
@@ -434,7 +454,12 @@ async function main() {
         added.push(m);
       }
     }
-    if (added.length) notes.movesFromPvpoke.push({ id: entry.id, why: 'legacy/elite move not in the game master movepool', moves: added });
+    if (added.length)
+      notes.movesFromPvpoke.push({
+        id: entry.id,
+        why: 'legacy/elite move not in the game master movepool',
+        moves: added,
+      });
   };
 
   for (const p of pvpoke.pokemon) {
@@ -485,7 +510,13 @@ async function main() {
     markSeen(pid, entry);
     out.set(id, entry);
     notes.pokemonOnlyInGameMaster.push(id);
-    if (s.shadow) out.set(`${id}_shadow`, { ...entry, id: `${id}_shadow`, name: `${entry.name} (Shadow)`, released: released(`${id}_shadow`) });
+    if (s.shadow)
+      out.set(`${id}_shadow`, {
+        ...entry,
+        id: `${id}_shadow`,
+        name: `${entry.name} (Shadow)`,
+        released: released(`${id}_shadow`),
+      });
     for (const evo of s.tempEvoOverrides ?? []) {
       const sfx = MEGA_SUFFIX[evo.tempEvoId];
       const mid = `${id}_${sfx}`;
@@ -504,8 +535,7 @@ async function main() {
       return kept.length ? { ...rest, elite: kept, released: rel } : { ...rest, released: rel };
     })
     .sort((a, b) => a.id.localeCompare(b.id));
-  const movesList = [...moves.values()]
-    .sort((a, b) => a.id.localeCompare(b.id));
+  const movesList = [...moves.values()].sort((a, b) => a.id.localeCompare(b.id));
 
   // Moves with no damage window are normally ones Niantic never finished
   // (no power, no window). Flag them so nobody trusts their DPS.
@@ -524,17 +554,24 @@ async function main() {
   const oldIds = new Set(oldPokemon.map((p) => p.id));
   const newIds = new Set(pokemonList.map((p) => p.id));
   const oldMoveIds = new Set(oldMoves.map((m) => m.id));
-  const missingRefs = new Set(
-    pokemonList.flatMap((p) => [...p.quick, ...p.charged]).filter((m) => !moves.has(m))
-  );
+  const missingRefs = new Set(pokemonList.flatMap((p) => [...p.quick, ...p.charged]).filter((m) => !moves.has(m)));
   console.log(`moves:   ${movesList.length} (was ${oldMoves.length})`);
   console.log(`pokémon: ${pokemonList.length} (was ${oldPokemon.length})`);
   console.log(`added pokémon:   ${[...newIds].filter((i) => !oldIds.has(i)).join(', ') || '-'}`);
   console.log(`removed pokémon: ${[...oldIds].filter((i) => !newIds.has(i)).join(', ') || '-'}`);
-  console.log(`added moves:     ${movesList.filter((m) => !oldMoveIds.has(m.id)).map((m) => m.id).join(', ') || '-'}`);
+  console.log(
+    `added moves:     ${
+      movesList
+        .filter((m) => !oldMoveIds.has(m.id))
+        .map((m) => m.id)
+        .join(', ') || '-'
+    }`
+  );
   console.log(`removed moves:   ${[...oldMoveIds].filter((i) => !moves.has(i)).join(', ') || '-'}`);
   console.log(`move refs with no move data: ${[...missingRefs].join(', ') || 'none'}`);
-  console.log(`released flags guessed: ${notes.releasedGuessed.length}; unknown move refs: ${notes.unknownMoveRefs.length}`);
+  console.log(
+    `released flags guessed: ${notes.releasedGuessed.length}; unknown move refs: ${notes.unknownMoveRefs.length}`
+  );
 }
 
 function readExisting(file) {

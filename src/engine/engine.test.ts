@@ -151,7 +151,13 @@ describe('Mega boost', () => {
 
   it('top counters apply the self-boost to Mega attackers', () => {
     const config = machampVsTyranitar();
-    const filters = { includeShadow: false, includeMega: true, oneMega: false, includeElite: true, includeUnreleased: false };
+    const filters = {
+      includeShadow: false,
+      includeMega: true,
+      oneMega: false,
+      includeElite: true,
+      includeUnreleased: false,
+    };
     const list = rankTopCounters(config, filters, 'dps', 40, 2000);
     const lucario = list.find((e) => e.pokemon.id === 'lucario_mega')!;
     expect(lucario).toBeDefined();
@@ -246,7 +252,13 @@ describe('battle model', () => {
 });
 
 describe('top counters filters', () => {
-  const config = machampVsTyranitar({ defenderId: 'mewtwo', defType1: 'Psychic', defType2: '', defFastId: 'PSYCHO_CUT', defChargedId: 'PSYCHIC' });
+  const config = machampVsTyranitar({
+    defenderId: 'mewtwo',
+    defType1: 'Psychic',
+    defType2: '',
+    defFastId: 'PSYCHO_CUT',
+    defChargedId: 'PSYCHIC',
+  });
   const base = { includeShadow: true, includeMega: true, includeUnreleased: false };
 
   it('keeps at most one Mega when asked', () => {

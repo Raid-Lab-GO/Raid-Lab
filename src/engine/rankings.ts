@@ -167,7 +167,16 @@ export function rankTopCounters(
 
     for (const fastMove of fastMoves) {
       for (const chargedMove of chargedMoves) {
-        const agg = aggregateOverBoss(att, fastMove, chargedMove, bossSets, ctx, config.bossMovesetMode, sortBy, pressures);
+        const agg = aggregateOverBoss(
+          att,
+          fastMove,
+          chargedMove,
+          bossSets,
+          ctx,
+          config.bossMovesetMode,
+          sortBy,
+          pressures
+        );
         const er = erOf(agg.dps, agg.tdo);
         const score = sortBy === 'dps' ? agg.dps : sortBy === 'tdo' ? agg.tdo : er;
         if (score <= bestScore) continue;

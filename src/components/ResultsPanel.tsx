@@ -1,12 +1,7 @@
 import React from 'react';
 import { BookmarkPlus, CheckCircle2, Info, Users } from 'lucide-react';
 import type { BattleConfig, CalculationResult } from '../types/pokemon';
-import {
-  formatLocalizedEffectiveness,
-  localizePokemonName,
-  TRANSLATIONS,
-  type Locale,
-} from '../i18n/translations';
+import { formatLocalizedEffectiveness, localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
 import { ShadowAuraIcon } from './icons/GameIcons';
@@ -19,13 +14,7 @@ interface ResultsPanelProps {
   justPinned: boolean;
 }
 
-export const ResultsPanel: React.FC<ResultsPanelProps> = ({
-  result,
-  config,
-  locale,
-  onPinComparison,
-  justPinned,
-}) => {
+export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, locale, onPinComparison, justPinned }) => {
   const t = TRANSLATIONS[locale];
   const fastEffInfo = formatLocalizedEffectiveness(result.fastEff, locale);
   const chargedEffInfo = formatLocalizedEffectiveness(result.chargedEff, locale);
@@ -61,9 +50,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
               {t.resultsEyebrow}
             </div>
             <h2 className="truncate text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {attackerName}{' '}
-              <span className="font-normal text-slate-400 dark:text-slate-500">vs</span>{' '}
-              {defenderName}
+              {attackerName} <span className="font-normal text-slate-400 dark:text-slate-500">vs</span> {defenderName}
             </h2>
           </div>
           <PokemonIcon
@@ -79,9 +66,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <div
             className={`inline-flex items-center gap-2 font-semibold text-sm ${
-              result.canSolo
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-amber-700 dark:text-amber-400'
+              result.canSolo ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
             }`}
           >
             {result.canSolo ? (
@@ -111,9 +96,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
       {/* 4-Column Hero KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-900/[0.07] dark:divide-white/[0.08] py-6 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div className="pb-4 lg:pb-0 lg:pr-6">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t.dpsCycle}
-          </div>
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t.dpsCycle}</div>
           <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-sky-600 dark:text-sky-400">
             {result.dps.toFixed(1)}
           </div>
@@ -123,9 +106,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         </div>
 
         <div className="pb-4 pl-4 lg:pb-0 lg:px-6">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t.tdoLabel}
-          </div>
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t.tdoLabel}</div>
           <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {result.tdo.toFixed(0)}
           </div>
@@ -135,9 +116,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         </div>
 
         <div className="pt-4 lg:pt-0 lg:px-6">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t.timeToWin}
-          </div>
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t.timeToWin}</div>
           <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {result.timeToWin.toFixed(1)}s
           </div>
@@ -147,9 +126,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
         </div>
 
         <div className="pt-4 pl-4 lg:pt-0 lg:pl-6">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t.recommendedTrainers}
-          </div>
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t.recommendedTrainers}</div>
           <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
             {result.recommended}
           </div>
@@ -163,9 +140,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
       <div className="py-5 border-b border-slate-900/[0.07] dark:border-white/[0.08] space-y-4">
         <div>
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
-              {t.raidClockLabel}
-            </span>
+            <span className="font-semibold text-slate-600 dark:text-slate-300">{t.raidClockLabel}</span>
             <span className="font-mono font-semibold tabular-nums text-slate-700 dark:text-slate-200">
               {result.totalTimeWithRelobby.toFixed(1)}s / {result.raidTime}s
             </span>
@@ -173,11 +148,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-900/[0.08] dark:bg-white/[0.1]">
             <div
               className={`h-full rounded-full transition-all duration-300 ${
-                result.canSolo
-                  ? 'bg-emerald-500'
-                  : result.totalTimeWithRelobby <= 450
-                  ? 'bg-amber-500'
-                  : 'bg-rose-500'
+                result.canSolo ? 'bg-emerald-500' : result.totalTimeWithRelobby <= 450 ? 'bg-amber-500' : 'bg-rose-500'
               }`}
               style={{ width: `${soloProgressPct}%` }}
             />
@@ -186,14 +157,10 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
         {hasWeaknesses && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
-              {t.weaknessesLabel}:
-            </span>
+            <span className="font-semibold text-slate-600 dark:text-slate-300">{t.weaknessesLabel}:</span>
             {result.doubleWeakTypes.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  2.56×
-                </span>
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">2.56×</span>
                 {result.doubleWeakTypes.map((type) => (
                   <TypeIcon key={type} type={type} size={18} locale={locale} />
                 ))}
@@ -201,9 +168,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             )}
             {result.weakTypes.length > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">
-                  1.6×
-                </span>
+                <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">1.6×</span>
                 {result.weakTypes.map((type) => (
                   <TypeIcon key={type} type={type} size={18} locale={locale} />
                 ))}
@@ -222,32 +187,17 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             label={t.cycleTimeLabel}
             value={`${result.cycleTime.toFixed(2)}s (${t.cycleFormula(result.fastsNeeded)})`}
           />
-          <MetricRow
-            label={t.bossHpLabel}
-            value={result.bossHp.toLocaleString(t.numberLocale)}
-          />
+          <MetricRow label={t.bossHpLabel} value={result.bossHp.toLocaleString(t.numberLocale)} />
         </div>
 
         <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.07] border-t md:border-t-0 border-slate-900/[0.06] dark:border-white/[0.07]">
           <MetricRow label={t.faintsSoloLabel} value={`${result.faintsSolo}`} />
-          <MetricRow
-            label={t.faintsTeamLabel(result.teamSize)}
-            value={`${result.faintsTeam}`}
-          />
-          <MetricRow
-            label={t.totalRelobbyLabel}
-            value={`${result.totalTimeWithRelobby.toFixed(1)}s`}
-          />
+          <MetricRow label={t.faintsTeamLabel(result.teamSize)} value={`${result.faintsTeam}`} />
+          <MetricRow label={t.totalRelobbyLabel} value={`${result.totalTimeWithRelobby.toFixed(1)}s`} />
           <MetricRow label={t.bossDpsLabel} value={`${result.bossDps.toFixed(1)}`} />
-          <MetricRow
-            label={t.energyFromDamageLabel}
-            value={`${result.energyFromDamagePerSec.toFixed(2)}/s`}
-          />
+          <MetricRow label={t.energyFromDamageLabel} value={`${result.energyFromDamagePerSec.toFixed(2)}/s`} />
           {result.dodgeTimeFraction > 0 && (
-            <MetricRow
-              label={t.dodgeTimeLabel}
-              value={`${(result.dodgeTimeFraction * 100).toFixed(1)}%`}
-            />
+            <MetricRow label={t.dodgeTimeLabel} value={`${(result.dodgeTimeFraction * 100).toFixed(1)}%`} />
           )}
         </div>
       </div>
@@ -260,9 +210,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             <div className="min-w-0">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {t.fastAttack} ·{' '}
-                <span className={`font-semibold ${effColor(fastEffInfo.tone)}`}>
-                  {fastEffInfo.label}
-                </span>
+                <span className={`font-semibold ${effColor(fastEffInfo.tone)}`}>{fastEffInfo.label}</span>
                 {result.fastSTAB > 1 && ' · STAB'}
               </div>
               <div className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -279,9 +227,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             <div className="min-w-0">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {t.chargedAttack} ·{' '}
-                <span className={`font-semibold ${effColor(chargedEffInfo.tone)}`}>
-                  {chargedEffInfo.label}
-                </span>
+                <span className={`font-semibold ${effColor(chargedEffInfo.tone)}`}>{chargedEffInfo.label}</span>
                 {result.chargedSTAB > 1 && ' · STAB'}
               </div>
               <div className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -314,8 +260,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             <>
               <span aria-hidden="true">·</span>
               <span>
-                {t.adventureShort}:{' '}
-                {config.adventureEffect === 'blade' ? t.adventureBlade : t.adventureBash}
+                {t.adventureShort}: {config.adventureEffect === 'blade' ? t.adventureBlade : t.adventureBash}
               </span>
             </>
           )}
@@ -350,8 +295,6 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 const MetricRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
     <span className="text-slate-600 dark:text-slate-400">{label}</span>
-    <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-      {value}
-    </span>
+    <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">{value}</span>
   </div>
 );

@@ -7,13 +7,9 @@ import type { Move, Pokemon } from '../types/pokemon';
 export const POKEMON_LIST: Pokemon[] = pokemonJson as Pokemon[];
 export const MOVES_LIST: Move[] = movesJson as Move[];
 
-export const POKEMON_MAP: Record<string, Pokemon> = Object.fromEntries(
-  POKEMON_LIST.map((p) => [p.id, p])
-);
+export const POKEMON_MAP: Record<string, Pokemon> = Object.fromEntries(POKEMON_LIST.map((p) => [p.id, p]));
 
-export const MOVES_MAP: Record<string, Move> = Object.fromEntries(
-  MOVES_LIST.map((m) => [m.id, m])
-);
+export const MOVES_MAP: Record<string, Move> = Object.fromEntries(MOVES_LIST.map((m) => [m.id, m]));
 
 export const FAST_MOVES: Move[] = MOVES_LIST.filter((m) => m.category === 'fast');
 export const CHARGED_MOVES: Move[] = MOVES_LIST.filter((m) => m.category === 'charged');

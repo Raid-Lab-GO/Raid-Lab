@@ -6,7 +6,12 @@ import type { Pokemon } from '../types/pokemon';
 const machamp = POKEMON_MAP['machamp'];
 
 /** A Pokémon whose move ids don't exist in moves.json, to hit the fallbacks. */
-const pokemonWithUnknownMoves: Pokemon = { ...machamp, id: 'fake_unknown_moves', quick: ['NOPE'], charged: ['NOPE_TOO'] };
+const pokemonWithUnknownMoves: Pokemon = {
+  ...machamp,
+  id: 'fake_unknown_moves',
+  quick: ['NOPE'],
+  charged: ['NOPE_TOO'],
+};
 
 describe('isEliteMove', () => {
   it('flags moves listed in the elite field', () => {

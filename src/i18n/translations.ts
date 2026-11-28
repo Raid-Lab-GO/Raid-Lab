@@ -65,10 +65,7 @@ export function localizePokemonName(name: string, locale: Locale): string {
     .replace(/\(Armored\)/g, '(Blindado)');
 }
 
-export function getRaidTierLabel(
-  tier: RaidTier,
-  locale: Locale
-): { name: string; short: string; hpLabel: string } {
+export function getRaidTierLabel(tier: RaidTier, locale: Locale): { name: string; short: string; hpLabel: string } {
   if (locale === 'pt') {
     switch (tier) {
       case '1':
@@ -237,7 +234,8 @@ export const TRANSLATIONS = {
     partyOneInTwo: '1 em 2',
     partyOn: 'Todos',
     partyAllNote: 'Teto otimista: dobra todos os ataques carregados.',
-    partyNote: 'Fração dos ataques carregados que saem dobrados. Depende do tamanho do grupo; a taxa exata não é pública.',
+    partyNote:
+      'Fração dos ataques carregados que saem dobrados. Depende do tamanho do grupo; a taxa exata não é pública.',
     dodgeNote: 'Esquivar reduz 75% do dano do carregado do chefe, mas custa 0,5s sem atacar.',
     bossMovesetMode: 'Golpes do chefe (rankings)',
     bossMovesetSelected: 'Os escolhidos',
@@ -591,8 +589,7 @@ export const TRANSLATIONS = {
     // Team
     teamEyebrow: 'Your Raid Team',
     teamTitle: 'Saved Pokémon',
-    teamSub: (count: number, boss: string, tier: string) =>
-      `${count} saved · Live performance vs ${boss} (${tier})`,
+    teamSub: (count: number, boss: string, tier: string) => `${count} saved · Live performance vs ${boss} (${tier})`,
     teamSaveCurrentTitle: 'Save current Attacker to Team',
     teamNicknamePlaceholder: 'Optional nickname (e.g. Hundo Ray, Ice Team...)',
     teamSaveButton: 'Save to Team',

@@ -1,17 +1,8 @@
 import React from 'react';
 import { Shield, Swords } from 'lucide-react';
 import type { AdventureEffect, BattleConfig, BossMovesetMode, WeatherCondition } from '../types/pokemon';
-import {
-  TRANSLATIONS,
-  TYPE_NAMES,
-  localizePokemonName,
-  type Locale,
-} from '../i18n/translations';
-import {
-  MEGA_ALLY_OPTIONS,
-  WEATHER_BOOSTED_TYPES,
-  WEATHER_CONDITIONS,
-} from '../engine';
+import { TRANSLATIONS, TYPE_NAMES, localizePokemonName, type Locale } from '../i18n/translations';
+import { MEGA_ALLY_OPTIONS, WEATHER_BOOSTED_TYPES, WEATHER_CONDITIONS } from '../engine';
 import {
   AdventureEffectIcon,
   FriendshipHeartIcon,
@@ -26,11 +17,7 @@ interface BattleModifiersBarProps {
   onChange: (patch: Partial<BattleConfig>) => void;
 }
 
-export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({
-  config,
-  locale,
-  onChange,
-}) => {
+export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({ config, locale, onChange }) => {
   const t = TRANSLATIONS[locale];
 
   const adventureOptions: { label: string; value: AdventureEffect }[] = [

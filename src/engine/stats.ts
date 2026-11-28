@@ -123,21 +123,10 @@ export function computeDamage(power: number, atk: number, def: number, multiplie
   return Math.floor(0.5 * power * (atk / def) * multiplier) + 1;
 }
 
-export function computeCp(
-  pokemon: Pokemon,
-  level: number,
-  atkIV: number,
-  defIV: number,
-  staIV: number
-): number {
+export function computeCp(pokemon: Pokemon, level: number, atkIV: number, defIV: number, staIV: number): number {
   const cpm = getCPM(level);
   const cp = Math.floor(
-    ((pokemon.atk + atkIV) *
-      Math.sqrt(pokemon.def + defIV) *
-      Math.sqrt(pokemon.sta + staIV) *
-      cpm *
-      cpm) /
-      10
+    ((pokemon.atk + atkIV) * Math.sqrt(pokemon.def + defIV) * Math.sqrt(pokemon.sta + staIV) * cpm * cpm) / 10
   );
   return Math.max(10, cp);
 }

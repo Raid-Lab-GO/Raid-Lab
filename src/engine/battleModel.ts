@@ -4,13 +4,7 @@ import { getAllyMega, getMegaMultiplier, getWeatherMultiplier } from './modifier
 import { BATTLE, getRaidTierInfo } from './raidTiers';
 import { computeDamage, getCPM } from './stats';
 import { getEffectiveness, getSTAB } from './typeChart';
-import type {
-  BattleConfig,
-  Move,
-  Pokemon,
-  PokemonType,
-  WeatherCondition,
-} from '../types/pokemon';
+import type { BattleConfig, Move, Pokemon, PokemonType, WeatherCondition } from '../types/pokemon';
 
 /** Boss damage per second against one attacker, and how often it fires charged moves. */
 export function bossPressure(
@@ -38,8 +32,7 @@ export function bossPressure(
   );
   const p = BATTLE.bossChargedChance;
   const avgInterval =
-    (1 - p) * (bossFast.duration + BATTLE.bossAttackDelay) +
-    p * (bossCharged.duration + BATTLE.bossAttackDelay);
+    (1 - p) * (bossFast.duration + BATTLE.bossAttackDelay) + p * (bossCharged.duration + BATTLE.bossAttackDelay);
   return {
     dps: ((1 - p) * fastDmg + p * chargedDmg) / avgInterval,
     fastDmg,
@@ -173,9 +166,7 @@ export function evaluate(
   const boss =
     precomputedBoss ??
     bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, bossFast, bossCharged, ctx.weather, ctx.dodging);
-  const dodgeTimeFraction = ctx.dodging
-    ? Math.min(0.5, boss.chargedPerSec * BATTLE.dodgeSeconds)
-    : 0;
+  const dodgeTimeFraction = ctx.dodging ? Math.min(0.5, boss.chargedPerSec * BATTLE.dodgeSeconds) : 0;
   const rates = attackerRates(fastMove, fastDmg, chargedMove, chargedDmg, boss.dps, dodgeTimeFraction);
   const ttf = att.hp / Math.max(boss.dps, 0.01);
   const tdo = rates.dps * ttf;

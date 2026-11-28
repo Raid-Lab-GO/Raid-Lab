@@ -1,13 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  BookmarkCheck,
-  BookmarkPlus,
-  Search,
-  Sparkles,
-  Swords,
-  X,
-} from 'lucide-react';
+import { ArrowRight, BookmarkCheck, BookmarkPlus, Search, Sparkles, Swords, X } from 'lucide-react';
 import type {
   BattleConfig,
   Move,
@@ -17,19 +9,8 @@ import type {
   TopCounterFilters,
   TopCounterSort,
 } from '../types/pokemon';
-import {
-  getDefensiveWeaknesses,
-  getRaidBossHp,
-  rankTopCounters,
-  isEliteMove,
-} from '../engine';
-import {
-  getRaidTierLabel,
-  localizePokemonName,
-  TRANSLATIONS,
-  TYPE_NAMES,
-  type Locale,
-} from '../i18n/translations';
+import { getDefensiveWeaknesses, getRaidBossHp, rankTopCounters, isEliteMove } from '../engine';
+import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon, TypeInlineList } from './icons/TypeIcon';
 import { MegaHelixIcon, ShadowAuraIcon } from './icons/GameIcons';
@@ -83,10 +64,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     return arr;
   }, [config.defType1, config.defType2]);
 
-  const { doubleWeakTypes, weakTypes } = useMemo(
-    () => getDefensiveWeaknesses(defTypes),
-    [defTypes]
-  );
+  const { doubleWeakTypes, weakTypes } = useMemo(() => getDefensiveWeaknesses(defTypes), [defTypes]);
 
   const allCounters = useMemo(
     () => rankTopCounters(config, filters, sortBy, counterLevel, 50),
@@ -108,14 +86,13 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     });
   }, [allCounters, searchQuery, locale]);
 
-  const bestScore =
-    allCounters[0]
-      ? sortBy === 'dps'
-        ? allCounters[0].dps
-        : sortBy === 'tdo'
+  const bestScore = allCounters[0]
+    ? sortBy === 'dps'
+      ? allCounters[0].dps
+      : sortBy === 'tdo'
         ? allCounters[0].tdo
         : allCounters[0].er
-      : 1;
+    : 1;
 
   const handleSave = (entry: TopCounterEntry) => {
     onSaveCounterToTeam(entry, counterLevel);
@@ -128,17 +105,11 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
   const renderEffTag = (eff: number) => {
     if (eff >= 2.5) {
-      return (
-        <span className="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-          2.56×
-        </span>
-      );
+      return <span className="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">2.56×</span>;
     }
     if (eff >= 1.5) {
       return (
-        <span className="font-mono text-[10px] font-semibold text-emerald-600/90 dark:text-emerald-400/90">
-          1.6×
-        </span>
+        <span className="font-mono text-[10px] font-semibold text-emerald-600/90 dark:text-emerald-400/90">1.6×</span>
       );
     }
     return null;
@@ -214,14 +185,10 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
         {/* Weaknesses Strip */}
         {(doubleWeakTypes.length > 0 || weakTypes.length > 0) && (
           <div className="mt-5 pt-4 border-t border-slate-900/[0.07] dark:border-white/[0.08] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
-              {t.weaknessesLabel}:
-            </span>
+            <span className="font-semibold text-slate-600 dark:text-slate-300">{t.weaknessesLabel}:</span>
             {doubleWeakTypes.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                  2.56×
-                </span>
+                <span className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400">2.56×</span>
                 {doubleWeakTypes.map((type) => (
                   <span
                     key={type}
@@ -235,9 +202,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
             )}
             {weakTypes.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                  1.6×
-                </span>
+                <span className="font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">1.6×</span>
                 {weakTypes.map((type) => (
                   <span
                     key={type}
@@ -307,9 +272,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  setFilters((f) => ({ ...f, includeMega: !f.includeMega }))
-                }
+                onClick={() => setFilters((f) => ({ ...f, includeMega: !f.includeMega }))}
                 aria-pressed={filters.includeMega}
                 className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
                   filters.includeMega
@@ -352,9 +315,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
               <button
                 type="button"
-                onClick={() =>
-                  setFilters((f) => ({ ...f, includeShadow: !f.includeShadow }))
-                }
+                onClick={() => setFilters((f) => ({ ...f, includeShadow: !f.includeShadow }))}
                 aria-pressed={filters.includeShadow}
                 className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
                   filters.includeShadow
@@ -414,17 +375,13 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{t.topCountersSub(counterLevel, tierInfo.name)}</span>
-            <span className="font-mono tabular-nums">
-              {t.showingTopCount(displayedCounters.length)}
-            </span>
+            <span className="font-mono tabular-nums">{t.showingTopCount(displayedCounters.length)}</span>
           </div>
         </div>
 
         {/* Counters Table */}
         {displayedCounters.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-            {t.topCountersEmpty}
-          </div>
+          <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t.topCountersEmpty}</div>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left">
@@ -449,12 +406,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                     entry.chargedMove.id === config.atkChargedId;
                   const key = `${entry.pokemon.id}-${entry.fastMove.id}-${entry.chargedMove.id}`;
                   const isSaved = Boolean(savedIds[key]);
-                  const metricVal =
-                    sortBy === 'dps'
-                      ? entry.dps
-                      : sortBy === 'tdo'
-                      ? entry.tdo
-                      : entry.er;
+                  const metricVal = sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
                   const pctOfBest = (metricVal / bestScore) * 100;
 
                   return (
@@ -473,8 +425,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                             idx === 0
                               ? 'text-amber-500 dark:text-amber-400'
                               : idx <= 2
-                              ? 'text-sky-600 dark:text-sky-400'
-                              : 'text-slate-400 dark:text-slate-500'
+                                ? 'text-sky-600 dark:text-sky-400'
+                                : 'text-slate-400 dark:text-slate-500'
                           }
                         >
                           {idx + 1}
@@ -493,9 +445,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                           />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-slate-900 dark:text-white truncate">
-                                {pName}
-                              </span>
+                              <span className="font-semibold text-slate-900 dark:text-white truncate">{pName}</span>
                               {!entry.pokemon.released && (
                                 <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
                                   ({t.unreleased})
@@ -521,11 +471,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       <td className="py-3.5 px-3">
                         <div className="flex flex-col gap-1 text-xs">
                           <div className="flex items-center gap-1.5">
-                            <TypeIcon
-                              type={entry.fastMove.type}
-                              size={15}
-                              locale={locale}
-                            />
+                            <TypeIcon type={entry.fastMove.type} size={15} locale={locale} />
                             <span className="font-medium text-slate-800 dark:text-slate-100">
                               {entry.fastMove.name}
                             </span>
@@ -538,18 +484,12 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                               </span>
                             )}
                             {entry.fastSTAB > 1 && (
-                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
-                                STAB
-                              </span>
+                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                             )}
                             {renderEffTag(entry.fastEff)}
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <TypeIcon
-                              type={entry.chargedMove.type}
-                              size={15}
-                              locale={locale}
-                            />
+                            <TypeIcon type={entry.chargedMove.type} size={15} locale={locale} />
                             <span className="font-semibold text-slate-900 dark:text-white">
                               {entry.chargedMove.name}
                             </span>
@@ -562,9 +502,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                               </span>
                             )}
                             {entry.chargedSTAB > 1 && (
-                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
-                                STAB
-                              </span>
+                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                             )}
                             {renderEffTag(entry.chargedEff)}
                           </div>
@@ -575,9 +513,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       <td className="py-3.5 px-3 text-right">
                         <div
                           className={`font-mono font-bold tabular-nums ${
-                            sortBy === 'dps'
-                              ? 'text-sky-600 dark:text-sky-400'
-                              : 'text-slate-900 dark:text-white'
+                            sortBy === 'dps' ? 'text-sky-600 dark:text-sky-400' : 'text-slate-900 dark:text-white'
                           }`}
                         >
                           {entry.dps.toFixed(1)}
@@ -593,9 +529,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       <td className="py-3.5 px-3 text-right">
                         <div
                           className={`font-mono font-bold tabular-nums ${
-                            sortBy === 'er'
-                              ? 'text-sky-600 dark:text-sky-400'
-                              : 'text-slate-700 dark:text-slate-300'
+                            sortBy === 'er' ? 'text-sky-600 dark:text-sky-400' : 'text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           {entry.er.toFixed(1)}
@@ -631,9 +565,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                           {entry.totalTimeWithRelobby.toFixed(0)}s
                         </div>
                         <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
-                          {entry.canSolo
-                            ? 'Solo'
-                            : `${entry.recommended}+ ${locale === 'pt' ? 'tr.' : 'tr.'}`}
+                          {entry.canSolo ? 'Solo' : `${entry.recommended}+ ${locale === 'pt' ? 'tr.' : 'tr.'}`}
                         </div>
                       </td>
 
@@ -644,20 +576,14 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                             type="button"
                             onClick={() => handleSave(entry)}
                             title={isSaved ? t.addedToTeamTooltip : t.addToTeamTooltip}
-                            aria-label={
-                              isSaved ? t.addedToTeamTooltip : t.addToTeamTooltip
-                            }
+                            aria-label={isSaved ? t.addedToTeamTooltip : t.addToTeamTooltip}
                             className={`glass-control inline-flex h-8 w-8 items-center justify-center transition-colors ${
                               isSaved
                                 ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
                                 : 'text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400'
                             }`}
                           >
-                            {isSaved ? (
-                              <BookmarkCheck size={14} />
-                            ) : (
-                              <BookmarkPlus size={14} />
-                            )}
+                            {isSaved ? <BookmarkCheck size={14} /> : <BookmarkPlus size={14} />}
                           </button>
                           <button
                             type="button"

@@ -1,12 +1,7 @@
 // Battle-wide multipliers: weather boost and Mega/Primal boost.
 import { POKEMON_LIST, POKEMON_MAP } from './gameData';
 import { normalizeType } from './typeChart';
-import type {
-  BattleConfig,
-  Pokemon,
-  PokemonType,
-  WeatherCondition,
-} from '../types/pokemon';
+import type { BattleConfig, Pokemon, PokemonType, WeatherCondition } from '../types/pokemon';
 
 // Weather boost: 1.2x, only for moves whose type the current weather boosts
 // (game master WEATHER_AFFINITY_* / WEATHER_BONUS_SETTINGS.attackBonusMultiplier).
@@ -66,11 +61,7 @@ export function getMegaBoostTypes(pokemon: Pokemon): PokemonType[] | null {
  * Mega boost for one move. The attacker boosts itself when it is a Mega; an
  * ally Mega (config.megaAllyId) boosts everyone. The higher of the two applies.
  */
-export function getMegaMultiplier(
-  moveType: string,
-  attacker: Pokemon,
-  allyMega?: Pokemon | null
-): number {
+export function getMegaMultiplier(moveType: string, attacker: Pokemon, allyMega?: Pokemon | null): number {
   const mt = normalizeType(moveType);
   let best = 1;
   for (const source of [attacker, allyMega]) {
@@ -83,9 +74,9 @@ export function getMegaMultiplier(
   return best;
 }
 
-export const MEGA_ALLY_OPTIONS: Pokemon[] = POKEMON_LIST.filter(
-  (p) => p.released && isMegaOrPrimal(p)
-).sort((a, b) => a.name.localeCompare(b.name));
+export const MEGA_ALLY_OPTIONS: Pokemon[] = POKEMON_LIST.filter((p) => p.released && isMegaOrPrimal(p)).sort((a, b) =>
+  a.name.localeCompare(b.name)
+);
 
 export function getAllyMega(config: Pick<BattleConfig, 'megaAllyId'>): Pokemon | null {
   const p = config.megaAllyId ? POKEMON_MAP[config.megaAllyId] : undefined;
