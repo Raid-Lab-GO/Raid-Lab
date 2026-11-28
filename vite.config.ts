@@ -58,7 +58,7 @@ export default defineConfig({
       output: {
         // Keep the game data and React in their own chunks so an app-only
         // change doesn't force visitors to download the data again.
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             { name: 'data', test: /src[\\/]data[\\/].*\.json$/ },
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },

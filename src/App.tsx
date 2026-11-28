@@ -33,6 +33,7 @@ import {
   saveSnapshots,
 } from './state/persistence';
 import { DEFAULT_CONFIG } from './state/defaultConfig';
+import DATA_META from './data/data-meta.json';
 
 export default function App() {
   const [config, setConfig] = useState<BattleConfig>(() => loadInitialConfig(DEFAULT_CONFIG));
@@ -384,6 +385,11 @@ export default function App() {
       <footer className="mx-auto w-full max-w-[1360px] px-5 pb-10 pt-2 text-center space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
         <p className="font-medium text-slate-600 dark:text-slate-300">
           {t.footerMeta(POKEMON_LIST.length.toLocaleString(t.numberLocale), totalMovesCount)}
+        </p>
+        <p>
+          {t.footerDataDate(
+            new Date(DATA_META.generatedAt).toLocaleDateString(t.numberLocale, { dateStyle: 'medium' })
+          )}
         </p>
       </footer>
 

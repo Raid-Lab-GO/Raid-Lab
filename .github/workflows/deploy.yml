@@ -27,7 +27,9 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      - run: npm test
+      # The same gate as CI (types, lint, format, tests with coverage), so a
+      # push to main that CI would reject never reaches the live site.
+      - run: npm run check
       # base_path is "" for <owner>.github.io repos and custom domains,
       # "/<repo>" for project sites.
       - run: npm run build
