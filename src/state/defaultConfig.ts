@@ -42,11 +42,10 @@ function createInitialConfig(): BattleConfig {
     customHp: 25000,
     weather: 'none',
     friendship: 1,
-    megaAllyId: '',
+    megaAllyBoost: 1,
     partyPower: 1,
     adventureEffect: 'none',
     dodgeBoss: 1,
-    bossMovesetMode: 'selected',
   };
 }
 

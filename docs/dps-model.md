@@ -36,7 +36,7 @@ damage = floor(0.5 × power × attackerAtk / defenderDef × multiplier) + 1
 | STAB | 1.2 when the move type matches one of the attacker's types |
 | Type effectiveness | 1.6 / 0.625 / 0.390625 per defending type, multiplied for dual types |
 | Weather | 1.2 when the selected weather boosts the move's type (from `WEATHER_AFFINITY_*`); applies to the boss's moves too |
-| Mega boost | 1.3 for moves of the Mega's types, 1.1 for any other move. A Mega or Primal attacker boosts itself; an ally Mega (`megaAllyId`) boosts everyone. Only the highest boost applies. Primal Kyogre, Primal Groudon and Mega Rayquaza use their fixed type sets from `PRIMAL_EVO_SETTINGS`. |
+| Mega boost | 1.3 for moves of the Mega's types, 1.1 for any other move. A Mega or Primal attacker boosts itself; an ally Mega in the raid is a switch (`megaAllyBoost`: off, 1.1 or 1.3) since the player knows whether it shares the move's type. Only the highest boost applies. Primal Kyogre, Primal Groudon and Mega Rayquaza use their fixed type sets from `PRIMAL_EVO_SETTINGS`. |
 | Friendship | 1.03 / 1.05 / 1.07 / 1.10 / 1.12 (`FRIENDSHIP_LEVEL_1..5`, Forever Friends is 1.12) |
 | Behemoth Blade (adventure effect) | atk × 1.1. Behemoth Bash gives def × 1.1 instead. |
 
@@ -72,7 +72,8 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 ## Rankings
 
 - **Top counters** use 15/15/15 IVs at the chosen level and sort by DPS, TDO or ER = `(DPS³ × TDO)^¼`.
-- **Boss moveset mode** (`config.bossMovesetMode`): `selected` uses the boss moves picked in the simulator; `average` averages DPS and TDO over every boss moveset; `worst` takes the boss moveset that gives the lowest score. Boss movesets leave out Elite TM moves (`getBossMovesets`).
+- **Boss moves:** rankings use the boss moves picked in the Simulator.
+- **Boss moveset range** (`bossMovesetScenarios`, Simulator time bar): solo time with relobbies for every boss moveset, reported as best case, average and worst case. Boss movesets leave out Elite TM moves (`getBossMovesets`).
 - **Filters:** Mega/Primal on or off, "only 1 Mega" (keeps the best one, since a raid can only have one active), legacy/Elite TM moves on or off (from the `elite` field in `pokemon.json`), shadows, unreleased.
 - Hidden Power is skipped in top counters when the Pokémon has another fast move, because its type depends on IVs.
 

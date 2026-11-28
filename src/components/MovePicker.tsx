@@ -4,9 +4,12 @@ import type { Move, Pokemon } from '../types/pokemon';
 import { CHARGED_MOVES, FAST_MOVES, getPokemonNativeMoves, getSTAB, normalizeType } from '../engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { TypeIcon } from './icons/TypeIcon';
+import { FieldLabel } from './ui/FieldLabel';
 
 interface MovePickerProps {
   label: string;
+  /** Explanation for the "i" bubble next to the label. */
+  info?: string;
   category: 'fast' | 'charged';
   pokemon: Pokemon;
   selectedMove: Move;
@@ -14,7 +17,15 @@ interface MovePickerProps {
   onSelect: (moveId: string) => void;
 }
 
-export const MovePicker: React.FC<MovePickerProps> = ({ label, category, pokemon, selectedMove, locale, onSelect }) => {
+export const MovePicker: React.FC<MovePickerProps> = ({
+  label,
+  info,
+  category,
+  pokemon,
+  selectedMove,
+  locale,
+  onSelect,
+}) => {
   const t = TRANSLATIONS[locale];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -81,7 +92,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({ label, category, pokemon
   return (
     <div ref={containerRef} className="relative">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+        <FieldLabel label={label} info={info} />
         {hasStab && (
           <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">STAB 1.2×</span>
         )}
@@ -108,7 +119,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({ label, category, pokemon
 
       {open && (
         <div
-          className="glass-bar absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-[20px] p-3"
+          className="glass-bar glass-menu absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-[20px] p-3"
           role="dialog"
           aria-label={label}
         >

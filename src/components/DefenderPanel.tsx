@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, PokemonType, RaidTier } from '../types/pokemon';
 import { ALL_TYPES, getRaidBossHp } from '../engine';
 import { getRaidTierLabel, TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
@@ -7,6 +7,8 @@ import { PokemonPicker } from './PokemonPicker';
 import { MovePicker } from './MovePicker';
 import { TypeIcon } from './icons/TypeIcon';
 import { RaidEggIcon, ShadowAuraIcon } from './icons/GameIcons';
+import { FieldLabel } from './ui/FieldLabel';
+import { GlassSelect } from './ui/GlassSelect';
 
 interface DefenderPanelProps {
   defender: Pokemon;
@@ -30,9 +32,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
   onChange,
 }) => {
   const t = TRANSLATIONS[locale];
-  const [tierOpen, setTierOpen] = useState(false);
   const [typeEditorOpen, setTypeEditorOpen] = useState(false);
-  const tierRef = useRef<HTMLDivElement>(null);
 
   const bossHp = getRaidBossHp(config.raidTier, config.customHp);
   const activeTierMeta = getRaidTierLabel(config.raidTier, locale);
@@ -40,24 +40,6 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
   const defaultType1 = defender.types[0] || 'Normal';
   const defaultType2 = defender.types[1] || '';
   const isTypeOverridden = config.defType1 !== defaultType1 || config.defType2 !== defaultType2;
-
-  useEffect(() => {
-    if (!tierOpen) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (tierRef.current && !tierRef.current.contains(e.target as Node)) {
-        setTierOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTierOpen(false);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [tierOpen]);
 
   return (
     <section className="glass-panel relative z-10 has-[[aria-expanded=true]]:z-40 h-full p-6 flex flex-col gap-5">
@@ -202,6 +184,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
         <div className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <MovePicker
             label={t.bossFastAttack}
+            info={t.info.bossMoves}
             category="fast"
             pokemon={defender}
             selectedMove={defFast}
@@ -210,6 +193,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
           />
           <MovePicker
             label={t.bossChargedAttack}
+            info={t.info.bossMoves}
             category="charged"
             pokemon={defender}
             selectedMove={defCharged}
@@ -218,69 +202,24 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
           />
         </div>
 
-        {/* Raid Tier Dropdown Menu */}
-        <div ref={tierRef} className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 relative">
-          <div className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{t.raidTierLabel}</div>
-
-          <button
-            type="button"
-            onClick={() => setTierOpen((prev) => !prev)}
-            aria-expanded={tierOpen}
-            className="glass-control group flex w-full items-center gap-3 px-3.5 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-          >
-            <RaidEggIcon tier={config.raidTier} size={24} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{activeTierMeta.name}</div>
-              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                {bossHp.toLocaleString(t.numberLocale)} {t.hp}
-              </div>
-            </div>
-            <ChevronDown
-              size={16}
-              className={`shrink-0 text-slate-400 transition-transform duration-200 ${tierOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {tierOpen && (
-            <div
-              className="glass-bar absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-[20px] p-2"
-              role="listbox"
-              aria-label={t.raidTierLabel}
-            >
-              <div className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
-                {RAID_TIER_IDS.map((tierId) => {
-                  const meta = getRaidTierLabel(tierId, locale);
-                  const isSelected = config.raidTier === tierId;
-                  return (
-                    <button
-                      key={tierId}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        onChange({ raidTier: tierId });
-                        setTierOpen(false);
-                      }}
-                      className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors ${
-                        isSelected
-                          ? 'bg-sky-500/12 dark:bg-sky-400/15'
-                          : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      <RaidEggIcon tier={tierId} size={20} className="shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white">{meta.name}</div>
-                        <div className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                          {meta.hpLabel}
-                        </div>
-                      </div>
-                      {isSelected && <Check size={15} className="shrink-0 text-sky-600 dark:text-sky-400" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+        {/* Raid tier */}
+        <div className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 space-y-1.5">
+          <FieldLabel label={t.raidTierLabel} info={t.info.raidTier} />
+          <GlassSelect
+            value={config.raidTier}
+            ariaLabel={t.raidTierLabel}
+            onChange={(raidTier) => onChange({ raidTier })}
+            options={RAID_TIER_IDS.map((tierId) => {
+              const meta = getRaidTierLabel(tierId, locale);
+              return {
+                value: tierId,
+                label: meta.name,
+                icon: <RaidEggIcon tier={tierId} size={22} />,
+                detail:
+                  tierId === 'custom' ? `${config.customHp.toLocaleString(t.numberLocale)} ${t.hp}` : meta.hpLabel,
+              };
+            })}
+          />
 
           {config.raidTier === 'custom' && (
             <div className="mt-3 flex items-center justify-between gap-3 rounded-[16px] border border-sky-500/30 bg-sky-500/8 px-4 py-2.5">

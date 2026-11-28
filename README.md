@@ -52,6 +52,7 @@ flowchart LR
   - `typeChart.ts`: type effectiveness and STAB
   - `stats.ts`: CP multiplier table, CP and the per-hit damage formula
   - `modifiers.ts`: weather and Mega/Primal boosts
+  - `bossScenarios.ts`: best / average / worst solo time over every boss moveset
   - `raidTiers.ts`: boss HP/CPM/timer per tier and the `BATTLE` constants
   - `moves.ts`: movesets per Pokémon, Elite TM moves, boss movesets
   - `battleModel.ts`: boss pressure, attacker energy and DPS, solo and group timelines

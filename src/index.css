@@ -95,6 +95,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
+/* Dropdown lists: nested inside a glass panel the backdrop blur doesn't apply,
+   so they need a nearly opaque fill to keep the content behind unreadable. */
+.glass-menu {
+  background: rgba(255, 255, 255, 0.97);
+}
+
+.dark .glass-menu {
+  background: rgba(18, 22, 32, 0.97);
+}
+
 /* Inner concentric interactive surface (border-radius = 16px) */
 .glass-control {
   background: rgba(255, 255, 255, 0.64);

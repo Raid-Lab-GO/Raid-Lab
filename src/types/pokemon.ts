@@ -43,8 +43,6 @@ export interface Move {
 }
 
 export type RaidTier = '1' | '3' | '4' | '5' | '6' | '7' | 'custom';
-/** How the boss's moveset is treated when ranking attackers. */
-export type BossMovesetMode = 'selected' | 'average' | 'worst';
 export type AdventureEffect = 'none' | 'blade' | 'bash';
 export type WeatherCondition = 'none' | 'sunny' | 'rainy' | 'partly_cloudy' | 'cloudy' | 'windy' | 'snow' | 'fog';
 
@@ -67,13 +65,29 @@ export interface BattleConfig {
   customHp: number;
   weather: WeatherCondition;
   friendship: number;
-  /** Id of a Mega/Primal ally in the raid, or '' for none. Megas boost themselves automatically. */
-  megaAllyId: string;
+  /** Boost from a Mega ally in the raid: 1 (none), 1.1 or 1.3. Megas boost themselves automatically. */
+  megaAllyBoost: number;
   partyPower: number;
   adventureEffect: AdventureEffect;
   /** 1 = no dodging; 0.25 = dodge every boss charged move (75% less damage, costs time). */
   dodgeBoss: number;
-  bossMovesetMode: BossMovesetMode;
+}
+
+export interface BossScenario {
+  fast: Move;
+  charged: Move;
+  /** Solo time including swaps and relobbies, in seconds. */
+  totalTime: number;
+}
+
+export interface BossScenarios {
+  /** Boss moveset that is easiest for this attacker (shortest solo time). */
+  best: BossScenario;
+  /** Boss moveset that is hardest for this attacker (longest solo time). */
+  worst: BossScenario;
+  /** Mean solo time over every boss moveset. */
+  averageTime: number;
+  movesetCount: number;
 }
 
 export interface CalculationResult {
@@ -125,6 +139,8 @@ export interface CalculationResult {
   recommended: number;
   doubleWeakTypes: PokemonType[];
   weakTypes: PokemonType[];
+  /** Best / average / worst solo time over every boss moveset; null if the boss has none. */
+  bossScenarios: BossScenarios | null;
 }
 
 export interface MovesetRankEntry {

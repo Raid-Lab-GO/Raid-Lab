@@ -385,7 +385,6 @@ export default function App() {
         <p className="font-medium text-slate-600 dark:text-slate-300">
           {t.footerMeta(POKEMON_LIST.length.toLocaleString(t.numberLocale), totalMovesCount)}
         </p>
-        <p className="text-slate-500 dark:text-slate-500">{t.footerLegend}</p>
       </footer>
 
       {/* Phone: result summary + bottom tab bar */}

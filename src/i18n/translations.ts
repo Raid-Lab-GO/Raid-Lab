@@ -55,14 +55,16 @@ export function localizePokemonName(name: string, locale: Locale): string {
     .replace(/\(Crowned Sword\)/g, '(Espada Coroada)')
     .replace(/\(Crowned Shield\)/g, '(Escudo Coroado)')
     .replace(/\(Dusk Mane\)/g, '(Juba Crepuscular)')
-    .replace(/\(Dawn Wings\)/g, '(Asas Alvorada)')
+    .replace(/\(Dawn Wings\)/g, '(Asas da Alvorada)')
     .replace(/\(Alolan\)/g, '(de Alola)')
     .replace(/\(Galarian\)/g, '(de Galar)')
     .replace(/\(Hisuian\)/g, '(de Hisui)')
     .replace(/\(Paldean\)/g, '(de Paldea)')
     .replace(/\(Incarnate\)/g, '(Encarnada)')
     .replace(/\(Therian\)/g, '(Teriomorfa)')
-    .replace(/\(Armored\)/g, '(Blindado)');
+    .replace(/\(Armored\)/g, '(Blindado)')
+    .replace(/\(Black\)/g, '(Negro)')
+    .replace(/\(White\)/g, '(Branco)');
 }
 
 export function getRaidTierLabel(tier: RaidTier, locale: Locale): { name: string; short: string; hpLabel: string } {
@@ -126,7 +128,7 @@ export const TRANSLATIONS = {
     navSimulator: 'Simulador',
     navTopCounters: 'Top Counters',
     navTeam: 'Time',
-    navMovesets: 'Golpes',
+    navMovesets: 'Ataques',
     navCompare: 'Comparar',
     navTopCountersShort: 'Counters',
     navMethod: 'Como calculamos',
@@ -164,7 +166,6 @@ export const TRANSLATIONS = {
     fastAttack: 'Ataque Ágil',
     chargedAttack: 'Ataque Carregado',
     shadowTitle: 'Bônus Sombroso',
-    shadowDesc: '1.2× Ataque · 0.833× Defesa',
     unreleased: 'Não lançado',
     saveToTeamBtn: 'Salvar no Time',
     savedToTeamBtn: 'Salvo no Time',
@@ -211,48 +212,38 @@ export const TRANSLATIONS = {
       fog: 'Neblina',
     } as Record<WeatherCondition, string>,
     friendship: 'Amizade',
-    friendshipNone: 'Nenhuma (1.0×)',
-    friendshipGood: 'Boa Amizade (1.03×)',
-    friendshipGreat: 'Grande Amizade (1.05×)',
-    friendshipUltra: 'Ultra-amizade (1.07×)',
-    friendshipBest: 'Amizade sem Igual (1.10×)',
-    friendshipForever: 'Amigos para Sempre (1.12×)',
-    megaAllyBoost: 'Bônus de Megaevolução',
-    megaOff: 'Não',
-    megaAllyNote: 'Megas atacantes já se impulsionam sozinhas (1.3× mesmo tipo, 1.1× demais).',
+    friendshipNone: 'Sem amizade',
+    friendshipGood: 'Bom amigo',
+    friendshipGreat: 'Ótimo amigo',
+    friendshipUltra: 'Ultra-amigo',
+    friendshipBest: 'Melhor amigo',
+    friendshipForever: 'Amigo para sempre',
+    megaAllyBoost: 'Mega aliada',
+    megaOff: 'Desligado',
     partyPower: 'Poder de Grupo',
     energyFromDamageLabel: 'Energia por dano recebido',
     dodgeTimeLabel: 'Tempo gasto esquivando',
     filterOneMega: 'Só 1 Mega',
     filterOneMegaNote: 'Mostra só a melhor Mega/Primitiva: na raide só uma fica ativa por vez.',
-    filterElite: 'Golpes legados',
-    filterEliteNote: 'Inclui golpes de evento/MT Elite. Desligue para ver só o que dá para ensinar com MT comum.',
-    eliteBadge: 'Elite',
-    eliteMoveTooltip: 'Golpe legado: só com MT Elite ou de evento.',
+    filterElite: 'Ataques legados',
+    filterEliteNote: 'Inclui ataques de evento e de MT Elite. Desligue para ver só o que dá para ensinar com MT comum.',
+    legacyBadge: 'Legado',
+    legacyMoveTooltip: 'Ataque legado: só com MT Elite ou em eventos.',
     partyOff: 'Desligado',
     partyOneInThree: '1 em 3',
     partyOneInTwo: '1 em 2',
     partyOn: 'Todos',
     partyAllNote: 'Teto otimista: dobra todos os ataques carregados.',
-    partyNote:
-      'Fração dos ataques carregados que saem dobrados. Depende do tamanho do grupo; a taxa exata não é pública.',
-    dodgeNote: 'Esquivar reduz 75% do dano do carregado do chefe, mas custa 0,5s sem atacar.',
-    bossMovesetMode: 'Golpes do chefe (rankings)',
-    bossMovesetSelected: 'Os escolhidos',
-    bossMovesetAverage: 'Média de todos',
-    bossMovesetWorst: 'Pior caso',
-    bossMovesetNote: 'Vale para Top Counters e ranking de Golpes. O Simulador usa sempre os golpes escolhidos.',
     adventureEffect: 'Efeito de Aventura',
     adventureNone: 'Nenhum',
-    adventureBlade: 'Espada (+10% ATQ)',
-    adventureBash: 'Escudo (+10% DEF)',
+    adventureBlade: 'Espada',
+    adventureBash: 'Escudo',
     adventureShort: 'Aventura',
     dodgeCharged: 'Esquivar Carregado',
     no: 'Não',
     yesDodge: 'Sim (0.25×)',
 
     // Results
-    resultsEyebrow: 'Resultado da Simulação',
     soloYes: 'Solo possível',
     needsTrainers: (n: number) => `Requer ${n}+ treinadores`,
     pinToCompare: 'Comparar',
@@ -288,9 +279,7 @@ export const TRANSLATIONS = {
       'O Chefe Sombroso causa 20% mais dano e fica enfurecido perto de 60% de PS. São necessárias 8 Joias Purificadas (máx. 5 por treinador) para acalmá-lo.',
 
     // Ranking
-    rankingEyebrow: 'Ranking de Ataques Nativos',
     rankingTitle: (atk: string, def: string) => `${atk} contra ${def}`,
-    rankingSub: (n: number) => `${n} combinações · Clique para aplicar`,
     rankingEmpty: 'Este Pokémon não possui ataques nativos suficientes para gerar ranking.',
     colFast: 'Ataque Ágil',
     colCharged: 'Ataque Carregado',
@@ -300,7 +289,6 @@ export const TRANSLATIONS = {
     apply: 'Aplicar',
 
     // Compare
-    compareEyebrow: 'Comparador de Cenários',
     compareTitle: 'Comparação lado a lado',
     saveCurrent: 'Salvar Simulação Atual',
     clearAll: 'Limpar Tudo',
@@ -318,10 +306,7 @@ export const TRANSLATIONS = {
     removeScenario: 'Remover cenário',
 
     // Top Counters
-    topCountersEyebrow: 'Melhores Counters para o Chefe',
     topCountersTitle: (boss: string) => `Top Counters contra ${boss}`,
-    topCountersSub: (level: number, tier: string) =>
-      `Calculado no Nv ${level} (15/15/15) · ${tier} · Modificadores ativos do Simulador`,
     topCountersLevelLabel: 'Nível',
     topCountersSortLabel: 'Ordenar por',
     sortDps: 'DPS',
@@ -341,10 +326,7 @@ export const TRANSLATIONS = {
     showingTopCount: (n: number) => `Exibindo Top ${n} counters`,
 
     // Team
-    teamEyebrow: 'Seu Time de Reide',
     teamTitle: 'Pokémon Salvos',
-    teamSub: (count: number, boss: string, tier: string) =>
-      `${count} salvos · Desempenho calculado contra ${boss} (${tier})`,
     teamSaveCurrentTitle: 'Salvar Atacante atual no Time',
     teamNicknamePlaceholder: 'Apelido opcional (ex: Ray 100%, Time Gelo...)',
     teamSaveButton: 'Salvar no Time',
@@ -362,11 +344,49 @@ export const TRANSLATIONS = {
     teamClearAll: 'Limpar Time',
     teamVsBossLabel: (boss: string) => `vs ${boss}`,
 
+    // Time bar
+    bestCase: 'Melhor',
+    averageCase: 'Média',
+    worstCase: 'Pior',
+    raidLimit: 'Limite',
+    bossMovesetsCount: (n: number) => `${n} conjuntos de ataques do Chefe`,
+    infoAbout: (label: string) => `Sobre: ${label}`,
+    resultsTitle: 'Resultado',
+
+    // Field explanations (the "i" bubbles)
+    info: {
+      level: 'Nível do Pokémon. Acima do 40 é preciso Doce GG; o 51 vem do bônus de Melhor Companheiro.',
+      ivs: 'Avaliação de 0 a 15 em Ataque, Defesa e PS. 15/15/15 é o Pokémon perfeito.',
+      fastAttack: 'Ataque rápido. Cada uso causa pouco dano e enche a barra de energia.',
+      chargedAttack: 'Gasta energia para causar muito dano de uma vez.',
+      shadow: 'Pokémon Sombroso causa 20% mais dano, mas recebe 20% mais dano (1,2× Ataque, 0,833× Defesa).',
+      bossMoves: 'Ataques que o Chefe usa contra você. Mudam o dano recebido e quanto tempo seu Pokémon aguenta.',
+      raidTier: 'Define os PS do Chefe e o tempo limite da reide.',
+      weather: 'Ataques dos tipos favorecidos pelo clima causam 20% a mais de dano, inclusive os do Chefe.',
+      friendship: 'Batalhar na mesma reide com um amigo dá bônus de dano conforme o nível de amizade.',
+      megaAlly:
+        'Uma Mega ou Primitiva na reide dá 1,1× de dano a todos, ou 1,3× aos ataques do mesmo tipo dela. Se o seu atacante já é Mega, o bônus dele é automático.',
+      partyPower:
+        'Jogando em grupo, o Poder de Grupo dobra o próximo Ataque Carregado. Escolha com que frequência isso acontece; a taxa exata não é pública.',
+      adventure:
+        'Efeitos de Aventura de Zacian e Zamazenta: +10% de Ataque (Espada) ou +10% de Defesa (Escudo) para seus Pokémon na reide.',
+      dodge: 'Esquivar reduz em 75% o dano do Ataque Carregado do Chefe, mas custa 0,5s sem atacar.',
+      dps: 'Dano por segundo do seu atacante contra este Chefe, contando o tempo dos Ataques Ágeis e Carregados.',
+      tdo: 'Dano total que o atacante causa antes de desmaiar.',
+      timeToWin: 'Tempo para derrotar o Chefe sozinho, só lutando (sem contar as trocas de Pokémon).',
+      trainers: 'Quantos treinadores com este mesmo Pokémon vencem dentro do tempo da reide.',
+      raidClock:
+        'Tempo solo com trocas e retornos, comparado ao limite da reide. Os marcadores mostram o melhor caso, a média e o pior caso entre todos os ataques que o Chefe pode ter.',
+      topCounters:
+        'Pokémon 15/15/15 no nível escolhido, com os modificadores do Simulador e os ataques do Chefe escolhidos lá.',
+      sortEr: 'ER (taxa de eficiência) equilibra DPS e TDO: favorece quem causa muito dano rápido sem desmaiar logo.',
+      movesetRanking:
+        'Todas as combinações de ataques que este Pokémon aprende, ordenadas por DPS. Toque em uma para usá-la.',
+      team: 'Seus Pokémon salvos, calculados contra o Chefe e a reide atuais.',
+    },
+
     // Footer
-    footerMeta: (pokemonCount: string, moveCount: number) =>
-      `${pokemonCount} Pokémon · ${moveCount} ataques · Formas Mega, Primitiva e Coroada · Reide N7 Super Mega · Amigos para Sempre (+12%) · Efeitos de Aventura`,
-    footerLegend:
-      'Bônus de Megaevolução aplica 1.1× geral ou 1.3× no mesmo tipo · Poder de Grupo dobra o próximo Ataque Carregado · Efeitos de Aventura: Lâmina (+10% ATQ) ou Escudo (+10% DEF)',
+    footerMeta: (pokemonCount: string, moveCount: number) => `${pokemonCount} Pokémon · ${moveCount} ataques`,
   },
   en: {
     appTitle: 'Raid DPS Calculator',
@@ -411,7 +431,6 @@ export const TRANSLATIONS = {
     fastAttack: 'Fast Attack',
     chargedAttack: 'Charged Attack',
     shadowTitle: 'Shadow Bonus',
-    shadowDesc: '1.2× Attack · 0.833× Defense',
     unreleased: 'Unreleased',
     saveToTeamBtn: 'Save to Team',
     savedToTeamBtn: 'Saved to Team',
@@ -458,15 +477,14 @@ export const TRANSLATIONS = {
       fog: 'Fog',
     } as Record<WeatherCondition, string>,
     friendship: 'Friendship',
-    friendshipNone: 'None (1.0×)',
-    friendshipGood: 'Good Friend (1.03×)',
-    friendshipGreat: 'Great Friend (1.05×)',
-    friendshipUltra: 'Ultra Friend (1.07×)',
-    friendshipBest: 'Best Friend (1.10×)',
-    friendshipForever: 'Forever Friend (1.12×)',
-    megaAllyBoost: 'Mega Ally Boost',
+    friendshipNone: 'Not friends',
+    friendshipGood: 'Good Friend',
+    friendshipGreat: 'Great Friend',
+    friendshipUltra: 'Ultra Friend',
+    friendshipBest: 'Best Friend',
+    friendshipForever: 'Forever Friend',
+    megaAllyBoost: 'Mega ally',
     megaOff: 'Off',
-    megaAllyNote: 'Mega attackers boost themselves automatically (1.3× same type, 1.1× others).',
     partyPower: 'Party Power',
     energyFromDamageLabel: 'Energy from damage taken',
     dodgeTimeLabel: 'Time spent dodging',
@@ -474,31 +492,23 @@ export const TRANSLATIONS = {
     filterOneMegaNote: 'Shows only the best Mega/Primal: only one can be active in a raid.',
     filterElite: 'Legacy moves',
     filterEliteNote: 'Includes event/Elite TM moves. Turn off to see only regular-TM movesets.',
-    eliteBadge: 'Elite',
-    eliteMoveTooltip: 'Legacy move: Elite TM or event only.',
+    legacyBadge: 'Legacy',
+    legacyMoveTooltip: 'Legacy move: Elite TM or event only.',
     partyOff: 'Off',
     partyOneInThree: '1 in 3',
     partyOneInTwo: '1 in 2',
     partyOn: 'All',
     partyAllNote: 'Optimistic ceiling: every charged move is doubled.',
-    partyNote: 'Share of charged moves that land doubled. Depends on party size; the exact charge rate is not public.',
-    dodgeNote: 'Dodging cuts the boss charged move damage by 75% but costs 0.5s of attack time.',
-    bossMovesetMode: 'Boss moves (rankings)',
-    bossMovesetSelected: 'Selected',
-    bossMovesetAverage: 'Average of all',
-    bossMovesetWorst: 'Worst case',
-    bossMovesetNote: 'Applies to Top Counters and the Movesets ranking. The Simulator always uses the selected moves.',
     adventureEffect: 'Adventure Effect',
     adventureNone: 'None',
-    adventureBlade: 'Blade (+10% ATK)',
-    adventureBash: 'Bash (+10% DEF)',
+    adventureBlade: 'Blade',
+    adventureBash: 'Bash',
     adventureShort: 'Adv. Effect',
     dodgeCharged: 'Dodge Charged',
     no: 'No',
     yesDodge: 'Yes (0.25×)',
 
     // Results
-    resultsEyebrow: 'Simulation Output',
     soloYes: 'Soloable',
     needsTrainers: (n: number) => `Needs ${n}+ trainers`,
     pinToCompare: 'Compare',
@@ -534,9 +544,7 @@ export const TRANSLATIONS = {
       'Shadow Bosses deal +20% damage and become Enraged around 60% HP. 8 Purified Gems (max 5 per trainer) are needed to subdue them.',
 
     // Ranking
-    rankingEyebrow: 'Learnset Moveset Ranking',
     rankingTitle: (atk: string, def: string) => `${atk} vs ${def}`,
-    rankingSub: (n: number) => `${n} combinations · Click to apply`,
     rankingEmpty: 'This Pokémon does not have enough learnset moves to rank.',
     colFast: 'Fast Attack',
     colCharged: 'Charged Attack',
@@ -546,7 +554,6 @@ export const TRANSLATIONS = {
     apply: 'Apply',
 
     // Compare
-    compareEyebrow: 'Scenario Comparison',
     compareTitle: 'Side-by-Side Comparison',
     saveCurrent: 'Pin Current Setup',
     clearAll: 'Clear All',
@@ -564,10 +571,7 @@ export const TRANSLATIONS = {
     removeScenario: 'Remove scenario',
 
     // Top Counters
-    topCountersEyebrow: 'Best Raid Boss Counters',
     topCountersTitle: (boss: string) => `Top Counters vs ${boss}`,
-    topCountersSub: (level: number, tier: string) =>
-      `Simulated at Lv ${level} (15/15/15) · ${tier} · Uses active Simulator modifiers`,
     topCountersLevelLabel: 'Level',
     topCountersSortLabel: 'Sort by',
     sortDps: 'DPS',
@@ -587,9 +591,7 @@ export const TRANSLATIONS = {
     showingTopCount: (n: number) => `Showing Top ${n} counters`,
 
     // Team
-    teamEyebrow: 'Your Raid Team',
     teamTitle: 'Saved Pokémon',
-    teamSub: (count: number, boss: string, tier: string) => `${count} saved · Live performance vs ${boss} (${tier})`,
     teamSaveCurrentTitle: 'Save current Attacker to Team',
     teamNicknamePlaceholder: 'Optional nickname (e.g. Hundo Ray, Ice Team...)',
     teamSaveButton: 'Save to Team',
@@ -607,10 +609,49 @@ export const TRANSLATIONS = {
     teamClearAll: 'Clear Team',
     teamVsBossLabel: (boss: string) => `vs ${boss}`,
 
+    // Time bar
+    bestCase: 'Best',
+    averageCase: 'Average',
+    worstCase: 'Worst',
+    raidLimit: 'Limit',
+    bossMovesetsCount: (n: number) => `${n} boss movesets`,
+    infoAbout: (label: string) => `About: ${label}`,
+    resultsTitle: 'Result',
+
+    // Field explanations (the "i" bubbles)
+    info: {
+      level: 'Pokémon level. Above 40 needs Candy XL; 51 comes from the Best Buddy boost.',
+      ivs: 'Appraisal from 0 to 15 for Attack, Defense and HP. 15/15/15 is a perfect Pokémon.',
+      fastAttack: 'Quick move. Each use deals a little damage and fills the energy bar.',
+      chargedAttack: 'Spends energy to deal a lot of damage at once.',
+      shadow: 'Shadow Pokémon deal 20% more damage but also take 20% more (1.2× Attack, 0.833× Defense).',
+      bossMoves:
+        'The moves the boss uses against you. They change the damage you take and how long your Pokémon lasts.',
+      raidTier: 'Sets the boss HP and the raid time limit.',
+      weather: 'Moves of the weather-boosted types deal 20% more damage, the boss included.',
+      friendship: 'Battling in the same raid as a friend boosts damage based on your friendship level.',
+      megaAlly:
+        'A Mega or Primal in the raid gives everyone 1.1× damage, or 1.3× to moves that share its type. If your attacker is a Mega, its own boost is automatic.',
+      partyPower:
+        'In Party Play, Party Power doubles the next Charged Attack. Pick how often that happens; the exact charge rate is not public.',
+      adventure:
+        'Zacian and Zamazenta Adventure Effects: +10% Attack (Blade) or +10% Defense (Bash) for your Pokémon in the raid.',
+      dodge: 'Dodging cuts the boss charged move damage by 75% but costs 0.5s of attack time.',
+      dps: 'Damage per second your attacker deals to this boss, counting the time of Fast and Charged Attacks.',
+      tdo: 'Total damage the attacker deals before it faints.',
+      timeToWin: 'Time to beat the boss solo, fighting only (Pokémon swaps not counted).',
+      trainers: 'How many trainers with this same Pokémon win within the raid timer.',
+      raidClock:
+        'Solo time with swaps and relobbies against the raid timer. The markers show the best case, the average and the worst case across every moveset the boss can have.',
+      topCounters:
+        '15/15/15 Pokémon at the chosen level, with the Simulator modifiers and the boss moves picked there.',
+      sortEr:
+        'ER (efficiency rating) balances DPS and TDO: it favors Pokémon that deal damage fast without fainting early.',
+      movesetRanking: 'Every moveset this Pokémon learns, sorted by DPS. Tap one to use it.',
+      team: 'Your saved Pokémon, calculated against the current boss and raid.',
+    },
+
     // Footer
-    footerMeta: (pokemonCount: string, moveCount: number) =>
-      `${pokemonCount} Pokémon · ${moveCount} moves · Mega, Primal & Crowned forms · Tier 7 Super Mega · Forever Friends (+12%) · Adventure Effects`,
-    footerLegend:
-      'Mega Ally Boost applies 1.1× overall or 1.3× same-type · Party Power doubles the next Charged Attack · Adventure Effects: Behemoth Blade (+10% ATK) or Bash (+10% DEF)',
+    footerMeta: (pokemonCount: string, moveCount: number) => `${pokemonCount} Pokémon · ${moveCount} moves`,
   },
 } as const;

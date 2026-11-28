@@ -32,13 +32,10 @@ describe('sanitizeConfig', () => {
 
   it('rejects unknown Pokémon and repairs unknown moves and enums', () => {
     expect(sanitizeConfig({ attackerId: 'missingno' }, defaults)).toBe(defaults);
-    const out = sanitizeConfig(
-      { atkFastId: 'NOPE', weather: 'acid_rain', bossMovesetMode: 'best', raidTier: '9' },
-      defaults
-    );
+    const out = sanitizeConfig({ atkFastId: 'NOPE', weather: 'acid_rain', megaAllyBoost: 2, raidTier: '9' }, defaults);
     expect(out.atkFastId).toBe(defaults.atkFastId);
     expect(out.weather).toBe(defaults.weather);
-    expect(out.bossMovesetMode).toBe('selected');
+    expect(out.megaAllyBoost).toBe(defaults.megaAllyBoost);
     expect(out.raidTier).toBe(defaults.raidTier);
   });
 

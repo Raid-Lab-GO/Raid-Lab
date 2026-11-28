@@ -1,5 +1,4 @@
 import React from 'react';
-import { Swords } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, PokemonType } from '../../types/pokemon';
 import { getDefensiveWeaknesses, getRaidBossHp } from '../../engine';
 import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, TYPE_NAMES, type Locale } from '../../i18n/translations';
@@ -7,6 +6,7 @@ import { PokemonIcon } from '../icons/PokemonIcon';
 import { TypeIcon, TypeInlineList } from '../icons/TypeIcon';
 import { ShadowAuraIcon } from '../icons/GameIcons';
 import { PokemonPicker } from '../PokemonPicker';
+import { InfoTip } from '../ui/InfoTip';
 
 interface TopCountersBossHeaderProps {
   defender: Pokemon;
@@ -49,12 +49,9 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
             />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              <Swords size={14} />
-              <span>{t.topCountersEyebrow}</span>
-            </div>
-            <h2 className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-              {t.topCountersTitle(defenderName)}
+            <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <span className="truncate">{t.topCountersTitle(defenderName)}</span>
+              <InfoTip text={t.info.topCounters} label={t.navTopCounters} />
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <TypeInlineList types={defTypes} iconSize={15} locale={locale} />

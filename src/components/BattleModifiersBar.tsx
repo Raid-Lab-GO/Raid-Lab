@@ -1,8 +1,8 @@
 import React from 'react';
-import { Shield, Swords } from 'lucide-react';
-import type { AdventureEffect, BattleConfig, BossMovesetMode, WeatherCondition } from '../types/pokemon';
-import { TRANSLATIONS, TYPE_NAMES, localizePokemonName, type Locale } from '../i18n/translations';
-import { MEGA_ALLY_OPTIONS, WEATHER_BOOSTED_TYPES, WEATHER_CONDITIONS } from '../engine';
+import { Ban, Cloud, CloudFog, CloudRain, CloudSun, Shield, Snowflake, Sun, Wind } from 'lucide-react';
+import type { AdventureEffect, BattleConfig, WeatherCondition } from '../types/pokemon';
+import { TRANSLATIONS, type Locale } from '../i18n/translations';
+import { MEGA_ALLY_BOOSTS, WEATHER_BOOSTED_TYPES, WEATHER_CONDITIONS } from '../engine';
 import {
   AdventureEffectIcon,
   FriendshipHeartIcon,
@@ -10,6 +10,10 @@ import {
   PartyPowerIcon,
   WeatherBoostIcon,
 } from './icons/GameIcons';
+import { TypeIcon } from './icons/TypeIcon';
+import { FieldLabel } from './ui/FieldLabel';
+import { GlassSelect, type GlassSelectOption } from './ui/GlassSelect';
+import { SegmentedControl } from './ui/SegmentedControl';
 
 interface BattleModifiersBarProps {
   config: BattleConfig;
@@ -17,8 +21,54 @@ interface BattleModifiersBarProps {
   onChange: (patch: Partial<BattleConfig>) => void;
 }
 
+const WEATHER_ICONS: Record<WeatherCondition, React.ReactNode> = {
+  none: <Ban size={20} className="text-slate-400" />,
+  sunny: <Sun size={20} className="text-amber-500" />,
+  rainy: <CloudRain size={20} className="text-sky-500" />,
+  partly_cloudy: <CloudSun size={20} className="text-amber-500" />,
+  cloudy: <Cloud size={20} className="text-slate-500 dark:text-slate-300" />,
+  windy: <Wind size={20} className="text-teal-500" />,
+  snow: <Snowflake size={20} className="text-cyan-500" />,
+  fog: <CloudFog size={20} className="text-slate-500 dark:text-slate-300" />,
+};
+
+// Game master FRIENDSHIP_LEVEL_* attack bonus, plus the 1.12x Forever Friends tier.
+const FRIENDSHIP_LEVELS = [1, 1.03, 1.05, 1.07, 1.1, 1.12] as const;
+
 export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({ config, locale, onChange }) => {
   const t = TRANSLATIONS[locale];
+
+  const weatherOptions: GlassSelectOption<WeatherCondition>[] = WEATHER_CONDITIONS.map((w) => ({
+    value: w,
+    label: w === 'none' ? t.weatherNone : t.weatherNames[w],
+    icon: WEATHER_ICONS[w],
+    detail:
+      w === 'none' ? (
+        '1.0×'
+      ) : (
+        <span className="inline-flex items-center gap-1 align-middle">
+          {WEATHER_BOOSTED_TYPES[w].map((type) => (
+            <TypeIcon key={type} type={type} size={14} locale={locale} />
+          ))}
+          <span className="ml-0.5">1.2×</span>
+        </span>
+      ),
+  }));
+
+  const friendshipNames = [
+    t.friendshipNone,
+    t.friendshipGood,
+    t.friendshipGreat,
+    t.friendshipUltra,
+    t.friendshipBest,
+    t.friendshipForever,
+  ];
+  const friendshipOptions: GlassSelectOption<number>[] = FRIENDSHIP_LEVELS.map((value, i) => ({
+    value,
+    label: friendshipNames[i],
+    icon: <FriendshipHeartIcon size={20} filled={value > 1} />,
+    detail: `${value.toFixed(2)}×`,
+  }));
 
   const adventureOptions: { label: string; value: AdventureEffect }[] = [
     { label: t.adventureNone, value: 'none' },
@@ -27,206 +77,102 @@ export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({ config, 
   ];
 
   return (
-    <section className="glass-panel relative z-10 p-5" aria-label={t.modifiersAria}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {/* Weather Boost */}
+    <section className="glass-panel relative z-20 has-[[aria-expanded=true]]:z-40 p-5" aria-label={t.modifiersAria}>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <WeatherBoostIcon size={16} />
-            <span>{t.weatherBoost}</span>
-          </div>
-          <select
+          <FieldLabel icon={<WeatherBoostIcon size={16} />} label={t.weatherBoost} info={t.info.weather} />
+          <GlassSelect
             value={config.weather}
-            onChange={(e) => onChange({ weather: e.target.value as WeatherCondition })}
-            aria-label={t.weatherBoost}
-            className="glass-control h-[42px] w-full cursor-pointer px-3 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            {WEATHER_CONDITIONS.map((w) => (
-              <option key={w} value={w} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                {w === 'none'
-                  ? t.weatherNone
-                  : `${t.weatherNames[w]} (${WEATHER_BOOSTED_TYPES[w]
-                      .map((type) => TYPE_NAMES[locale][type])
-                      .join(', ')})`}
-              </option>
-            ))}
-          </select>
+            options={weatherOptions}
+            onChange={(weather) => onChange({ weather })}
+            ariaLabel={t.weatherBoost}
+          />
         </div>
 
-        {/* Friendship (including new Forever Friends 1.12x) */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <FriendshipHeartIcon size={15} filled={config.friendship > 1} />
-            <span>{t.friendship}</span>
-          </div>
-          <select
+          <FieldLabel
+            icon={<FriendshipHeartIcon size={15} filled={config.friendship > 1} />}
+            label={t.friendship}
+            info={t.info.friendship}
+          />
+          <GlassSelect
             value={config.friendship}
-            onChange={(e) => onChange({ friendship: parseFloat(e.target.value) })}
-            aria-label={t.friendship}
-            className="glass-control h-[42px] w-full cursor-pointer px-3 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value={1} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipNone}
-            </option>
-            <option value={1.03} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipGood}
-            </option>
-            <option value={1.05} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipGreat}
-            </option>
-            <option value={1.07} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipUltra}
-            </option>
-            <option value={1.1} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipBest}
-            </option>
-            <option value={1.12} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.friendshipForever}
-            </option>
-          </select>
+            options={friendshipOptions}
+            onChange={(friendship) => onChange({ friendship })}
+            ariaLabel={t.friendship}
+          />
         </div>
 
-        {/* Mega Ally Boost */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <MegaHelixIcon size={16} />
-            <span>{t.megaAllyBoost}</span>
-          </div>
-          <select
-            value={config.megaAllyId}
-            onChange={(e) => onChange({ megaAllyId: e.target.value })}
-            aria-label={t.megaAllyBoost}
-            title={t.megaAllyNote}
-            className="glass-control h-[42px] w-full cursor-pointer px-3 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-              {t.megaOff}
-            </option>
-            {MEGA_ALLY_OPTIONS.map((p) => (
-              <option key={p.id} value={p.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                {localizePokemonName(p.name, locale)}
-              </option>
-            ))}
-          </select>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t.megaAllyNote}</p>
+          <FieldLabel icon={<MegaHelixIcon size={16} />} label={t.megaAllyBoost} info={t.info.megaAlly} />
+          <SegmentedControl
+            value={config.megaAllyBoost}
+            options={MEGA_ALLY_BOOSTS.map((v) => ({ value: v, label: v === 1 ? t.megaOff : `${v}×` }))}
+            onChange={(megaAllyBoost) => onChange({ megaAllyBoost })}
+            ariaLabel={t.megaAllyBoost}
+            activeClassName={(v) =>
+              v === 1
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'bg-gradient-to-r from-sky-500 via-purple-500 to-rose-500 text-white shadow-xs'
+            }
+          />
         </div>
 
-        {/* Party Power */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <PartyPowerIcon size={16} />
-            <span>{t.partyPower}</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {[
+          <FieldLabel icon={<PartyPowerIcon size={16} />} label={t.partyPower} info={t.info.partyPower} />
+          <SegmentedControl
+            value={config.partyPower}
+            options={[
               { label: t.partyOff, value: 1 },
               { label: t.partyOneInThree, value: 4 / 3 },
               { label: t.partyOneInTwo, value: 1.5 },
               { label: t.partyOn, value: 2 },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ partyPower: opt.value })}
-                title={opt.value === 2 ? t.partyAllNote : undefined}
-                className={`rounded-[12px] px-1 py-2 text-[11px] font-semibold truncate transition-all ${
-                  config.partyPower === opt.value
-                    ? 'bg-sky-600 text-white shadow-xs dark:bg-sky-500'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t.partyNote}</p>
+            ]}
+            onChange={(partyPower) => onChange({ partyPower })}
+            ariaLabel={t.partyPower}
+            activeClassName={(v) =>
+              v === 1
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'bg-sky-600 text-white shadow-xs dark:bg-sky-500'
+            }
+          />
         </div>
 
-        {/* Adventure Effect (Behemoth Blade / Behemoth Bash) */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <AdventureEffectIcon size={16} />
-            <span>{t.adventureEffect}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {adventureOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ adventureEffect: opt.value })}
-                className={`rounded-[12px] px-1.5 py-2 text-[11px] font-semibold truncate transition-all ${
-                  config.adventureEffect === opt.value
-                    ? opt.value === 'none'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                      : 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-                title={opt.label}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <FieldLabel icon={<AdventureEffectIcon size={16} />} label={t.adventureEffect} info={t.info.adventure} />
+          <SegmentedControl
+            value={config.adventureEffect}
+            options={adventureOptions}
+            onChange={(adventureEffect) => onChange({ adventureEffect })}
+            ariaLabel={t.adventureEffect}
+            activeClassName={(v) =>
+              v === 'none'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
+            }
+          />
         </div>
 
-        {/* Dodge Boss Charged */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <Shield size={15} className="text-emerald-600 dark:text-emerald-400" />
-            <span>{t.dodgeCharged}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {[
+          <FieldLabel
+            icon={<Shield size={15} className="text-emerald-600 dark:text-emerald-400" />}
+            label={t.dodgeCharged}
+            info={t.info.dodge}
+          />
+          <SegmentedControl
+            value={config.dodgeBoss}
+            options={[
               { label: t.no, value: 1 },
               { label: t.yesDodge, value: 0.25 },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ dodgeBoss: opt.value })}
-                className={`rounded-[12px] py-2 text-xs font-semibold transition-all ${
-                  config.dodgeBoss === opt.value
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t.dodgeNote}</p>
-        </div>
-
-        {/* Boss moveset used for rankings */}
-        <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <Swords size={15} className="text-rose-600 dark:text-rose-400" />
-            <span>{t.bossMovesetMode}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.06] p-1">
-            {(
-              [
-                { label: t.bossMovesetSelected, value: 'selected' },
-                { label: t.bossMovesetAverage, value: 'average' },
-                { label: t.bossMovesetWorst, value: 'worst' },
-              ] as { label: string; value: BossMovesetMode }[]
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ bossMovesetMode: opt.value })}
-                aria-pressed={config.bossMovesetMode === opt.value}
-                className={`rounded-[12px] px-1 py-2 text-[11px] font-semibold truncate transition-all ${
-                  config.bossMovesetMode === opt.value
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{t.bossMovesetNote}</p>
+            ]}
+            onChange={(dodgeBoss) => onChange({ dodgeBoss })}
+            ariaLabel={t.dodgeCharged}
+            activeClassName={(v) =>
+              v === 1
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500'
+            }
+          />
         </div>
       </div>
     </section>

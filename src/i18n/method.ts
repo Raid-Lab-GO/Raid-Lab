@@ -16,7 +16,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
       sourcesTitle: 'Fontes',
       sections: [
         {
-          title: 'Dano por golpe',
+          title: 'Dano por ataque',
           formula: 'dano = ⌊0,5 × poder × ATK ÷ DEF × multiplicadores⌋ + 1',
           paragraphs: [
             'ATK e DEF já incluem o multiplicador de CP do nível (tabela completa de 1 a 51, com meios níveis). O chefe usa IVs 15/15/15 e o multiplicador do nível da reide.',
@@ -34,8 +34,8 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
         {
           title: 'O chefe',
           paragraphs: [
-            'Depois de cada golpe o chefe espera de 1,5s a 2,5s (2s em média). Ele usa o carregado metade das vezes, porque passa a reide inteira com energia sobrando.',
-            'Nos rankings (Top Counters e Golpes) dá para usar os golpes escolhidos, a média de todos os movesets do chefe ou o pior caso. Golpes de MT Elite ficam de fora dos movesets do chefe.',
+            'Depois de cada ataque o Chefe espera de 1,5s a 2,5s (2s em média). Ele usa o carregado metade das vezes, porque passa a reide inteira com energia sobrando.',
+            'Os rankings (Top Counters e Ataques) usam os ataques do Chefe escolhidos no Simulador. A barra de tempo do Simulador marca o melhor caso, a média e o pior caso entre todos os conjuntos de ataques do Chefe. Ataques de MT Elite ficam de fora dos conjuntos do Chefe.',
           ],
         },
         {
@@ -80,7 +80,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
           title: 'The boss',
           paragraphs: [
             'After each move the boss waits 1.5s to 2.5s (2s on average). It uses its charged move half the time, since it has spare energy all raid long.',
-            'Rankings (Top Counters and Movesets) can use the selected moves, the average of every boss moveset, or the worst case. Elite TM moves are left out of boss movesets.',
+            'Rankings (Top Counters and Movesets) use the boss moves picked in the Simulator. The Simulator time bar marks the best case, the average and the worst case across every boss moveset. Elite TM moves are left out of boss movesets.',
           ],
         },
         {

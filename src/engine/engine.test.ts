@@ -111,7 +111,8 @@ describe('Mega boost', () => {
   const p = (id: string) => POKEMON_MAP[id];
 
   it('is off without any Mega', () => {
-    expect(getMegaMultiplier('FIGHTING', p('machamp'), null)).toBe(1);
+    expect(getMegaMultiplier('FIGHTING', p('machamp'))).toBe(1);
+    expect(getMegaMultiplier('FIGHTING', p('machamp'), 1)).toBe(1);
   });
 
   it('Megas boost their own attacks automatically', () => {
@@ -120,31 +121,31 @@ describe('Mega boost', () => {
     expect(getMegaMultiplier('FIGHTING', p('gengar_mega'))).toBe(1.1);
   });
 
-  it('an ally Mega gives 1.3x to its types and 1.1x to the rest', () => {
-    expect(getMegaMultiplier('FIGHTING', p('machamp'), p('lucario_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('FIGHTING', p('machamp'), p('gengar_mega'))).toBe(1.1);
+  it('Primals boost their fixed type sets', () => {
+    expect(getMegaMultiplier('ELECTRIC', p('kyogre_primal'))).toBe(1.3);
+    expect(getMegaMultiplier('GRASS', p('groudon_primal'))).toBe(1.3);
+    expect(getMegaMultiplier('PSYCHIC', p('rayquaza_mega'))).toBe(1.3);
+    expect(getMegaMultiplier('ICE', p('kyogre_primal'))).toBe(1.1);
   });
 
-  it('Primals boost their fixed type sets', () => {
-    expect(getMegaMultiplier('ELECTRIC', p('raikou'), p('kyogre_primal'))).toBe(1.3);
-    expect(getMegaMultiplier('GRASS', p('raikou'), p('groudon_primal'))).toBe(1.3);
-    expect(getMegaMultiplier('PSYCHIC', p('mewtwo'), p('rayquaza_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('ICE', p('mewtwo'), p('kyogre_primal'))).toBe(1.1);
+  it('an ally Mega adds the boost the player picked', () => {
+    expect(getMegaMultiplier('FIGHTING', p('machamp'), 1.1)).toBe(1.1);
+    expect(getMegaMultiplier('FIGHTING', p('machamp'), 1.3)).toBe(1.3);
   });
 
   it('boosts do not stack: the best one applies', () => {
-    expect(getMegaMultiplier('GHOST', p('gengar_mega'), p('lucario_mega'))).toBe(1.3);
-    expect(getMegaMultiplier('FIGHTING', p('gengar_mega'), p('lucario_mega'))).toBe(1.3);
+    expect(getMegaMultiplier('GHOST', p('gengar_mega'), 1.1)).toBe(1.3);
+    expect(getMegaMultiplier('FIGHTING', p('gengar_mega'), 1.3)).toBe(1.3);
   });
 
-  it('Machamp with a Mega Lucario ally gets the same-type boost', () => {
-    const r = calculateRaidBattle(machampVsTyranitar({ megaAllyId: 'lucario_mega' }))!;
+  it('Machamp with a same-type Mega ally (1.3x)', () => {
+    const r = calculateRaidBattle(machampVsTyranitar({ megaAllyBoost: 1.3 }))!;
     expect(r.fastMega).toBe(1.3);
     expect(r.fastDmg).toBe(30);
   });
 
-  it('Machamp with a Mega Gengar ally gets only the 1.1x boost', () => {
-    const r = calculateRaidBattle(machampVsTyranitar({ megaAllyId: 'gengar_mega' }))!;
+  it('Machamp with an other-type Mega ally (1.1x)', () => {
+    const r = calculateRaidBattle(machampVsTyranitar({ megaAllyBoost: 1.1 }))!;
     expect(r.fastMega).toBe(1.1);
     expect(r.fastDmg).toBe(25);
   });
@@ -271,15 +272,5 @@ describe('top counters filters', () => {
     const list = rankTopCounters(config, { ...base, oneMega: false, includeElite: false }, 'er', 40, 40);
     expect(list.length).toBeGreaterThan(0);
     expect(list.every((e) => !e.usesElite)).toBe(true);
-  });
-
-  it('average over boss movesets differs from the selected moveset', () => {
-    const filters = { ...base, oneMega: false, includeElite: true };
-    const sel = rankTopCounters(config, filters, 'dps', 40, 5);
-    const avg = rankTopCounters({ ...config, bossMovesetMode: 'average' }, filters, 'dps', 40, 5);
-    const worst = rankTopCounters({ ...config, bossMovesetMode: 'worst' }, filters, 'tdo', 40, 5);
-    expect(avg.length).toBe(5);
-    expect(worst.length).toBe(5);
-    expect(avg.map((e) => e.tdo)).not.toEqual(sel.map((e) => e.tdo));
   });
 });

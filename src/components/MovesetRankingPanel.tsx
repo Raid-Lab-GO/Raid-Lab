@@ -5,6 +5,8 @@ import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translat
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
 import { isEliteMove } from '../engine';
+import { InfoTip } from './ui/InfoTip';
+import { LegacyBadge } from './ui/LegacyBadge';
 
 interface MovesetRankingPanelProps {
   attacker: Pokemon;
@@ -40,16 +42,13 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
             isShadow={isShadow}
           />
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              <Trophy size={14} />
-              <span>{t.rankingEyebrow}</span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {t.rankingTitle(attackerName, defenderName)}
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <Trophy size={18} className="shrink-0 text-sky-600 dark:text-sky-400" />
+              <span>{t.rankingTitle(attackerName, defenderName)}</span>
+              <InfoTip text={t.info.movesetRanking} label={t.navMovesets} />
             </h2>
           </div>
         </div>
-        <div className="text-xs text-slate-500 dark:text-slate-400">{t.rankingSub(rankings.length)}</div>
       </div>
 
       {rankings.length === 0 ? (
@@ -88,14 +87,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.fastMove.type} size={18} locale={locale} />
                         <span className="font-semibold text-slate-900 dark:text-white">{item.fastMove.name}</span>
-                        {isEliteMove(attacker, item.fastMove.id) && (
-                          <span
-                            className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                            title={t.eliteMoveTooltip}
-                          >
-                            {t.eliteBadge}
-                          </span>
-                        )}
+                        {isEliteMove(attacker, item.fastMove.id) && <LegacyBadge locale={locale} />}
                         {item.fastSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                         )}
@@ -105,14 +97,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.chargedMove.type} size={18} locale={locale} />
                         <span className="font-semibold text-slate-900 dark:text-white">{item.chargedMove.name}</span>
-                        {isEliteMove(attacker, item.chargedMove.id) && (
-                          <span
-                            className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                            title={t.eliteMoveTooltip}
-                          >
-                            {t.eliteBadge}
-                          </span>
-                        )}
+                        {isEliteMove(attacker, item.chargedMove.id) && <LegacyBadge locale={locale} />}
                         {item.chargedSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                         )}

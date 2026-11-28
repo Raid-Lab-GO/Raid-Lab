@@ -1,5 +1,5 @@
 import type { BattleConfig, SavedTeamPokemon } from '../types/pokemon';
-import { MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../engine';
+import { MEGA_ALLY_BOOSTS, MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../engine';
 
 // Everything here is a per-browser convenience: any read can fail (private
 // mode, blocked storage) and the app must still start with defaults.
@@ -56,7 +56,7 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
     if (!MOVES_MAP[out[k]]) out[k] = defaults[k];
   }
   if (!WEATHER_CONDITIONS.includes(out.weather)) out.weather = defaults.weather;
-  if (!['selected', 'average', 'worst'].includes(out.bossMovesetMode)) out.bossMovesetMode = 'selected';
+  if (!(MEGA_ALLY_BOOSTS as readonly number[]).includes(out.megaAllyBoost)) out.megaAllyBoost = defaults.megaAllyBoost;
   if (!['1', '3', '4', '5', '6', '7', 'custom'].includes(out.raidTier)) out.raidTier = defaults.raidTier;
   out.atkLevel = Math.min(51, Math.max(1, out.atkLevel));
   for (const k of ['atkIV', 'defIV', 'staIV'] as const) out[k] = Math.min(15, Math.max(0, Math.round(out[k])));
