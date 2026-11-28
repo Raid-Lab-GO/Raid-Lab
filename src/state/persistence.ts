@@ -1,4 +1,4 @@
-import type { BattleConfig } from '../types/pokemon';
+import type { BattleConfig, SavedTeamPokemon } from '../types/pokemon';
 import { MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../engine';
 
 // Everything here is a per-browser convenience: any read can fail (private
@@ -7,6 +7,7 @@ import { MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../engine';
 const CONFIG_KEY = 'raidlab_config_v2';
 const PREFS_KEY = 'raidlab_prefs_v1';
 const SNAPSHOTS_KEY = 'raidlab_snapshots_v1';
+const TEAM_KEY = 'raidlab_saved_team_v1';
 const HASH_PARAM = 's';
 
 export interface Prefs {
@@ -140,4 +141,23 @@ export function loadSnapshots(defaults: BattleConfig): StoredSnapshot[] {
 
 export function saveSnapshots(snapshots: StoredSnapshot[]): void {
   writeJson(SNAPSHOTS_KEY, snapshots);
+}
+
+/** Saved team members, dropping entries that don't have the expected shape. */
+export function loadSavedTeam(): SavedTeamPokemon[] {
+  const raw = readJson<unknown>(TEAM_KEY);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is SavedTeamPokemon =>
+      Boolean(item) &&
+      typeof item.id === 'string' &&
+      typeof item.pokemonId === 'string' &&
+      typeof item.level === 'number' &&
+      typeof item.fastMoveId === 'string' &&
+      typeof item.chargedMoveId === 'string'
+  );
+}
+
+export function saveSavedTeam(team: SavedTeamPokemon[]): void {
+  writeJson(TEAM_KEY, team);
 }

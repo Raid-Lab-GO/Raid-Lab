@@ -6,10 +6,12 @@ import {
   detectLocale,
   loadInitialConfig,
   loadPrefs,
+  loadSavedTeam,
   loadSnapshots,
   sanitizeConfig,
   saveConfig,
   savePrefs,
+  saveSavedTeam,
   saveSnapshots,
 } from './persistence';
 
@@ -120,6 +122,35 @@ describe('with a browser', () => {
       JSON.stringify([...JSON.parse(fakeWindow.localStorage.getItem('raidlab_snapshots_v1')!), { id: 1 }])
     );
     expect(loadSnapshots(defaults)).toEqual([{ id: 'a', label: 'Machamp', config: defaults }]);
+  });
+});
+
+describe('saved team', () => {
+  beforeEach(() => vi.stubGlobal('window', new FakeWindow()));
+  afterEach(() => vi.unstubAllGlobals());
+
+  const member = {
+    id: 'm1',
+    pokemonId: 'machamp',
+    level: 40,
+    atkIV: 15,
+    defIV: 15,
+    staIV: 15,
+    fastMoveId: 'COUNTER',
+    chargedMoveId: 'DYNAMIC_PUNCH',
+    isShadow: false,
+    createdAt: 0,
+  };
+
+  it('round-trips valid members and drops malformed ones', () => {
+    saveSavedTeam([member, { ...member, id: 'bad', level: 'forty' } as unknown as typeof member]);
+    expect(loadSavedTeam()).toEqual([member]);
+  });
+
+  it('is empty when nothing or garbage is stored', () => {
+    expect(loadSavedTeam()).toEqual([]);
+    (window as unknown as FakeWindow).localStorage.setItem('raidlab_saved_team_v1', '{not json');
+    expect(loadSavedTeam()).toEqual([]);
   });
 });
 

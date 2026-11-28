@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react';
 import type { BattleConfig, ComparisonSnapshot, Pokemon, SavedTeamPokemon, TopCounterEntry } from './types/pokemon';
 import {
   calculateRaidBattle,
@@ -12,7 +11,7 @@ import {
   rankAttackerMovesets,
 } from './engine';
 import { TRANSLATIONS, type Locale } from './i18n/translations';
-import { BrandPokeballIcon } from './components/icons/GameIcons';
+import { AppHeader, type ActiveTab, type AppTab } from './components/AppHeader';
 import { AttackerPanel } from './components/AttackerPanel';
 import { DefenderPanel } from './components/DefenderPanel';
 import { BattleModifiersBar } from './components/BattleModifiersBar';
@@ -26,87 +25,14 @@ import {
   detectLocale,
   loadInitialConfig,
   loadPrefs,
+  loadSavedTeam,
   loadSnapshots,
   saveConfig,
   savePrefs,
+  saveSavedTeam,
   saveSnapshots,
 } from './state/persistence';
-
-type ActiveTab = 'simulator' | 'topCounters' | 'team' | 'ranking' | 'compare' | 'method';
-
-const TEAM_STORAGE_KEY = 'raidlab_saved_team_v1';
-
-function loadSavedTeam(): SavedTeamPokemon[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(TEAM_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is SavedTeamPokemon =>
-        Boolean(item) &&
-        typeof item.id === 'string' &&
-        typeof item.pokemonId === 'string' &&
-        typeof item.level === 'number' &&
-        typeof item.fastMoveId === 'string' &&
-        typeof item.chargedMoveId === 'string'
-    );
-  } catch {
-    return [];
-  }
-}
-
-function createInitialConfig(): BattleConfig {
-  const defaultAttacker = POKEMON_MAP['rayquaza_mega'] || POKEMON_MAP['zacian_crowned_sword'] || POKEMON_LIST[0];
-  const defaultDefender = POKEMON_MAP['giratina_origin'] || POKEMON_MAP['mewtwo'] || POKEMON_LIST[0];
-
-  const atkFastId =
-    defaultAttacker.id === 'rayquaza_mega' && MOVES_MAP['DRAGON_TAIL']
-      ? 'DRAGON_TAIL'
-      : getDefaultMoveForPokemon(defaultAttacker, 'fast');
-  const atkChargedId =
-    defaultAttacker.id === 'rayquaza_mega' && MOVES_MAP['DRAGON_ASCENT']
-      ? 'DRAGON_ASCENT'
-      : getDefaultMoveForPokemon(defaultAttacker, 'charged');
-
-  const defFastId =
-    defaultDefender.id === 'giratina_origin' && MOVES_MAP['SHADOW_CLAW']
-      ? 'SHADOW_CLAW'
-      : getDefaultMoveForPokemon(defaultDefender, 'fast');
-  const defChargedId =
-    defaultDefender.id === 'giratina_origin' && MOVES_MAP['SHADOW_BALL']
-      ? 'SHADOW_BALL'
-      : getDefaultMoveForPokemon(defaultDefender, 'charged');
-
-  return {
-    attackerId: defaultAttacker.id,
-    defenderId: defaultDefender.id,
-    atkLevel: 40,
-    atkIV: 15,
-    defIV: 15,
-    staIV: 15,
-    atkFastId,
-    atkChargedId,
-    atkShadow: defaultAttacker.id.endsWith('_shadow'),
-    defType1: defaultDefender.types[0] || 'Normal',
-    defType2: defaultDefender.types[1] || '',
-    defFastId,
-    defChargedId,
-    bossShadow: false,
-    raidTier: '5',
-    customHp: 25000,
-    weather: 'none',
-    friendship: 1,
-    megaAllyId: '',
-    partyPower: 1,
-    adventureEffect: 'none',
-    dodgeBoss: 1,
-    bossMovesetMode: 'selected',
-  };
-}
-
-const DEFAULT_CONFIG = createInitialConfig();
+import { DEFAULT_CONFIG } from './state/defaultConfig';
 
 export default function App() {
   const [config, setConfig] = useState<BattleConfig>(() => loadInitialConfig(DEFAULT_CONFIG));
@@ -154,11 +80,7 @@ export default function App() {
   const t = TRANSLATIONS[locale];
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(savedTeam));
-    } catch {
-      // Ignore storage quota errors
-    }
+    saveSavedTeam(savedTeam);
   }, [savedTeam]);
 
   useEffect(() => {
@@ -318,7 +240,7 @@ export default function App() {
 
   const totalMovesCount = FAST_MOVES.length + CHARGED_MOVES.length;
 
-  const tabs: { id: ActiveTab; label: string; short: string }[] = [
+  const tabs: AppTab[] = [
     { id: 'simulator', label: t.navSimulator, short: t.navSimulator },
     { id: 'topCounters', label: t.navTopCounters, short: t.navTopCountersShort },
     {
@@ -341,90 +263,19 @@ export default function App() {
 
   return (
     <div className="glass-canvas min-h-screen text-slate-900 dark:text-slate-100 transition-colors flex flex-col">
-      {/* Top Floating Apple Glass Bar */}
-      <header className="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8">
-        <div className="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-3 sm:gap-6 rounded-[20px] px-4 py-2.5 sm:px-5">
-          {/* Zone 1: Brand + Hyphenated Title */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandPokeballIcon size={28} className="shrink-0" />
-            <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              <span className="font-extrabold">RaidLab</span>
-              <span className="hidden md:inline font-normal text-slate-400 dark:text-slate-500"> - </span>
-              <span className="hidden md:inline font-semibold text-slate-700 dark:text-slate-200">{t.appTitle}</span>
-            </h1>
-          </div>
-
-          {/* Zone 2: Segmented Navigation (desktop; phones use the bottom bar) */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 max-w-full overflow-x-auto apple-scroll"
-          >
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  activeTab === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Zone 3: Utilities (Swap, Reset, PT/EN Language Toggle, Light/Dark Toggle) */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              title={linkCopied ? t.linkCopied : t.copyLinkTooltip}
-              aria-label={t.copyLinkTooltip}
-              className="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-            >
-              {linkCopied ? <Check size={15} className="text-emerald-600" /> : <Link2 size={15} />}
-            </button>
-            <button
-              type="button"
-              onClick={handleSwapMatchup}
-              title={t.swapTooltip}
-              aria-label={t.swapTooltip}
-              className="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-            >
-              <ArrowLeftRight size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfig(DEFAULT_CONFIG)}
-              title={t.resetTooltip}
-              aria-label={t.resetTooltip}
-              className="glass-control hidden sm:inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-            >
-              <RotateCcw size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale((prev) => (prev === 'pt' ? 'en' : 'pt'))}
-              title={t.langToggleTooltip}
-              aria-label={t.langToggleTooltip}
-              className="glass-control inline-flex h-9 min-w-[44px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-            >
-              {locale.toUpperCase()}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDarkMode((prev) => !prev)}
-              title={darkMode ? t.lightModeTooltip : t.darkModeTooltip}
-              aria-label={darkMode ? t.lightModeTooltip : t.darkModeTooltip}
-              className="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-            >
-              {darkMode ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppHeader
+        tabs={tabs}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        locale={locale}
+        darkMode={darkMode}
+        linkCopied={linkCopied}
+        onCopyLink={handleCopyLink}
+        onSwapMatchup={handleSwapMatchup}
+        onReset={() => setConfig(DEFAULT_CONFIG)}
+        onToggleLocale={() => setLocale((prev) => (prev === 'pt' ? 'en' : 'pt'))}
+        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+      />
 
       {/* Main Content Viewport */}
       <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6">

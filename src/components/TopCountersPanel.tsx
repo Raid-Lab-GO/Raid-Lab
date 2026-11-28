@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookmarkCheck, BookmarkPlus, Search, Sparkles, Swords, X } from 'lucide-react';
+import { Search, Sparkles, X } from 'lucide-react';
 import type {
   BattleConfig,
   Move,
@@ -9,12 +9,11 @@ import type {
   TopCounterFilters,
   TopCounterSort,
 } from '../types/pokemon';
-import { getDefensiveWeaknesses, getRaidBossHp, rankTopCounters, isEliteMove } from '../engine';
-import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
-import { PokemonIcon } from './icons/PokemonIcon';
-import { TypeIcon, TypeInlineList } from './icons/TypeIcon';
+import { rankTopCounters } from '../engine';
+import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { MegaHelixIcon, ShadowAuraIcon } from './icons/GameIcons';
-import { PokemonPicker } from './PokemonPicker';
+import { TopCountersBossHeader } from './topCounters/BossHeader';
+import { TopCounterRow } from './topCounters/CounterRow';
 
 interface TopCountersPanelProps {
   defender: Pokemon;
@@ -28,6 +27,52 @@ interface TopCountersPanelProps {
 }
 
 const COUNTER_LEVELS = [40, 50] as const;
+
+type FilterKey = 'includeMega' | 'oneMega' | 'includeElite' | 'includeShadow' | 'includeUnreleased';
+
+const TOGGLE_TONES = {
+  sky: 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  emerald: 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  purple: 'border-purple-500/40 bg-purple-500/12 text-purple-700 dark:text-purple-300',
+  amber: 'border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+} as const;
+
+/** Pill button that turns one Top Counters filter on or off. */
+function FilterToggle({
+  active,
+  onToggle,
+  tone,
+  label,
+  icon,
+  title,
+  disabled,
+}: {
+  active: boolean;
+  onToggle: () => void;
+  tone: keyof typeof TOGGLE_TONES;
+  label: string;
+  icon?: React.ReactNode;
+  title?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={active}
+      disabled={disabled}
+      title={title}
+      className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-40 ${
+        active
+          ? TOGGLE_TONES[tone]
+          : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
+      }`}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
 
 export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   defender,
@@ -51,10 +96,9 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const toggle = (key: FilterKey) => setFilters((f) => ({ ...f, [key]: !f[key] }));
 
-  const defenderName = localizePokemonName(defender.name, locale);
   const tierInfo = getRaidTierLabel(config.raidTier, locale);
-  const bossHp = getRaidBossHp(config.raidTier, config.customHp);
 
   const defTypes: PokemonType[] = useMemo(() => {
     const arr: PokemonType[] = [config.defType1];
@@ -63,8 +107,6 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     }
     return arr;
   }, [config.defType1, config.defType2]);
-
-  const { doubleWeakTypes, weakTypes } = useMemo(() => getDefensiveWeaknesses(defTypes), [defTypes]);
 
   const allCounters = useMemo(
     () => rankTopCounters(config, filters, sortBy, counterLevel, 50),
@@ -103,120 +145,18 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     }, 1800);
   };
 
-  const renderEffTag = (eff: number) => {
-    if (eff >= 2.5) {
-      return <span className="font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">2.56×</span>;
-    }
-    if (eff >= 1.5) {
-      return (
-        <span className="font-mono text-[10px] font-semibold text-emerald-600/90 dark:text-emerald-400/90">1.6×</span>
-      );
-    }
-    return null;
-  };
-
   return (
     <div className="space-y-6">
       {/* Boss Context Header Card (elevated z-30 for Boss picker dropdown) */}
-      <section className="glass-panel relative z-30 has-[[aria-expanded=true]]:z-40 p-6 sm:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Left: Selected Raid Boss */}
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="shrink-0">
-              <PokemonIcon
-                pokemonId={defender.id}
-                name={defenderName}
-                primaryType={defTypes[0]}
-                size={76}
-                isShadow={config.bossShadow}
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                <Swords size={14} />
-                <span>{t.topCountersEyebrow}</span>
-              </div>
-              <h2 className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-                {t.topCountersTitle(defenderName)}
-              </h2>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <TypeInlineList types={defTypes} iconSize={15} locale={locale} />
-                <span>·</span>
-                <span className="font-mono font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                  {tierInfo.short} ({bossHp.toLocaleString(t.numberLocale)} {t.hp})
-                </span>
-                {config.bossShadow && (
-                  <>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-purple-600 dark:text-purple-400">
-                      <ShadowAuraIcon size={13} />
-                      {t.shadowRaidActive}
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <span className="inline-flex items-center gap-1">
-                  <TypeIcon type={defFast.type} size={13} locale={locale} />
-                  {defFast.name}
-                </span>
-                <span>/</span>
-                <span className="inline-flex items-center gap-1">
-                  <TypeIcon type={defCharged.type} size={13} locale={locale} />
-                  {defCharged.name}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Quick Boss Switcher */}
-          <div className="w-full lg:w-[320px] shrink-0">
-            <PokemonPicker
-              selected={defender}
-              onSelect={onSelectDefender}
-              locale={locale}
-              isShadowActive={config.bossShadow}
-              placeholder={t.searchDefender}
-              ariaLabel={t.defenderTitle}
-            />
-          </div>
-        </div>
-
-        {/* Weaknesses Strip */}
-        {(doubleWeakTypes.length > 0 || weakTypes.length > 0) && (
-          <div className="mt-5 pt-4 border-t border-slate-900/[0.07] dark:border-white/[0.08] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">{t.weaknessesLabel}:</span>
-            {doubleWeakTypes.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400">2.56×</span>
-                {doubleWeakTypes.map((type) => (
-                  <span
-                    key={type}
-                    className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-100"
-                  >
-                    <TypeIcon type={type} size={15} locale={locale} />
-                    <span>{TYPE_NAMES[locale][type]}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-            {weakTypes.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">1.6×</span>
-                {weakTypes.map((type) => (
-                  <span
-                    key={type}
-                    className="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-200"
-                  >
-                    <TypeIcon type={type} size={15} locale={locale} />
-                    <span>{TYPE_NAMES[locale][type]}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </section>
+      <TopCountersBossHeader
+        defender={defender}
+        defTypes={defTypes}
+        defFast={defFast}
+        defCharged={defCharged}
+        config={config}
+        locale={locale}
+        onSelectDefender={onSelectDefender}
+      />
 
       {/* Main Ranked Counters Glass Panel */}
       <section className="glass-panel relative z-10 p-6 sm:p-7">
@@ -270,81 +210,42 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
             {/* Filter Toggles + Search */}
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setFilters((f) => ({ ...f, includeMega: !f.includeMega }))}
-                aria-pressed={filters.includeMega}
-                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
-                  filters.includeMega
-                    ? 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300'
-                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                <MegaHelixIcon size={14} />
-                <span>{t.filterMega}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFilters((f) => ({ ...f, oneMega: !f.oneMega }))}
-                aria-pressed={filters.oneMega}
-                disabled={!filters.includeMega}
+              <FilterToggle
+                active={filters.includeMega}
+                onToggle={() => toggle('includeMega')}
+                tone="sky"
+                icon={<MegaHelixIcon size={14} />}
+                label={t.filterMega}
+              />
+              <FilterToggle
+                active={filters.oneMega && filters.includeMega}
+                onToggle={() => toggle('oneMega')}
+                tone="sky"
+                label={t.filterOneMega}
                 title={t.filterOneMegaNote}
-                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-40 ${
-                  filters.oneMega && filters.includeMega
-                    ? 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300'
-                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                <span>{t.filterOneMega}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFilters((f) => ({ ...f, includeElite: !f.includeElite }))}
-                aria-pressed={filters.includeElite}
+                disabled={!filters.includeMega}
+              />
+              <FilterToggle
+                active={filters.includeElite}
+                onToggle={() => toggle('includeElite')}
+                tone="emerald"
+                label={t.filterElite}
                 title={t.filterEliteNote}
-                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
-                  filters.includeElite
-                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                <span>{t.filterElite}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFilters((f) => ({ ...f, includeShadow: !f.includeShadow }))}
-                aria-pressed={filters.includeShadow}
-                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
-                  filters.includeShadow
-                    ? 'border-purple-500/40 bg-purple-500/12 text-purple-700 dark:text-purple-300'
-                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                <ShadowAuraIcon size={14} />
-                <span>{t.filterShadow}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setFilters((f) => ({
-                    ...f,
-                    includeUnreleased: !f.includeUnreleased,
-                  }))
-                }
-                aria-pressed={filters.includeUnreleased}
-                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
-                  filters.includeUnreleased
-                    ? 'border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300'
-                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                <Sparkles size={13} />
-                <span>{t.filterUnreleased}</span>
-              </button>
+              />
+              <FilterToggle
+                active={filters.includeShadow}
+                onToggle={() => toggle('includeShadow')}
+                tone="purple"
+                icon={<ShadowAuraIcon size={14} />}
+                label={t.filterShadow}
+              />
+              <FilterToggle
+                active={filters.includeUnreleased}
+                onToggle={() => toggle('includeUnreleased')}
+                tone="amber"
+                icon={<Sparkles size={13} />}
+                label={t.filterUnreleased}
+              />
 
               {/* Inline Search */}
               <div className="relative flex-1 sm:flex-initial sm:w-52">
@@ -399,203 +300,24 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06] text-sm">
                 {displayedCounters.map((entry, idx) => {
-                  const pName = localizePokemonName(entry.pokemon.name, locale);
-                  const isCurrentAttacker =
-                    entry.pokemon.id === config.attackerId &&
-                    entry.fastMove.id === config.atkFastId &&
-                    entry.chargedMove.id === config.atkChargedId;
                   const key = `${entry.pokemon.id}-${entry.fastMove.id}-${entry.chargedMove.id}`;
-                  const isSaved = Boolean(savedIds[key]);
-                  const metricVal = sortBy === 'dps' ? entry.dps : sortBy === 'tdo' ? entry.tdo : entry.er;
-                  const pctOfBest = (metricVal / bestScore) * 100;
-
                   return (
-                    <tr
+                    <TopCounterRow
                       key={entry.pokemon.id}
-                      className={`transition-colors ${
-                        isCurrentAttacker
-                          ? 'bg-sky-500/10 dark:bg-sky-400/12'
-                          : 'hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      {/* Rank */}
-                      <td className="py-3.5 pr-2 font-mono text-xs font-bold tabular-nums">
-                        <span
-                          className={
-                            idx === 0
-                              ? 'text-amber-500 dark:text-amber-400'
-                              : idx <= 2
-                                ? 'text-sky-600 dark:text-sky-400'
-                                : 'text-slate-400 dark:text-slate-500'
-                          }
-                        >
-                          {idx + 1}
-                        </span>
-                      </td>
-
-                      {/* Counter Pokemon */}
-                      <td className="py-3.5 px-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <PokemonIcon
-                            pokemonId={entry.pokemon.id}
-                            name={pName}
-                            primaryType={entry.pokemon.types[0]}
-                            size={44}
-                            isShadow={entry.isShadow}
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-slate-900 dark:text-white truncate">{pName}</span>
-                              {!entry.pokemon.released && (
-                                <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                                  ({t.unreleased})
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                              <TypeInlineList
-                                types={entry.pokemon.types}
-                                iconSize={14}
-                                locale={locale}
-                                showText={false}
-                              />
-                              <span className="font-mono tabular-nums">
-                                {t.cp} {entry.attackerCp.toLocaleString(t.numberLocale)}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Optimal Moveset */}
-                      <td className="py-3.5 px-3">
-                        <div className="flex flex-col gap-1 text-xs">
-                          <div className="flex items-center gap-1.5">
-                            <TypeIcon type={entry.fastMove.type} size={15} locale={locale} />
-                            <span className="font-medium text-slate-800 dark:text-slate-100">
-                              {entry.fastMove.name}
-                            </span>
-                            {isEliteMove(entry.pokemon, entry.fastMove.id) && (
-                              <span
-                                className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                                title={t.eliteMoveTooltip}
-                              >
-                                {t.eliteBadge}
-                              </span>
-                            )}
-                            {entry.fastSTAB > 1 && (
-                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
-                            )}
-                            {renderEffTag(entry.fastEff)}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <TypeIcon type={entry.chargedMove.type} size={15} locale={locale} />
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {entry.chargedMove.name}
-                            </span>
-                            {isEliteMove(entry.pokemon, entry.chargedMove.id) && (
-                              <span
-                                className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-                                title={t.eliteMoveTooltip}
-                              >
-                                {t.eliteBadge}
-                              </span>
-                            )}
-                            {entry.chargedSTAB > 1 && (
-                              <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
-                            )}
-                            {renderEffTag(entry.chargedEff)}
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* DPS */}
-                      <td className="py-3.5 px-3 text-right">
-                        <div
-                          className={`font-mono font-bold tabular-nums ${
-                            sortBy === 'dps' ? 'text-sky-600 dark:text-sky-400' : 'text-slate-900 dark:text-white'
-                          }`}
-                        >
-                          {entry.dps.toFixed(1)}
-                        </div>
-                        {sortBy === 'dps' && (
-                          <div className="font-mono text-[10px] tabular-nums text-slate-400">
-                            {pctOfBest.toFixed(0)}%
-                          </div>
-                        )}
-                      </td>
-
-                      {/* ER */}
-                      <td className="py-3.5 px-3 text-right">
-                        <div
-                          className={`font-mono font-bold tabular-nums ${
-                            sortBy === 'er' ? 'text-sky-600 dark:text-sky-400' : 'text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          {entry.er.toFixed(1)}
-                        </div>
-                        {sortBy === 'er' && (
-                          <div className="font-mono text-[10px] tabular-nums text-slate-400">
-                            {pctOfBest.toFixed(0)}%
-                          </div>
-                        )}
-                      </td>
-
-                      {/* TDO */}
-                      <td className="py-3.5 px-3 text-right">
-                        <div
-                          className={`font-mono tabular-nums ${
-                            sortBy === 'tdo'
-                              ? 'font-bold text-sky-600 dark:text-sky-400'
-                              : 'text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          {entry.tdo.toFixed(0)}
-                        </div>
-                        {sortBy === 'tdo' && (
-                          <div className="font-mono text-[10px] tabular-nums text-slate-400">
-                            {pctOfBest.toFixed(0)}%
-                          </div>
-                        )}
-                      </td>
-
-                      {/* TTW & Trainers */}
-                      <td className="py-3.5 px-3 text-right">
-                        <div className="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-                          {entry.totalTimeWithRelobby.toFixed(0)}s
-                        </div>
-                        <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
-                          {entry.canSolo ? 'Solo' : `${entry.recommended}+ ${locale === 'pt' ? 'tr.' : 'tr.'}`}
-                        </div>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-3.5 pl-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleSave(entry)}
-                            title={isSaved ? t.addedToTeamTooltip : t.addToTeamTooltip}
-                            aria-label={isSaved ? t.addedToTeamTooltip : t.addToTeamTooltip}
-                            className={`glass-control inline-flex h-8 w-8 items-center justify-center transition-colors ${
-                              isSaved
-                                ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
-                                : 'text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400'
-                            }`}
-                          >
-                            {isSaved ? <BookmarkCheck size={14} /> : <BookmarkPlus size={14} />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onUseCounter(entry, counterLevel)}
-                            className="glass-control inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-sky-500/40"
-                          >
-                            <span>{t.useAsAttacker}</span>
-                            <ArrowRight size={13} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                      entry={entry}
+                      rank={idx + 1}
+                      sortBy={sortBy}
+                      bestScore={bestScore}
+                      isCurrentAttacker={
+                        entry.pokemon.id === config.attackerId &&
+                        entry.fastMove.id === config.atkFastId &&
+                        entry.chargedMove.id === config.atkChargedId
+                      }
+                      isSaved={Boolean(savedIds[key])}
+                      locale={locale}
+                      onSave={() => handleSave(entry)}
+                      onUse={() => onUseCounter(entry, counterLevel)}
+                    />
                   );
                 })}
               </tbody>
