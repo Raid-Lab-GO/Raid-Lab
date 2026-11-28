@@ -7,3 +7,5 @@ package-lock.json
 src/data/*.json
 # Prose: keep hand-written tables and line breaks as they are
 *.md
+# Raw source snapshots written by scripts/build-data.mjs
+data/snapshots/

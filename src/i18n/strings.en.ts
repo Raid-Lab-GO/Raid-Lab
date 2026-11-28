@@ -221,6 +221,29 @@ export const EN_STRINGS = {
   teamDeleteTooltip: 'Remove from Team',
   teamClearAll: 'Clear Team',
   teamVsBossLabel: (boss: string) => `vs ${boss}`,
+  teamShadowTag: 'Shadow',
+  teamLayoutLabel: 'View',
+  teamLayoutGallery: 'Gallery',
+  teamLayoutList: 'List',
+  teamSearchPlaceholder: 'Search team',
+  teamSearchEmpty: 'No team Pokémon match your search.',
+  teamImportButton: 'Import from Poke Genie',
+  teamImportResult: (added: number, skipped: number) => `${added} Pokémon added · ${skipped} skipped`,
+  teamImportFormatError: "This file isn't a Poke Genie CSV export.",
+  teamImportReadError: "Couldn't read the file.",
+  teamImportRowsToCheck: 'Rows to check',
+  teamImportRow: (row: number) => `Row ${row}`,
+  teamImportDismiss: 'Close',
+  teamImportSkipReasons: {
+    missingIvs: 'Missing one of the 3 IVs',
+    missingMoves: 'No moves recorded',
+    missingFastMove: 'No fast attack',
+    missingChargedMove: 'No charged attack',
+    unknownPokemon: 'Unknown Pokémon',
+    unknownMove: 'Unknown move',
+    invalidLevel: 'Invalid level',
+    duplicate: 'Already in the team',
+  },
 
   // Time bar
   bestCase: 'Best',
@@ -260,6 +283,8 @@ export const EN_STRINGS = {
       'ER (efficiency rating) balances DPS and TDO: it favors Pokémon that deal damage fast without fainting early.',
     movesetRanking: 'Every moveset this Pokémon learns, sorted by DPS. Tap one to use it.',
     team: 'Your saved Pokémon, calculated against the current boss and raid.',
+    pokeGenieImport:
+      "In Poke Genie, export your Pokémon as CSV and pick the file here. Only Pokémon with all 3 IVs, a fast attack and a charged attack are added. The file is read in your browser and isn't sent anywhere.",
   },
 
   // Footer
