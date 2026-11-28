@@ -7,12 +7,36 @@ import { defineConfig } from 'vite';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
+// Cookieless analytics (Umami Cloud). The deploy workflow passes the site ID from
+// the repository variable UMAMI_WEBSITE_ID; without it nothing is injected, so local
+// dev, AI Studio and forks send no data. data-domains keeps other hosts out too.
+const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID?.trim();
+
 export default defineConfig({
   // GitHub Pages serves the site from /<repo>/; the deploy workflow sets VITE_BASE.
   base: process.env.VITE_BASE || '/',
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'inject-umami-analytics',
+      apply: 'build',
+      transformIndexHtml: () =>
+        umamiWebsiteId
+          ? [
+              {
+                tag: 'script',
+                attrs: {
+                  defer: true,
+                  src: 'https://cloud.umami.is/script.js',
+                  'data-website-id': umamiWebsiteId,
+                  'data-domains': 'raid-lab-go.github.io',
+                },
+                injectTo: 'head',
+              },
+            ]
+          : [],
+    },
     // Google AI Studio: copies src/assets into dist/ so root-relative URLs like
     // "/src/assets/images/..." (e.g. generate_image output) still resolve in
     // production builds. Keep it so the app keeps working in AI Studio.
