@@ -64,8 +64,9 @@ flowchart LR
 - `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
 - `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
 - `scripts/build-data.mjs`: the data generator (no dependencies)
-- `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab
+- `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab and `ui/` the shared controls (`GlassSelect` dropdown, `InfoTip` "i" bubbles, `LegacyBadge`)
 - `src/i18n/translations.ts`: UI strings; `src/i18n/method.ts`: the in-app "How we calculate" page
+- `public/privacidade.html`: the privacy page; `public/og-image.png`: the link-preview image
 - `public/sprites/`: local Pokémon icons (mapped in `src/data/localSprites.ts`); others load from Pokémon Showdown
 
 ## How the numbers are computed
