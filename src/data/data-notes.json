@@ -1,0 +1,478 @@
+{
+  "generatedAt": "2026-11-28T02:26:41.368Z",
+  "sources": {
+    "gameMaster": "https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json",
+    "released": "https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json"
+  },
+  "derivedMoves": [
+    {
+      "id": "HIDDEN_POWER_BUG",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_DARK",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_DRAGON",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_ELECTRIC",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_FIGHTING",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_FIRE",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_FLYING",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_GHOST",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_GRASS",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_GROUND",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_ICE",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_POISON",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_PSYCHIC",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_ROCK",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_STEEL",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    },
+    {
+      "id": "HIDDEN_POWER_WATER",
+      "from": "HIDDEN_POWER_FAST",
+      "reason": "type depends on IVs; numbers copied from the Normal-type entry"
+    }
+  ],
+  "moveFieldDefaults": [
+    {
+      "id": "STRUGGLE",
+      "fields": [
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "SPLASH",
+      "fields": [
+        "power"
+      ],
+      "value": 0
+    },
+    {
+      "id": "TRANSFORM",
+      "fields": [
+        "power",
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "YAWN",
+      "fields": [
+        "power"
+      ],
+      "value": 0
+    },
+    {
+      "id": "CRUSH_CLAW",
+      "fields": [
+        "power",
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "LEECH_LIFE",
+      "fields": [
+        "power",
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "GULP_MISSILE_GULPING",
+      "fields": [
+        "power",
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "GULP_MISSILE_GORGING",
+      "fields": [
+        "power",
+        "energy"
+      ],
+      "value": 0
+    },
+    {
+      "id": "DIVE",
+      "fields": [
+        "damageWindowStart",
+        "damageWindowEnd"
+      ],
+      "value": null
+    },
+    {
+      "id": "GULP_MISSILE_GORGING",
+      "fields": [
+        "damageWindowStart",
+        "damageWindowEnd"
+      ],
+      "value": null
+    },
+    {
+      "id": "GULP_MISSILE_GULPING",
+      "fields": [
+        "damageWindowStart",
+        "damageWindowEnd"
+      ],
+      "value": null
+    },
+    {
+      "id": "RETURN",
+      "fields": [
+        "damageWindowStart",
+        "damageWindowEnd"
+      ],
+      "value": null
+    }
+  ],
+  "releasedGuessed": [
+    {
+      "id": "calyrex_shadow_rider",
+      "value": false,
+      "why": "not in PvPoke; assumed unreleased"
+    }
+  ],
+  "pokemonFromPvpoke": [
+    "pikachu_5th_anniversary",
+    "pikachu_flying",
+    "pikachu_libre",
+    "pikachu_shaymin",
+    "basculegion_female",
+    "basculegion_male"
+  ],
+  "pokemonOnlyInGameMaster": [
+    "calyrex_shadow_rider"
+  ],
+  "formChangeMoves": [
+    {
+      "id": "kyurem_black",
+      "added": [
+        "FREEZE_SHOCK"
+      ],
+      "replaced": [
+        "GLACIATE"
+      ]
+    },
+    {
+      "id": "kyurem_white",
+      "added": [
+        "ICE_BURN"
+      ],
+      "replaced": [
+        "GLACIATE"
+      ]
+    },
+    {
+      "id": "keldeo_ordinary",
+      "added": [
+        "SACRED_SWORD",
+        "AQUA_JET",
+        "CLOSE_COMBAT",
+        "HYDRO_PUMP",
+        "X_SCISSOR"
+      ],
+      "replaced": [
+        "SECRET_SWORD"
+      ]
+    },
+    {
+      "id": "keldeo_resolute",
+      "added": [
+        "SECRET_SWORD"
+      ],
+      "replaced": []
+    },
+    {
+      "id": "necrozma_dawn_wings",
+      "added": [
+        "MOONGEIST_BEAM"
+      ],
+      "replaced": []
+    },
+    {
+      "id": "necrozma_dusk_mane",
+      "added": [
+        "SUNSTEEL_STRIKE"
+      ],
+      "replaced": []
+    },
+    {
+      "id": "zacian_crowned_sword",
+      "added": [
+        "BEHEMOTH_BLADE"
+      ],
+      "replaced": [
+        "IRON_HEAD"
+      ]
+    },
+    {
+      "id": "zacian_hero",
+      "added": [
+        "IRON_HEAD"
+      ],
+      "replaced": [
+        "BEHEMOTH_BLADE"
+      ]
+    },
+    {
+      "id": "zamazenta_crowned_shield",
+      "added": [
+        "BEHEMOTH_BASH"
+      ],
+      "replaced": [
+        "IRON_HEAD"
+      ]
+    },
+    {
+      "id": "zamazenta_hero",
+      "added": [
+        "IRON_HEAD"
+      ],
+      "replaced": [
+        "BEHEMOTH_BASH"
+      ]
+    }
+  ],
+  "movesFromPvpoke": [
+    {
+      "id": "grimer",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "ACID"
+      ]
+    },
+    {
+      "id": "muk",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "ACID"
+      ]
+    },
+    {
+      "id": "koffing",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "ACID"
+      ]
+    },
+    {
+      "id": "weezing",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "ACID"
+      ]
+    },
+    {
+      "id": "chansey",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "PSYBEAM"
+      ]
+    },
+    {
+      "id": "staryu",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "QUICK_ATTACK"
+      ]
+    },
+    {
+      "id": "starmie",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "QUICK_ATTACK"
+      ]
+    },
+    {
+      "id": "porygon",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "QUICK_ATTACK"
+      ]
+    },
+    {
+      "id": "pichu",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "QUICK_ATTACK"
+      ]
+    },
+    {
+      "id": "delibird",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "QUICK_ATTACK"
+      ]
+    },
+    {
+      "id": "smeargle",
+      "why": "game master movepool is a placeholder"
+    },
+    {
+      "id": "rayquaza",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "DRAGON_ASCENT"
+      ]
+    },
+    {
+      "id": "dialga_origin",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "ROAR_OF_TIME"
+      ]
+    },
+    {
+      "id": "palkia_origin",
+      "why": "legacy/elite move not in the game master movepool",
+      "moves": [
+        "SPACIAL_REND"
+      ]
+    },
+    {
+      "id": "necrozma_ultra",
+      "why": "game master movepool is a placeholder"
+    }
+  ],
+  "skippedMoves": [
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0015_POKEMON_BEEDRILL",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0036_POKEMON_CLEFABLE",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0071_POKEMON_VICTREEBEL",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0121_POKEMON_STARMIE",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0149_POKEMON_DRAGONITE",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0227_POKEMON_SKARMORY",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0229_POKEMON_HOUNDOOM",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0302_POKEMON_SABLEYE",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0310_POKEMON_MANECTRIC",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0398_POKEMON_STARAPTOR",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0609_POKEMON_CHANDELURE",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0652_POKEMON_CHESNAUGHT",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0655_POKEMON_DELPHOX",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0658_POKEMON_GRENINJA",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0687_POKEMON_MALAMAR",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_V0870_POKEMON_FALINKS",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_X_V0026_POKEMON_RAICHU",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_X_V0150_POKEMON_MEWTWO",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_Y_V0026_POKEMON_RAICHU",
+    "VM_MOVE_TEMP_EVOLUTION_MEGA_Y_V0150_POKEMON_MEWTWO",
+    "VN_BM_001",
+    "VN_BM_002",
+    "VN_BM_003",
+    "VN_BM_004",
+    "VN_BM_005",
+    "VN_BM_006",
+    "VN_BM_007",
+    "VN_BM_008",
+    "VN_BM_009",
+    "VN_BM_010",
+    "VN_BM_011",
+    "VN_BM_012",
+    "VN_BM_013",
+    "VN_BM_014",
+    "VN_BM_015",
+    "VN_BM_016",
+    "VN_BM_017",
+    "VN_BM_018",
+    "VN_BM_019",
+    "VN_BM_020",
+    "VN_BM_021",
+    "VN_BM_022",
+    "VN_BM_023",
+    "VN_BM_024",
+    "VN_BM_025",
+    "VN_BM_026",
+    "VN_BM_027",
+    "VN_BM_028",
+    "VN_BM_029",
+    "VN_BM_030",
+    "VN_BM_031",
+    "VN_BM_032",
+    "VN_BM_033",
+    "VN_BM_034",
+    "VN_BM_035",
+    "VN_BM_036",
+    "VN_BM_037",
+    "VN_BM_038",
+    "VN_BM_039",
+    "VN_BM_040",
+    "VN_BM_041",
+    "VN_BM_042",
+    "VN_BM_043",
+    "VN_BM_044",
+    "VN_BM_045",
+    "VN_BM_046",
+    "VN_BM_047",
+    "VN_BM_048",
+    "VN_BM_049",
+    "VN_BM_050",
+    "VN_BM_051",
+    "VN_BM_052",
+    "VN_BM_053",
+    "VN_BM_054",
+    "VN_BM_055",
+    "VN_BM_056",
+    "VN_BM_057",
+    "VN_BM_058",
+    "VN_BM_059",
+    "VN_BM_060",
+    "VN_BM_061",
+    "VN_BM_062"
+  ],
+  "unknownMoveRefs": []
+}
