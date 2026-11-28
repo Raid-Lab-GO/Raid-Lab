@@ -25,6 +25,9 @@ type ImportReport = { kind: 'done'; result: PokeGenieImportResult } | { kind: 'e
 // are expected for most of a collection and only need a count.
 const ROWS_TO_CHECK: ReadonlySet<PokeGenieSkipReason> = new Set(['unknownPokemon', 'unknownMove', 'invalidLevel']);
 const MAX_ROWS_LISTED = 50;
+// A Poke Genie export of ~3,000 Pokémon is about 650 KB, so
+// 20 MB leaves plenty of room while keeping a wrong file from freezing the tab.
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 export const PokeGenieImportButton: React.FC<PokeGenieImportProps> = ({ team, locale, onImport }) => {
   const t = TRANSLATIONS[locale];
@@ -48,6 +51,10 @@ export const PokeGenieImportButton: React.FC<PokeGenieImportProps> = ({ team, lo
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setReport({ kind: 'error', message: t.teamImportFormatError });
+      return;
+    }
     file.text().then(handleText, () => setReport({ kind: 'error', message: t.teamImportReadError }));
   };
 
