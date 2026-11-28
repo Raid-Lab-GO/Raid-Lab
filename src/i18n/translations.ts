@@ -1,4 +1,4 @@
-import type { PokemonType, RaidTier } from '../types/pokemon';
+import type { PokemonType, RaidTier, WeatherCondition } from '../types/pokemon';
 
 export type Locale = 'pt' | 'en';
 
@@ -193,6 +193,16 @@ export const TRANSLATIONS = {
     modifiersAria: 'Modificadores da Batalha',
     weatherBoost: 'Bônus de Clima',
     weatherNone: 'Nenhum',
+    weatherNames: {
+      none: 'Nenhum',
+      sunny: 'Ensolarado',
+      rainy: 'Chuvoso',
+      partly_cloudy: 'Parcialmente nublado',
+      cloudy: 'Nublado',
+      windy: 'Ventania',
+      snow: 'Neve',
+      fog: 'Neblina',
+    } as Record<WeatherCondition, string>,
     friendship: 'Amizade',
     friendshipNone: 'Nenhuma (1.0×)',
     friendshipGood: 'Boa Amizade (1.03×)',
@@ -202,6 +212,7 @@ export const TRANSLATIONS = {
     friendshipForever: 'Amigos para Sempre (1.12×)',
     megaAllyBoost: 'Bônus de Megaevolução',
     megaOff: 'Não',
+    megaAllyNote: 'Megas atacantes já se impulsionam sozinhas (1.3× mesmo tipo, 1.1× demais).',
     partyPower: 'Poder de Grupo',
     partyOff: 'Desligado',
     partyOn: '2× Carregado',
@@ -404,6 +415,16 @@ export const TRANSLATIONS = {
     modifiersAria: 'Battle Modifiers',
     weatherBoost: 'Weather Boost',
     weatherNone: 'None',
+    weatherNames: {
+      none: 'None',
+      sunny: 'Sunny / Clear',
+      rainy: 'Rainy',
+      partly_cloudy: 'Partly Cloudy',
+      cloudy: 'Cloudy',
+      windy: 'Windy',
+      snow: 'Snow',
+      fog: 'Fog',
+    } as Record<WeatherCondition, string>,
     friendship: 'Friendship',
     friendshipNone: 'None (1.0×)',
     friendshipGood: 'Good Friend (1.03×)',
@@ -413,6 +434,7 @@ export const TRANSLATIONS = {
     friendshipForever: 'Forever Friend (1.12×)',
     megaAllyBoost: 'Mega Ally Boost',
     megaOff: 'Off',
+    megaAllyNote: 'Mega attackers boost themselves automatically (1.3× same type, 1.1× others).',
     partyPower: 'Party Power',
     partyOff: 'Off',
     partyOn: '2× Charged',
