@@ -104,7 +104,8 @@ flowchart LR
 - `src/types/pokemon.ts`: `Pokemon`, `Move`, `BattleConfig` and result types
 - `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
 - `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
-- `scripts/build-data.mjs`: the data generator (no dependencies)
+- `scripts/build-data.mjs`: the data generator (no dependencies); its sources, fallbacks and snapshots are in `scripts/data-sources.mjs`
+- `data/snapshots/`: last good copy of the game master and PvPoke data, rewritten by `npm run data`
 - `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab and `ui/` the shared controls (`GlassSelect` dropdown, `InfoTip` "i" bubbles, `LegacyBadge`)
 - `src/i18n/strings.pt.ts` and `strings.en.ts`: UI strings, one file per language; `translations.ts`: type names, tier labels and other helpers; `method.ts`: the in-app "How we calculate" page
 - `docs/`: the DPS model, the data pipeline and maintainer notes (deploy, analytics, AI Studio)
@@ -122,10 +123,10 @@ The full model, every multiplier and its known gaps are in [docs/dps-model.md](d
 
 `npm run data` downloads two files and writes the JSON the app imports:
 
-- the Pokémon GO game master ([alexelgt/game_masters](https://github.com/alexelgt/game_masters)), the source for every stat and move number;
+- the Pokémon GO game master ([alexelgt/game_masters](https://github.com/alexelgt/game_masters), with [PokeMiners](https://github.com/PokeMiners/game_masters) as fallback), the source for every stat and move number;
 - [PvPoke's gamemaster](https://github.com/pvpoke/pvpoke), used only for the released flag, which forms to keep, and legacy moves the game master no longer lists.
 
-Anything the script couldn't take straight from the game master goes into `src/data/data-notes.json`. [docs/data.md](docs/data.md) explains each section of that file and lists the current guesses.
+The last good copy of both files is kept in `data/snapshots/`, so the data can be rebuilt (`node scripts/build-data.mjs --offline`) even if a source goes away. Anything the script couldn't take straight from the game master goes into `src/data/data-notes.json`. [docs/data.md](docs/data.md) explains each section of that file and lists the current guesses.
 
 ## Documentation
 

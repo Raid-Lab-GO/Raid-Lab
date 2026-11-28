@@ -13,7 +13,7 @@ Rules for AI coding agents working on Raid Lab (people can follow them too). Kee
 - Install: `npm ci`
 - Everything CI runs: `npm run check` (lint, format check, tests with coverage, build). Run it before every commit.
 - Type-check and lint (tsc + oxlint): `npm run lint`. Tests: `npm test`. Coverage: `npm run test:coverage`. Format: `npm run format`.
-- Regenerate game data: `npm run data` (needs internet).
+- Regenerate game data: `npm run data` (needs internet; `node scripts/build-data.mjs --offline` rebuilds from the snapshots).
 
 ## Where things go
 
@@ -22,6 +22,7 @@ Rules for AI coding agents working on Raid Lab (people can follow them too). Kee
 - Browser storage and URL state go through `src/state/` (`persistence.ts`, `topCountersPrefs.ts`). Every read must survive blocked storage.
 - Never edit `src/data/pokemon.json` or `moves.json` by hand. Change `scripts/build-data.mjs` and run `npm run data`.
 - The same for icons: `public/sprites/` and `src/data/sprites.json` come from `npm run sprites` (`scripts/build-sprites.mjs`).
+- `data/snapshots/` is the committed copy of the game master and PvPoke data, the fallback when a source is down. Don't edit it by hand. Source URLs and fallbacks are in `scripts/data-sources.mjs`.
 
 ## Code rules
 

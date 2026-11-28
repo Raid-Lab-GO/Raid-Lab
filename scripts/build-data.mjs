@@ -5,12 +5,13 @@
 //
 // Usage:
 //   node scripts/build-data.mjs                 # download the latest sources
-//   node scripts/build-data.mjs --gm gm.json --pvpoke pvpoke.json   # offline
+//   node scripts/build-data.mjs --offline       # rebuild from data/snapshots/
+//   node scripts/build-data.mjs --gm gm.json --pvpoke pvpoke.json   # local copies
 //
-// Sources:
-//   - Game master (alexelgt/game_masters mirror): stats, types, forms, megas, shadow
-//     eligibility, movepools and PvE move power/energy/duration. This is the
-//     source of truth for every number.
+// Sources (URLs, fallbacks and snapshots are in scripts/data-sources.mjs):
+//   - Game master (alexelgt/game_masters mirror, PokeMiners as fallback):
+//     stats, types, forms, megas, shadow eligibility, movepools and PvE move
+//     power/energy/duration. This is the source of truth for every number.
 //   - PvPoke game master: only used for the `released` flag and for the
 //     list of forms worth keeping (it curates cosmetic forms out). The game
 //     master has no "is this out yet" field.
@@ -21,14 +22,19 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-// alexelgt's mirror is updated within hours of a game update. (PokeMiners'
-// latest.json was ~3 months behind when this script was written.)
-const GM_URL = 'https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json';
-const PVPOKE_URL = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
+import {
+  GAME_MASTER_SOURCES,
+  PVPOKE_SOURCES,
+  SNAPSHOT_FILES,
+  checkGameMaster,
+  checkPvpoke,
+  loadSource,
+  writeSnapshots,
+} from './data-sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'src', 'data');
+const SNAPSHOT_DIR = join(ROOT, 'data', 'snapshots');
 
 const args = process.argv.slice(2);
 const argValue = (name) => {
@@ -36,11 +42,38 @@ const argValue = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 
-async function loadJson(path, url) {
-  if (path) return JSON.parse(readFileSync(path, 'utf8'));
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
-  return res.json();
+// In GitHub Actions a fallback shows up as a warning on the run page.
+const warnFallback = (msg) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::${msg}` : `warning: ${msg}`);
+
+async function loadInputs() {
+  const offline = args.includes('--offline');
+  const snapshot = (file) => join(SNAPSHOT_DIR, file);
+  const [gm, pvpoke] = await Promise.all([
+    loadSource({
+      label: 'game master',
+      file: argValue('--gm') ?? (offline ? snapshot(SNAPSHOT_FILES.gameMaster) : undefined),
+      sources: GAME_MASTER_SOURCES,
+      check: checkGameMaster,
+      snapshotPath: snapshot(SNAPSHOT_FILES.gameMaster),
+      warn: warnFallback,
+    }),
+    loadSource({
+      label: 'PvPoke',
+      file: argValue('--pvpoke') ?? (offline ? snapshot(SNAPSHOT_FILES.pvpoke) : undefined),
+      sources: PVPOKE_SOURCES,
+      check: checkPvpoke,
+      snapshotPath: snapshot(SNAPSHOT_FILES.pvpoke),
+      warn: warnFallback,
+    }),
+  ]);
+  // Keep the last good download in the repo, so the data survives a source going away.
+  writeSnapshots(SNAPSHOT_DIR, {
+    gameMaster: gm.downloaded ? gm.value : null,
+    pvpoke: pvpoke.downloaded ? pvpoke.value : null,
+  });
+  // Repo-relative paths in data-notes.json, so the file doesn't change with the checkout location.
+  for (const input of [gm, pvpoke]) input.from = input.from.replace(ROOT + '/', '');
+  return { gm, pvpoke };
 }
 
 // ---------------------------------------------------------------------------
@@ -160,16 +193,15 @@ const MEGA_LABEL = {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  const [gm, pvpoke] = await Promise.all([
-    loadJson(argValue('--gm'), GM_URL),
-    loadJson(argValue('--pvpoke'), PVPOKE_URL),
-  ]);
+  const inputs = await loadInputs();
+  const gm = inputs.gm.value;
+  const pvpoke = inputs.pvpoke.value;
 
   const notes = {
     generatedAt: new Date().toISOString(),
     sources: {
-      gameMaster: argValue('--gm') ? `file: ${argValue('--gm')}` : GM_URL,
-      released: PVPOKE_URL,
+      gameMaster: inputs.gm.from,
+      released: inputs.pvpoke.from,
     },
     derivedMoves: [],
     moveFieldDefaults: [],
