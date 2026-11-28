@@ -35,8 +35,9 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: ${{ steps.pages.outputs.base_path }}/
-          # Settings > Secrets and variables > Actions > Variables. Empty = no analytics.
-          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          # Umami Cloud site ID (public: it ships in the page). A repository variable
+          # UMAMI_WEBSITE_ID overrides it (Settings > Secrets and variables > Actions).
+          UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID || 'bd5bb00e-6766-4c2d-9c30-8ce7be6ff1bf' }}
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist
