@@ -24,6 +24,13 @@ Rules for AI coding agents working on Raid Lab (people can follow them too). Kee
 - The same for icons: `public/sprites/` and `src/data/sprites.json` come from `npm run sprites` (`scripts/build-sprites.mjs`).
 - `data/snapshots/` is the committed copy of the game master and PvPoke data, the fallback when a source is down. Don't edit it by hand. Source URLs and fallbacks are in `scripts/data-sources.mjs`.
 
+## Memory and decisions
+
+- Read the files in `docs/decisions/` that cover what you're changing before you start (UI rules, official pt-BR terms, data sources, security, scope). Hiago's UI rules in short: no captions, explanations go in an "i" tip.
+- When a decision, preference or constraint changes, update its file in `docs/decisions/` in the same PR. Don't keep it only in your own agent memory.
+- Session memory across agents (Claude Code, Antigravity, Codex) is ai-memory on the developer's machine; see `docs/ai-memory.md`. `.ai-memory.toml` configures it; don't put URLs or tokens there.
+- Hiago writes in Portuguese: reply to him in Portuguese. Code, comments, docs and commit messages stay in English.
+
 ## Code rules
 
 - Keep files under 500 lines (aim for 200 to 300) and functions short. Split by responsibility when a file grows.
