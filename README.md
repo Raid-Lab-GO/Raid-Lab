@@ -140,7 +140,7 @@ Report a wrong number or suggest a feature in [Issues](../../issues/new/choose).
 
 ## Author
 
-Made by Hiago ([@hiagoyanes](https://github.com/hiagoyanes)) as a study and portfolio project.
+Made by Hiago Yanes ([@hiagoyanes](https://github.com/hiagoyanes)) as a study and portfolio project.
 
 ## License and disclaimer
 

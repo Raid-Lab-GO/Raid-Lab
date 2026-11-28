@@ -74,7 +74,7 @@ Informe um número errado ou sugira um recurso em [Issues](../../issues/new/choo
 
 ## Autor
 
-Feito por Hiago ([@hiagoyanes](https://github.com/hiagoyanes)) como projeto de estudo e portfólio.
+Feito por Hiago Yanes ([@hiagoyanes](https://github.com/hiagoyanes)) como projeto de estudo e portfólio.
 
 ## Licença e aviso
 
