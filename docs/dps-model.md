@@ -1,6 +1,6 @@
 # DPS model
 
-All of this lives in `src/utils/calculator.ts`. `calculateRaidBattle(config)` simulates one attacker against one boss, `rankAttackerMovesets` runs the same model for every moveset of one attacker, and `rankTopCounters` runs it over every Pokémon in `pokemon.json`. The tests in `src/utils/calculator.test.ts` pin the parts below that have a known right answer. The in-app "How we calculate" tab (`src/i18n/method.ts`) explains the same thing for players; keep the two in sync.
+All of this lives in `src/engine/` (the battle model itself is `battleModel.ts`). `calculateRaidBattle(config)` simulates one attacker against one boss, `rankAttackerMovesets` runs the same model for every moveset of one attacker, and `rankTopCounters` runs it over every Pokémon in `pokemon.json`. The tests in `src/engine/*.test.ts` pin the parts below that have a known right answer. The in-app "How we calculate" tab (`src/i18n/method.ts`) explains the same thing for players; keep the two in sync.
 
 ## Stats
 

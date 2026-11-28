@@ -42,9 +42,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
       {/* Clean Section Header (no subtitle clutter) */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-            {t.attackerTitle}
-          </h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{t.attackerTitle}</h2>
           <button
             type="button"
             onClick={onSaveToTeam}
@@ -67,7 +65,8 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
             </span>
           </div>
           <div className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-            {t.lvShort} {config.atkLevel.toFixed(config.atkLevel % 1 === 0 ? 0 : 1)} · {config.atkIV}/{config.defIV}/{config.staIV}
+            {t.lvShort} {config.atkLevel.toFixed(config.atkLevel % 1 === 0 ? 0 : 1)} · {config.atkIV}/{config.defIV}/
+            {config.staIV}
           </div>
         </div>
       </div>
@@ -87,10 +86,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
         {/* Level slider + presets */}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label
-              htmlFor="atk-level-slider"
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300"
-            >
+            <label htmlFor="atk-level-slider" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {t.levelLabel}
             </label>
             <div className="flex items-center gap-1">
@@ -141,9 +137,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
         {/* IVs */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {t.ivsLabel}
-            </span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t.ivsLabel}</span>
             {!isHundo && (
               <button
                 type="button"
@@ -166,9 +160,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
                 key={iv.key}
                 className="glass-control flex items-center justify-between px-3 py-2 focus-within:ring-2 focus-within:ring-sky-500"
               >
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {iv.label}
-                </span>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{iv.label}</span>
                 <input
                   type="number"
                   min={0}
@@ -208,43 +200,37 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
 
         {/* Shadow Toggle Switch */}
         <div className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={config.atkShadow}
-          onClick={() => onChange({ atkShadow: !config.atkShadow })}
-          className={`flex w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-            config.atkShadow
-              ? 'border-purple-500/35 bg-purple-500/10 dark:bg-purple-500/16'
-              : 'border-slate-900/8 dark:border-white/10 bg-white/45 dark:bg-white/[0.03] hover:bg-white/75 dark:hover:bg-white/[0.06]'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <ShadowAuraIcon size={22} />
-            <div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                {t.shadowTitle}
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                {t.shadowDesc}
-              </div>
-            </div>
-          </div>
-
-          <span
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+          <button
+            type="button"
+            role="switch"
+            aria-checked={config.atkShadow}
+            onClick={() => onChange({ atkShadow: !config.atkShadow })}
+            className={`flex w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
               config.atkShadow
-                ? 'bg-purple-600'
-                : 'bg-slate-300 dark:bg-slate-700'
+                ? 'border-purple-500/35 bg-purple-500/10 dark:bg-purple-500/16'
+                : 'border-slate-900/8 dark:border-white/10 bg-white/45 dark:bg-white/[0.03] hover:bg-white/75 dark:hover:bg-white/[0.06]'
             }`}
           >
+            <div className="flex items-center gap-3">
+              <ShadowAuraIcon size={22} />
+              <div>
+                <div className="text-sm font-semibold text-slate-900 dark:text-white">{t.shadowTitle}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t.shadowDesc}</div>
+              </div>
+            </div>
+
             <span
-              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
-                config.atkShadow ? 'translate-x-6' : 'translate-x-1'
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                config.atkShadow ? 'bg-purple-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
-            />
-          </span>
-        </button>
+            >
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
+                  config.atkShadow ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </span>
+          </button>
         </div>
       </div>
     </section>

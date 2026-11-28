@@ -46,15 +46,7 @@ export type RaidTier = '1' | '3' | '4' | '5' | '6' | '7' | 'custom';
 /** How the boss's moveset is treated when ranking attackers. */
 export type BossMovesetMode = 'selected' | 'average' | 'worst';
 export type AdventureEffect = 'none' | 'blade' | 'bash';
-export type WeatherCondition =
-  | 'none'
-  | 'sunny'
-  | 'rainy'
-  | 'partly_cloudy'
-  | 'cloudy'
-  | 'windy'
-  | 'snow'
-  | 'fog';
+export type WeatherCondition = 'none' | 'sunny' | 'rainy' | 'partly_cloudy' | 'cloudy' | 'windy' | 'snow' | 'fog';
 
 export interface BattleConfig {
   attackerId: string;

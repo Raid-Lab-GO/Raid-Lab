@@ -1,13 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Pokemon, PokemonType } from '../types/pokemon';
-import { ALL_TYPES, POKEMON_LIST } from '../utils/calculator';
-import {
-  localizePokemonName,
-  TRANSLATIONS,
-  TYPE_NAMES,
-  type Locale,
-} from '../i18n/translations';
+import { ALL_TYPES, POKEMON_LIST } from '../engine';
+import { localizePokemonName, TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon, TypeInlineList } from './icons/TypeIcon';
 
@@ -69,11 +64,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
         p.name.toLowerCase().includes(q) ||
         localized.includes(q) ||
         p.id.toLowerCase().includes(q) ||
-        p.types.some(
-          (type) =>
-            type.toLowerCase().includes(q) ||
-            TYPE_NAMES.pt[type].toLowerCase().includes(q)
-        )
+        p.types.some((type) => type.toLowerCase().includes(q) || TYPE_NAMES.pt[type].toLowerCase().includes(q))
       );
     });
     return list.slice(0, 90);
@@ -158,9 +149,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
                 · {t.atkShort} {selected.atk}
               </span>
               {!selected.released && (
-                <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                  · {t.unreleased}
-                </span>
+                <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">· {t.unreleased}</span>
               )}
             </div>
           </div>
@@ -244,9 +233,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
           {/* Scrollable Pokemon List */}
           <div className="apple-scroll mt-1.5 max-h-72 overflow-y-auto divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
             {filtered.length === 0 ? (
-              <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                {t.noPokemonFound}
-              </div>
+              <div className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{t.noPokemonFound}</div>
             ) : (
               filtered.map((p) => {
                 const isSelected = p.id === selected.id;
@@ -274,9 +261,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
                       showBadges={false}
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                        {displayName}
-                      </div>
+                      <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{displayName}</div>
                       <div className="mt-0.5 flex items-center gap-2">
                         <TypeInlineList types={p.types} iconSize={14} locale={locale} />
                       </div>

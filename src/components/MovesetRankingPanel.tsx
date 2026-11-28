@@ -4,7 +4,7 @@ import type { MovesetRankEntry, Pokemon } from '../types/pokemon';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
-import { isEliteMove } from '../utils/calculator';
+import { isEliteMove } from '../engine';
 
 interface MovesetRankingPanelProps {
   attacker: Pokemon;
@@ -49,15 +49,11 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
             </h2>
           </div>
         </div>
-        <div className="text-xs text-slate-500 dark:text-slate-400">
-          {t.rankingSub(rankings.length)}
-        </div>
+        <div className="text-xs text-slate-500 dark:text-slate-400">{t.rankingSub(rankings.length)}</div>
       </div>
 
       {rankings.length === 0 ? (
-        <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-          {t.rankingEmpty}
-        </div>
+        <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">{t.rankingEmpty}</div>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
@@ -91,9 +87,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.fastMove.type} size={18} locale={locale} />
-                        <span className="font-semibold text-slate-900 dark:text-white">
-                          {item.fastMove.name}
-                        </span>
+                        <span className="font-semibold text-slate-900 dark:text-white">{item.fastMove.name}</span>
                         {isEliteMove(attacker, item.fastMove.id) && (
                           <span
                             className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
@@ -103,18 +97,14 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                           </span>
                         )}
                         {item.fastSTAB > 1 && (
-                          <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
-                            STAB
-                          </span>
+                          <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                         )}
                       </div>
                     </td>
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.chargedMove.type} size={18} locale={locale} />
-                        <span className="font-semibold text-slate-900 dark:text-white">
-                          {item.chargedMove.name}
-                        </span>
+                        <span className="font-semibold text-slate-900 dark:text-white">{item.chargedMove.name}</span>
                         {isEliteMove(attacker, item.chargedMove.id) && (
                           <span
                             className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
@@ -124,9 +114,7 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                           </span>
                         )}
                         {item.chargedSTAB > 1 && (
-                          <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
-                            STAB
-                          </span>
+                          <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
                         )}
                       </div>
                     </td>

@@ -1,12 +1,9 @@
 import React from 'react';
 import type { PokemonType } from '../../types/pokemon';
-import { normalizeType } from '../../utils/calculator';
+import { normalizeType } from '../../engine';
 import { TYPE_NAMES, type Locale } from '../../i18n/translations';
 
-export const TYPE_META: Record<
-  PokemonType,
-  { color: string; bgTint: string; labelPt: string }
-> = {
+export const TYPE_META: Record<PokemonType, { color: string; bgTint: string; labelPt: string }> = {
   Normal: { color: '#919AA2', bgTint: 'rgba(145, 154, 162, 0.14)', labelPt: 'Normal' },
   Fire: { color: '#F97316', bgTint: 'rgba(249, 115, 22, 0.14)', labelPt: 'Fogo' },
   Water: { color: '#3B82F6', bgTint: 'rgba(59, 130, 246, 0.14)', labelPt: 'Água' },
@@ -58,12 +55,7 @@ function TypeGlyph({ type }: { type: PokemonType }) {
         />
       );
     case 'Electric':
-      return (
-        <path
-          d="M13.3 5L7.6 13h4.1l-1 6 5.7-8h-4.1l1-6z"
-          fill="currentColor"
-        />
-      );
+      return <path d="M13.3 5L7.6 13h4.1l-1 6 5.7-8h-4.1l1-6z" fill="currentColor" />;
     case 'Ice':
       return (
         <path
@@ -86,12 +78,7 @@ function TypeGlyph({ type }: { type: PokemonType }) {
         />
       );
     case 'Ground':
-      return (
-        <path
-          d="M5.2 16.8L8.4 10h2.2l-2.3 6.8H5.2zm4.6 0L13.3 7.2h3.1l2.4 9.6H9.8z"
-          fill="currentColor"
-        />
-      );
+      return <path d="M5.2 16.8L8.4 10h2.2l-2.3 6.8H5.2zm4.6 0L13.3 7.2h3.1l2.4 9.6H9.8z" fill="currentColor" />;
     case 'Flying':
       return (
         <path
@@ -115,10 +102,7 @@ function TypeGlyph({ type }: { type: PokemonType }) {
       );
     case 'Rock':
       return (
-        <path
-          d="M6.4 13.6L9.4 7h5.2l3 4.8-2.4 5.2H8.4l-2-3.4zm4.2-4.8-2.1 4.2h4.6l1.7-4.2h-4.2z"
-          fill="currentColor"
-        />
+        <path d="M6.4 13.6L9.4 7h5.2l3 4.8-2.4 5.2H8.4l-2-3.4zm4.2-4.8-2.1 4.2h4.6l1.7-4.2h-4.2z" fill="currentColor" />
       );
     case 'Ghost':
       return (
@@ -149,12 +133,7 @@ function TypeGlyph({ type }: { type: PokemonType }) {
         />
       );
     case 'Fairy':
-      return (
-        <path
-          d="M12 5l1.7 4.7L18.4 12l-4.7 2.3L12 19l-1.7-4.7L5.6 12l4.7-2.3L12 5z"
-          fill="currentColor"
-        />
-      );
+      return <path d="M12 5l1.7 4.7L18.4 12l-4.7 2.3L12 19l-1.7-4.7L5.6 12l4.7-2.3L12 5z" fill="currentColor" />;
   }
 }
 
@@ -165,12 +144,7 @@ interface TypeIconProps {
   className?: string;
 }
 
-export const TypeIcon: React.FC<TypeIconProps> = ({
-  type,
-  size = 20,
-  locale = 'pt',
-  className = '',
-}) => {
+export const TypeIcon: React.FC<TypeIconProps> = ({ type, size = 20, locale = 'pt', className = '' }) => {
   const normalized = normalizeType(type);
   const meta = TYPE_META[normalized];
   const localizedName = TYPE_NAMES[locale][normalized];

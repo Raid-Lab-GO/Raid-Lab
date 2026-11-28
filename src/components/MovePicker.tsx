@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Move, Pokemon } from '../types/pokemon';
-import { CHARGED_MOVES, FAST_MOVES, getPokemonNativeMoves, getSTAB, normalizeType } from '../utils/calculator';
+import { CHARGED_MOVES, FAST_MOVES, getPokemonNativeMoves, getSTAB, normalizeType } from '../engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { TypeIcon } from './icons/TypeIcon';
 
@@ -14,14 +14,7 @@ interface MovePickerProps {
   onSelect: (moveId: string) => void;
 }
 
-export const MovePicker: React.FC<MovePickerProps> = ({
-  label,
-  category,
-  pokemon,
-  selectedMove,
-  locale,
-  onSelect,
-}) => {
+export const MovePicker: React.FC<MovePickerProps> = ({ label, category, pokemon, selectedMove, locale, onSelect }) => {
   const t = TRANSLATIONS[locale];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -29,10 +22,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const nativeMoves = useMemo(
-    () => getPokemonNativeMoves(pokemon, category),
-    [pokemon, category]
-  );
+  const nativeMoves = useMemo(() => getPokemonNativeMoves(pokemon, category), [pokemon, category]);
 
   const allCategoryMoves = category === 'fast' ? FAST_MOVES : CHARGED_MOVES;
   const nativeIds = useMemo(() => new Set(nativeMoves.map((m) => m.id)), [nativeMoves]);
@@ -91,13 +81,9 @@ export const MovePicker: React.FC<MovePickerProps> = ({
   return (
     <div ref={containerRef} className="relative">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
+        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
         {hasStab && (
-          <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">
-            STAB 1.2×
-          </span>
+          <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400">STAB 1.2×</span>
         )}
       </div>
 
@@ -109,18 +95,14 @@ export const MovePicker: React.FC<MovePickerProps> = ({
       >
         <TypeIcon type={selectedMove.type} size={24} locale={locale} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-            {selectedMove.name}
-          </div>
+          <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{selectedMove.name}</div>
           <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
             {selectedMove.power} {t.pwrShort} · {selectedMove.energy}e · {selectedMove.duration.toFixed(1)}s
           </div>
         </div>
         <ChevronDown
           size={16}
-          className={`shrink-0 text-slate-400 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
+          className={`shrink-0 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -158,10 +140,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({
 
           {/* Search */}
           <div className="relative">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               ref={inputRef}
               type="text"
@@ -185,9 +164,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({
           {/* Move list */}
           <div className="apple-scroll mt-2 max-h-60 overflow-y-auto divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
             {filteredMoves.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                {t.noMoveFound}
-              </div>
+              <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">{t.noMoveFound}</div>
             ) : (
               filteredMoves.map((move) => {
                 const isSelected = move.id === selectedMove.id;
@@ -214,11 +191,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({
                         <span className="truncate text-xs font-semibold text-slate-900 dark:text-white">
                           {move.name}
                         </span>
-                        {moveStab && (
-                          <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
-                            STAB
-                          </span>
-                        )}
+                        {moveStab && <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>}
                         {showAll && isNative && (
                           <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
                             · {t.nativeTag}

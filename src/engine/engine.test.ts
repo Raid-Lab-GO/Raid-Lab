@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleConfig } from '../types/pokemon';
+import { machampVsTyranitar } from './testFixtures';
 import {
   CPM_TABLE,
   POKEMON_MAP,
@@ -17,37 +17,7 @@ import {
   getMegaMultiplier,
   getWeatherMultiplier,
   rankTopCounters,
-} from './calculator';
-
-// Machamp (Counter / Dynamic Punch), level 40 hundo, vs a Tier 5 Tyranitar.
-function machampVsTyranitar(patch: Partial<BattleConfig> = {}): BattleConfig {
-  return {
-    attackerId: 'machamp',
-    defenderId: 'tyranitar',
-    atkLevel: 40,
-    atkIV: 15,
-    defIV: 15,
-    staIV: 15,
-    atkFastId: 'COUNTER',
-    atkChargedId: 'DYNAMIC_PUNCH',
-    atkShadow: false,
-    defType1: 'Rock',
-    defType2: 'Dark',
-    defFastId: 'BITE',
-    defChargedId: 'CRUNCH',
-    bossShadow: false,
-    raidTier: '5',
-    customHp: 25000,
-    weather: 'none',
-    friendship: 1,
-    megaAllyId: '',
-    partyPower: 1,
-    adventureEffect: 'none',
-    dodgeBoss: 1,
-    bossMovesetMode: 'selected',
-    ...patch,
-  };
-}
+} from '.';
 
 describe('CP multiplier table', () => {
   it('covers every half level from 1 to 51', () => {
@@ -181,7 +151,13 @@ describe('Mega boost', () => {
 
   it('top counters apply the self-boost to Mega attackers', () => {
     const config = machampVsTyranitar();
-    const filters = { includeShadow: false, includeMega: true, oneMega: false, includeElite: true, includeUnreleased: false };
+    const filters = {
+      includeShadow: false,
+      includeMega: true,
+      oneMega: false,
+      includeElite: true,
+      includeUnreleased: false,
+    };
     const list = rankTopCounters(config, filters, 'dps', 40, 2000);
     const lucario = list.find((e) => e.pokemon.id === 'lucario_mega')!;
     expect(lucario).toBeDefined();
@@ -276,7 +252,13 @@ describe('battle model', () => {
 });
 
 describe('top counters filters', () => {
-  const config = machampVsTyranitar({ defenderId: 'mewtwo', defType1: 'Psychic', defType2: '', defFastId: 'PSYCHO_CUT', defChargedId: 'PSYCHIC' });
+  const config = machampVsTyranitar({
+    defenderId: 'mewtwo',
+    defType1: 'Psychic',
+    defType2: '',
+    defFastId: 'PSYCHO_CUT',
+    defChargedId: 'PSYCHIC',
+  });
   const base = { includeShadow: true, includeMega: true, includeUnreleased: false };
 
   it('keeps at most one Mega when asked', () => {

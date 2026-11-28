@@ -48,10 +48,7 @@ export const MegaHelixIcon: React.FC<IconProps> = ({ size = 18, className = '' }
 export const PartyPowerIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" aria-hidden="true">
     <circle cx="12" cy="12" r="9.5" fill="url(#partyPowerGrad)" />
-    <path
-      d="M13.4 6.2L8.2 13h3.6l-.8 4.8L16.2 11h-3.6l.8-4.8z"
-      fill="#FFFFFF"
-    />
+    <path d="M13.4 6.2L8.2 13h3.6l-.8 4.8L16.2 11h-3.6l.8-4.8z" fill="#FFFFFF" />
     <defs>
       <linearGradient id="partyPowerGrad" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
         <stop stopColor="#0EA5E9" />
@@ -89,11 +86,7 @@ export const FriendshipHeartIcon: React.FC<IconProps & { filled?: boolean }> = (
   </svg>
 );
 
-export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({
-  size = 18,
-  tier,
-  className = '',
-}) => {
+export const RaidEggIcon: React.FC<IconProps & { tier: string }> = ({ size = 18, tier, className = '' }) => {
   const palette: Record<string, [string, string]> = {
     '1': ['#F472B6', '#FB7185'],
     '3': ['#FACC15', '#F97316'],
@@ -128,26 +121,15 @@ export const BestBuddyRibbonIcon: React.FC<IconProps> = ({ size = 16, className 
   <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" aria-hidden="true">
     <path d="M8.5 14.5L6.5 21l5.5-2.4L17.5 21l-2-6.5" fill="#F97316" />
     <circle cx="12" cy="10" r="6" fill="#FB923C" stroke="#FFF7ED" strokeWidth="1.6" />
-    <path
-      d="M12 7.4l.8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3.8-1.6z"
-      fill="#FFFFFF"
-    />
+    <path d="M12 7.4l.8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3.8-1.6z" fill="#FFFFFF" />
   </svg>
 );
 
 export const BrandPokeballIcon: React.FC<IconProps> = ({ size = 28, className = '' }) => (
   <svg viewBox="0 0 32 32" width={size} height={size} className={className} fill="none" aria-hidden="true">
     <rect width="32" height="32" rx="10" fill="url(#brandBallBg)" />
-    <path
-      d="M7.5 15.2a8.5 8.5 0 0 1 17 0h-5.1a3.4 3.4 0 0 0-6.8 0H7.5z"
-      fill="#FFFFFF"
-      fillOpacity="0.96"
-    />
-    <path
-      d="M24.5 16.8a8.5 8.5 0 0 1-17 0h5.1a3.4 3.4 0 0 0 6.8 0h5.1z"
-      fill="#FFFFFF"
-      fillOpacity="0.48"
-    />
+    <path d="M7.5 15.2a8.5 8.5 0 0 1 17 0h-5.1a3.4 3.4 0 0 0-6.8 0H7.5z" fill="#FFFFFF" fillOpacity="0.96" />
+    <path d="M24.5 16.8a8.5 8.5 0 0 1-17 0h5.1a3.4 3.4 0 0 0 6.8 0h5.1z" fill="#FFFFFF" fillOpacity="0.48" />
     <circle cx="16" cy="16" r="2.2" fill="#FFFFFF" />
     <defs>
       <linearGradient id="brandBallBg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
@@ -160,10 +142,7 @@ export const BrandPokeballIcon: React.FC<IconProps> = ({ size = 28, className = 
 
 export const AdventureEffectIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" aria-hidden="true">
-    <path
-      d="M12 2.8l2.2 6.3 6.5 2.1-6.5 2.1L12 19.6l-2.2-6.3-6.5-2.1 6.5-2.1L12 2.8z"
-      fill="url(#advEffectGrad)"
-    />
+    <path d="M12 2.8l2.2 6.3 6.5 2.1-6.5 2.1L12 19.6l-2.2-6.3-6.5-2.1 6.5-2.1L12 2.8z" fill="url(#advEffectGrad)" />
     <defs>
       <linearGradient id="advEffectGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
         <stop stopColor="#38BDF8" />

@@ -1,13 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, PokemonType, RaidTier } from '../types/pokemon';
-import { ALL_TYPES, getRaidBossHp } from '../utils/calculator';
-import {
-  getRaidTierLabel,
-  TRANSLATIONS,
-  TYPE_NAMES,
-  type Locale,
-} from '../i18n/translations';
+import { ALL_TYPES, getRaidBossHp } from '../engine';
+import { getRaidTierLabel, TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { PokemonPicker } from './PokemonPicker';
 import { MovePicker } from './MovePicker';
 import { TypeIcon } from './icons/TypeIcon';
@@ -44,8 +39,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
 
   const defaultType1 = defender.types[0] || 'Normal';
   const defaultType2 = defender.types[1] || '';
-  const isTypeOverridden =
-    config.defType1 !== defaultType1 || config.defType2 !== defaultType2;
+  const isTypeOverridden = config.defType1 !== defaultType1 || config.defType2 !== defaultType2;
 
   useEffect(() => {
     if (!tierOpen) return;
@@ -69,9 +63,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
     <section className="glass-panel relative z-10 has-[[aria-expanded=true]]:z-40 h-full p-6 flex flex-col gap-5">
       {/* Clean Section Header */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-          {t.defenderTitle}
-        </h2>
+        <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{t.defenderTitle}</h2>
         <div className="text-right">
           <div className="inline-flex items-center gap-1.5 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
             <RaidEggIcon tier={config.raidTier} size={18} />
@@ -79,9 +71,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
               {bossHp.toLocaleString(t.numberLocale)} {t.hp}
             </span>
           </div>
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            {activeTierMeta.name}
-          </div>
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{activeTierMeta.name}</div>
         </div>
       </div>
 
@@ -118,9 +108,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
             </span>
             <ChevronDown
               size={13}
-              className={`shrink-0 transition-transform duration-200 ${
-                typeEditorOpen ? 'rotate-180' : ''
-              }`}
+              className={`shrink-0 transition-transform duration-200 ${typeEditorOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
@@ -156,9 +144,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
             <label className="glass-control relative flex items-center gap-2.5 px-3 py-2 focus-within:ring-2 focus-within:ring-sky-500">
               <TypeIcon type={config.defType1} size={20} locale={locale} />
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  {t.type1}
-                </div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t.type1}</div>
                 <select
                   value={config.defType1}
                   onChange={(e) => onChange({ defType1: e.target.value as PokemonType })}
@@ -186,18 +172,13 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  {t.type2}
-                </div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t.type2}</div>
                 <select
                   value={config.defType2}
                   onChange={(e) => onChange({ defType2: e.target.value as PokemonType | '' })}
                   className="w-full cursor-pointer bg-transparent text-sm font-semibold text-slate-900 dark:text-white focus:outline-none"
                 >
-                  <option
-                    value=""
-                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white"
-                  >
+                  <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                     {t.none}
                   </option>
                   {ALL_TYPES.map((type) => (
@@ -238,13 +219,8 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
         </div>
 
         {/* Raid Tier Dropdown Menu */}
-        <div
-          ref={tierRef}
-          className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 relative"
-        >
-          <div className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t.raidTierLabel}
-          </div>
+        <div ref={tierRef} className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 relative">
+          <div className="mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{t.raidTierLabel}</div>
 
           <button
             type="button"
@@ -254,18 +230,14 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
           >
             <RaidEggIcon tier={config.raidTier} size={24} />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                {activeTierMeta.name}
-              </div>
+              <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">{activeTierMeta.name}</div>
               <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                 {bossHp.toLocaleString(t.numberLocale)} {t.hp}
               </div>
             </div>
             <ChevronDown
               size={16}
-              className={`shrink-0 text-slate-400 transition-transform duration-200 ${
-                tierOpen ? 'rotate-180' : ''
-              }`}
+              className={`shrink-0 text-slate-400 transition-transform duration-200 ${tierOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
@@ -297,16 +269,12 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
                     >
                       <RaidEggIcon tier={tierId} size={20} className="shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                          {meta.name}
-                        </div>
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white">{meta.name}</div>
                         <div className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                           {meta.hpLabel}
                         </div>
                       </div>
-                      {isSelected && (
-                        <Check size={15} className="shrink-0 text-sky-600 dark:text-sky-400" />
-                      )}
+                      {isSelected && <Check size={15} className="shrink-0 text-sky-600 dark:text-sky-400" />}
                     </button>
                   );
                 })}
@@ -316,10 +284,7 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
 
           {config.raidTier === 'custom' && (
             <div className="mt-3 flex items-center justify-between gap-3 rounded-[16px] border border-sky-500/30 bg-sky-500/8 px-4 py-2.5">
-              <label
-                htmlFor="custom-hp-input"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-200"
-              >
+              <label htmlFor="custom-hp-input" className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {t.customHpLabel}
               </label>
               <input
