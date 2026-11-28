@@ -10,10 +10,11 @@ import type {
   TopCounterSort,
 } from '../types/pokemon';
 import { rankTopCounters } from '../engine';
-import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
+import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { MegaHelixIcon, ShadowAuraIcon } from './icons/GameIcons';
 import { TopCountersBossHeader } from './topCounters/BossHeader';
 import { TopCounterRow } from './topCounters/CounterRow';
+import { InfoTip } from './ui/InfoTip';
 
 interface TopCountersPanelProps {
   defender: Pokemon;
@@ -97,8 +98,6 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const toggle = (key: FilterKey) => setFilters((f) => ({ ...f, [key]: !f[key] }));
-
-  const tierInfo = getRaidTierLabel(config.raidTier, locale);
 
   const defTypes: PokemonType[] = useMemo(() => {
     const arr: PokemonType[] = [config.defType1];
@@ -189,6 +188,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                 ))}
               </div>
 
+              <InfoTip text={t.info.sortEr} label={t.sortEr} />
+
               {/* Level Segmented */}
               <div className="flex items-center gap-1 rounded-[14px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1">
                 {COUNTER_LEVELS.map((lv) => (
@@ -272,11 +273,6 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                 )}
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>{t.topCountersSub(counterLevel, tierInfo.name)}</span>
-            <span className="font-mono tabular-nums">{t.showingTopCount(displayedCounters.length)}</span>
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { isEliteMove } from '../../engine';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../../i18n/translations';
 import { PokemonIcon } from '../icons/PokemonIcon';
 import { TypeIcon, TypeInlineList } from '../icons/TypeIcon';
+import { LegacyBadge } from '../ui/LegacyBadge';
 
 interface TopCounterRowProps {
   entry: TopCounterEntry;
@@ -48,19 +49,11 @@ function CounterMoveLine({
   nameClassName: string;
   locale: Locale;
 }) {
-  const t = TRANSLATIONS[locale];
   return (
     <div className="flex items-center gap-1.5">
       <TypeIcon type={move.type} size={15} locale={locale} />
       <span className={nameClassName}>{move.name}</span>
-      {isEliteMove(pokemon, move.id) && (
-        <span
-          className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
-          title={t.eliteMoveTooltip}
-        >
-          {t.eliteBadge}
-        </span>
-      )}
+      {isEliteMove(pokemon, move.id) && <LegacyBadge locale={locale} />}
       {stab > 1 && <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>}
       <EffectivenessTag eff={eff} />
     </div>

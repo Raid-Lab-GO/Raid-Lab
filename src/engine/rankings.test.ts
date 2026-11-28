@@ -23,15 +23,6 @@ describe('rankAttackerMovesets', () => {
     expect(ranking[0].chargedMove.type.toLowerCase()).toBe('fighting');
   });
 
-  it('averages over boss movesets when asked', () => {
-    const avg = rankAttackerMovesets(machampVsTyranitar({ bossMovesetMode: 'average' }));
-    const worst = rankAttackerMovesets(machampVsTyranitar({ bossMovesetMode: 'worst' }));
-    expect(avg).toHaveLength(ranking.length);
-    // Moveset ranking sorts by DPS, so "worst" picks the boss moveset that hurts DPS most.
-    const dpsOf = (list: typeof ranking) => list.find((e) => e.isCurrent)!.dps;
-    expect(dpsOf(worst)).toBeLessThanOrEqual(dpsOf(avg));
-  });
-
   it('returns nothing for unknown Pokémon or boss moves', () => {
     expect(rankAttackerMovesets(machampVsTyranitar({ attackerId: 'nope' }))).toEqual([]);
     expect(rankAttackerMovesets(machampVsTyranitar({ defFastId: 'NOPE' }))).toEqual([]);

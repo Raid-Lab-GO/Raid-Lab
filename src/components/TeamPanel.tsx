@@ -14,6 +14,7 @@ import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon, TypeInlineList } from './icons/TypeIcon';
 import { BestBuddyRibbonIcon, ShadowAuraIcon } from './icons/GameIcons';
+import { InfoTip } from './ui/InfoTip';
 
 interface TeamPanelProps {
   team: SavedTeamPokemon[];
@@ -196,16 +197,16 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
       <section className="glass-panel p-6 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              <Users size={14} />
-              <span>{t.teamEyebrow}</span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {t.teamTitle}
+            <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <Users size={18} className="text-sky-600 dark:text-sky-400" />
+              <span>{t.teamTitle}</span>
+              {team.length > 0 && (
+                <span className="font-mono text-sm font-semibold text-slate-400 dark:text-slate-500">
+                  {team.length}
+                </span>
+              )}
+              <InfoTip text={t.info.team} label={t.teamTitle} />
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {t.teamSub(team.length, defenderName, tierShort)}
-            </p>
           </div>
 
           {team.length > 0 && (

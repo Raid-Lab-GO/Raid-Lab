@@ -7,6 +7,7 @@ import {
   soloTimeline,
   trainersNeeded,
 } from './battleModel';
+import { bossMovesetScenarios } from './bossScenarios';
 import { MOVES_MAP, POKEMON_MAP } from './gameData';
 import { getRaidTierInfo } from './raidTiers';
 import { computeCp } from './stats';
@@ -91,5 +92,6 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     recommended: group.trainers,
     doubleWeakTypes,
     weakTypes,
+    bossScenarios: bossMovesetScenarios(att, fastMove, chargedMove, defender, ctx, tier.hp),
   };
 }

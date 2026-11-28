@@ -1,7 +1,6 @@
 // Battle-wide multipliers: weather boost and Mega/Primal boost.
-import { POKEMON_LIST, POKEMON_MAP } from './gameData';
 import { normalizeType } from './typeChart';
-import type { BattleConfig, Pokemon, PokemonType, WeatherCondition } from '../types/pokemon';
+import type { Pokemon, PokemonType, WeatherCondition } from '../types/pokemon';
 
 // Weather boost: 1.2x, only for moves whose type the current weather boosts
 // (game master WEATHER_AFFINITY_* / WEATHER_BONUS_SETTINGS.attackBonusMultiplier).
@@ -57,28 +56,17 @@ export function getMegaBoostTypes(pokemon: Pokemon): PokemonType[] | null {
   return PRIMAL_BOOST_TYPES[pokemon.id] ?? pokemon.types;
 }
 
+/** Values the Mega ally switch can take: off, another-type boost, same-type boost. */
+export const MEGA_ALLY_BOOSTS = [1, MEGA_BOOST_OTHER_TYPE, MEGA_BOOST_SAME_TYPE] as const;
+
 /**
  * Mega boost for one move. The attacker boosts itself when it is a Mega; an
- * ally Mega (config.megaAllyId) boosts everyone. The higher of the two applies.
+ * ally Mega adds the boost the player picked (1.1x, or 1.3x when it shares the
+ * move's type). Boosts don't stack, so the higher of the two applies.
  */
-export function getMegaMultiplier(moveType: string, attacker: Pokemon, allyMega?: Pokemon | null): number {
-  const mt = normalizeType(moveType);
-  let best = 1;
-  for (const source of [attacker, allyMega]) {
-    if (!source) continue;
-    const types = getMegaBoostTypes(source);
-    if (!types) continue;
-    const mult = types.includes(mt) ? MEGA_BOOST_SAME_TYPE : MEGA_BOOST_OTHER_TYPE;
-    if (mult > best) best = mult;
-  }
-  return best;
-}
-
-export const MEGA_ALLY_OPTIONS: Pokemon[] = POKEMON_LIST.filter((p) => p.released && isMegaOrPrimal(p)).sort((a, b) =>
-  a.name.localeCompare(b.name)
-);
-
-export function getAllyMega(config: Pick<BattleConfig, 'megaAllyId'>): Pokemon | null {
-  const p = config.megaAllyId ? POKEMON_MAP[config.megaAllyId] : undefined;
-  return p && isMegaOrPrimal(p) ? p : null;
+export function getMegaMultiplier(moveType: string, attacker: Pokemon, allyBoost = 1): number {
+  const selfTypes = getMegaBoostTypes(attacker);
+  let self = 1;
+  if (selfTypes) self = selfTypes.includes(normalizeType(moveType)) ? MEGA_BOOST_SAME_TYPE : MEGA_BOOST_OTHER_TYPE;
+  return Math.max(self, allyBoost);
 }

@@ -8,3 +8,4 @@ export * from './moves';
 export * from './battleModel';
 export * from './raidBattle';
 export * from './rankings';
+export * from './bossScenarios';

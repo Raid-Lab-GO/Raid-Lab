@@ -13,71 +13,28 @@ import {
 } from './battleModel';
 import { MOVES_MAP, POKEMON_LIST, POKEMON_MAP } from './gameData';
 import { isMegaOrPrimal } from './modifiers';
-import { getBossMovesets, getPokemonNativeMoves, isEliteMove, type BossMoveset } from './moves';
+import { getPokemonNativeMoves, isEliteMove, type BossMoveset } from './moves';
 import { getRaidTierInfo } from './raidTiers';
 import { computeCp } from './stats';
 import type {
   BattleConfig,
-  BossMovesetMode,
-  Move,
   MovesetRankEntry,
-  Pokemon,
   TopCounterEntry,
   TopCounterFilters,
   TopCounterSort,
 } from '../types/pokemon';
 
-/** Boss movesets used for ranking, per the config's bossMovesetMode. */
-function bossMovesetsFor(config: BattleConfig, defender: Pokemon): BossMoveset[] {
-  const selectedFast = MOVES_MAP[config.defFastId];
-  const selectedCharged = MOVES_MAP[config.defChargedId];
-  if (config.bossMovesetMode === 'selected' || !config.bossMovesetMode) {
-    return selectedFast && selectedCharged ? [{ fast: selectedFast, charged: selectedCharged }] : [];
-  }
-  const all = getBossMovesets(defender);
-  return all.length ? all : selectedFast && selectedCharged ? [{ fast: selectedFast, charged: selectedCharged }] : [];
+/** Rankings use the boss moves picked in the Simulator. */
+function selectedBossMoveset(config: BattleConfig): BossMoveset | null {
+  const fast = MOVES_MAP[config.defFastId];
+  const charged = MOVES_MAP[config.defChargedId];
+  return fast && charged ? { fast, charged } : null;
 }
 
 const erOf = (dps: number, tdo: number) => Math.pow(Math.max(0, dps * dps * dps * tdo), 0.25);
 
-/** Average (or worst case) of an attacker moveset over the boss movesets. */
-function pressuresFor(att: AttackerContext, bossSets: BossMoveset[], ctx: MatchupContext) {
-  return bossSets.map((b) =>
-    bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, b.fast, b.charged, ctx.weather, ctx.dodging)
-  );
-}
-
-function aggregateOverBoss(
-  att: AttackerContext,
-  fastMove: Move,
-  chargedMove: Move,
-  bossSets: BossMoveset[],
-  ctx: MatchupContext,
-  mode: BossMovesetMode,
-  sortBy: TopCounterSort,
-  pressures: BossPressure[]
-) {
-  let sumDps = 0;
-  let sumTdo = 0;
-  let worst: ReturnType<typeof evaluate> | null = null;
-  let worstScore = Infinity;
-  let first: ReturnType<typeof evaluate> | null = null;
-  for (let i = 0; i < bossSets.length; i++) {
-    const b = bossSets[i];
-    const ev = evaluate(att, fastMove, chargedMove, b.fast, b.charged, ctx, pressures[i]);
-    if (!first) first = ev;
-    sumDps += ev.dps;
-    sumTdo += ev.tdo;
-    const score = sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : erOf(ev.dps, ev.tdo);
-    if (score < worstScore) {
-      worstScore = score;
-      worst = ev;
-    }
-  }
-  const base = first!;
-  if (mode === 'worst' && worst) return { ev: worst, dps: worst.dps, tdo: worst.tdo };
-  const n = bossSets.length;
-  return { ev: base, dps: sumDps / n, tdo: sumTdo / n };
+function bossPressureFor(att: AttackerContext, boss: BossMoveset, ctx: MatchupContext): BossPressure {
+  return bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, boss.fast, boss.charged, ctx.weather, ctx.dodging);
 }
 
 export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
@@ -89,8 +46,8 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
   const chargedList = getPokemonNativeMoves(attacker, 'charged');
   if (fastList.length === 0 || chargedList.length === 0) return [];
 
-  const bossSets = bossMovesetsFor(config, defender);
-  if (bossSets.length === 0) return [];
+  const boss = selectedBossMoveset(config);
+  if (!boss) return [];
   const att = attackerContext(
     attacker,
     config.atkLevel,
@@ -101,23 +58,23 @@ export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
   const ctx = matchupContext(config, defender);
   const tier = getRaidTierInfo(config.raidTier, config.customHp);
 
-  const pressures = pressuresFor(att, bossSets, ctx);
+  const pressure = bossPressureFor(att, boss, ctx);
   const entries: MovesetRankEntry[] = [];
   for (const fast of fastList) {
     for (const charged of chargedList) {
-      const agg = aggregateOverBoss(att, fast, charged, bossSets, ctx, config.bossMovesetMode, 'dps', pressures);
-      const solo = soloTimeline(tier.hp, agg.dps, agg.tdo);
+      const ev = evaluate(att, fast, charged, boss.fast, boss.charged, ctx, pressure);
+      const solo = soloTimeline(tier.hp, ev.dps, ev.tdo);
       entries.push({
         fastMove: fast,
         chargedMove: charged,
-        dps: agg.dps,
-        tdo: agg.tdo,
+        dps: ev.dps,
+        tdo: ev.tdo,
         timeToWin: solo.fightTime,
         canSolo: solo.total <= tier.timer,
-        fastEff: agg.ev.fastEff,
-        chargedEff: agg.ev.chargedEff,
-        fastSTAB: agg.ev.fastSTAB,
-        chargedSTAB: agg.ev.chargedSTAB,
+        fastEff: ev.fastEff,
+        chargedEff: ev.chargedEff,
+        fastSTAB: ev.fastSTAB,
+        chargedSTAB: ev.chargedSTAB,
         usesElite: isEliteMove(attacker, fast.id) || isEliteMove(attacker, charged.id),
         isCurrent: fast.id === config.atkFastId && charged.id === config.atkChargedId,
       });
@@ -136,8 +93,8 @@ export function rankTopCounters(
 ): TopCounterEntry[] {
   const defender = POKEMON_MAP[config.defenderId];
   if (!defender) return [];
-  const bossSets = bossMovesetsFor(config, defender);
-  if (bossSets.length === 0) return [];
+  const boss = selectedBossMoveset(config);
+  if (!boss) return [];
 
   const ctx = matchupContext(config, defender);
   const tier = getRaidTierInfo(config.raidTier, config.customHp);
@@ -161,24 +118,15 @@ export function rankTopCounters(
     if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
 
     const att = attackerContext(p, counterLevel, [15, 15, 15], isShadow, defMult);
-    const pressures = pressuresFor(att, bossSets, ctx);
+    const pressure = bossPressureFor(att, boss, ctx);
     let best: TopCounterEntry | null = null;
     let bestScore = -1;
 
     for (const fastMove of fastMoves) {
       for (const chargedMove of chargedMoves) {
-        const agg = aggregateOverBoss(
-          att,
-          fastMove,
-          chargedMove,
-          bossSets,
-          ctx,
-          config.bossMovesetMode,
-          sortBy,
-          pressures
-        );
-        const er = erOf(agg.dps, agg.tdo);
-        const score = sortBy === 'dps' ? agg.dps : sortBy === 'tdo' ? agg.tdo : er;
+        const ev = evaluate(att, fastMove, chargedMove, boss.fast, boss.charged, ctx, pressure);
+        const er = erOf(ev.dps, ev.tdo);
+        const score = sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : er;
         if (score <= bestScore) continue;
         bestScore = score;
         best = {
@@ -188,17 +136,17 @@ export function rankTopCounters(
           isShadow,
           usesElite: isEliteMove(p, fastMove.id) || isEliteMove(p, chargedMove.id),
           attackerCp: computeCp(p, counterLevel, 15, 15, 15),
-          dps: agg.dps,
-          tdo: agg.tdo,
+          dps: ev.dps,
+          tdo: ev.tdo,
           er,
           timeToWin: 0,
           totalTimeWithRelobby: 0,
           recommended: 1,
           canSolo: false,
-          fastEff: agg.ev.fastEff,
-          chargedEff: agg.ev.chargedEff,
-          fastSTAB: agg.ev.fastSTAB,
-          chargedSTAB: agg.ev.chargedSTAB,
+          fastEff: ev.fastEff,
+          chargedEff: ev.chargedEff,
+          fastSTAB: ev.fastSTAB,
+          chargedSTAB: ev.chargedSTAB,
         };
       }
     }

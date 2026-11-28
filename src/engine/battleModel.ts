@@ -1,6 +1,6 @@
 // The battle model: boss pressure, attacker energy/DPS, solo and group timelines.
 // docs/dps-model.md explains every step; keep the two in sync.
-import { getAllyMega, getMegaMultiplier, getWeatherMultiplier } from './modifiers';
+import { getMegaMultiplier, getWeatherMultiplier } from './modifiers';
 import { BATTLE, getRaidTierInfo } from './raidTiers';
 import { computeDamage, getCPM } from './stats';
 import { getEffectiveness, getSTAB } from './typeChart';
@@ -124,7 +124,8 @@ export interface MatchupContext {
   dodging: boolean;
   /** friendship × adventure effect */
   sharedAtkMult: number;
-  allyMega: Pokemon | null;
+  /** Boost from a Mega ally: 1 (none), 1.1 or 1.3. */
+  megaAllyBoost: number;
   partyPower: number;
 }
 
@@ -145,8 +146,8 @@ export function evaluate(
   const chargedSTAB = getSTAB(chargedMove.type, att.pokemon.types);
   const fastWeather = getWeatherMultiplier(fastMove.type, ctx.weather);
   const chargedWeather = getWeatherMultiplier(chargedMove.type, ctx.weather);
-  const fastMega = getMegaMultiplier(fastMove.type, att.pokemon, ctx.allyMega);
-  const chargedMega = getMegaMultiplier(chargedMove.type, att.pokemon, ctx.allyMega);
+  const fastMega = getMegaMultiplier(fastMove.type, att.pokemon, ctx.megaAllyBoost);
+  const chargedMega = getMegaMultiplier(chargedMove.type, att.pokemon, ctx.megaAllyBoost);
 
   const fastDmg = computeDamage(
     fastMove.power,
@@ -222,7 +223,7 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
     weather: config.weather,
     dodging: config.dodgeBoss < 1,
     sharedAtkMult: config.friendship * adventureAtkMult,
-    allyMega: getAllyMega(config),
+    megaAllyBoost: config.megaAllyBoost,
     partyPower: config.partyPower || 1,
   };
 }

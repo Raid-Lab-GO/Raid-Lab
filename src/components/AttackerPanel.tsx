@@ -5,6 +5,8 @@ import { TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonPicker } from './PokemonPicker';
 import { MovePicker } from './MovePicker';
 import { BestBuddyRibbonIcon, ShadowAuraIcon } from './icons/GameIcons';
+import { FieldLabel } from './ui/FieldLabel';
+import { InfoTip } from './ui/InfoTip';
 
 interface AttackerPanelProps {
   attacker: Pokemon;
@@ -86,9 +88,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
         {/* Level slider + presets */}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="atk-level-slider" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {t.levelLabel}
-            </label>
+            <FieldLabel label={t.levelLabel} info={t.info.level} />
             <div className="flex items-center gap-1">
               {LEVEL_PRESETS.map((lv) => (
                 <button
@@ -116,6 +116,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
               step={0.5}
               value={config.atkLevel}
               onChange={(e) => onChange({ atkLevel: parseFloat(e.target.value) })}
+              aria-label={t.levelLabel}
               className="apple-slider flex-1"
             />
             <input
@@ -137,7 +138,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
         {/* IVs */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t.ivsLabel}</span>
+            <FieldLabel label={t.ivsLabel} info={t.info.ivs} />
             {!isHundo && (
               <button
                 type="button"
@@ -182,6 +183,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
         <div className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <MovePicker
             label={t.fastAttack}
+            info={t.info.fastAttack}
             category="fast"
             pokemon={attacker}
             selectedMove={fastMove}
@@ -190,6 +192,7 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
           />
           <MovePicker
             label={t.chargedAttack}
+            info={t.info.chargedAttack}
             category="charged"
             pokemon={attacker}
             selectedMove={chargedMove}
@@ -200,12 +203,9 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
 
         {/* Shadow Toggle Switch */}
         <div className="border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-4">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={config.atkShadow}
+          <div
             onClick={() => onChange({ atkShadow: !config.atkShadow })}
-            className={`flex w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+            className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] border px-4 py-3 transition-all ${
               config.atkShadow
                 ? 'border-purple-500/35 bg-purple-500/10 dark:bg-purple-500/16'
                 : 'border-slate-900/8 dark:border-white/10 bg-white/45 dark:bg-white/[0.03] hover:bg-white/75 dark:hover:bg-white/[0.06]'
@@ -213,14 +213,20 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
           >
             <div className="flex items-center gap-3">
               <ShadowAuraIcon size={22} />
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">{t.shadowTitle}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">{t.shadowDesc}</div>
-              </div>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{t.shadowTitle}</span>
+              <InfoTip text={t.info.shadow} label={t.shadowTitle} />
             </div>
 
-            <span
-              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+            <button
+              type="button"
+              role="switch"
+              aria-checked={config.atkShadow}
+              aria-label={t.shadowTitle}
+              onClick={(e) => {
+                e.stopPropagation();
+                onChange({ atkShadow: !config.atkShadow });
+              }}
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                 config.atkShadow ? 'bg-purple-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
@@ -229,8 +235,8 @@ export const AttackerPanel: React.FC<AttackerPanelProps> = ({
                   config.atkShadow ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
       </div>
     </section>

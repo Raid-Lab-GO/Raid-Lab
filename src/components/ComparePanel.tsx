@@ -29,11 +29,8 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
     <section className="glass-panel p-6 sm:p-7">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-            <Layers size={14} />
-            <span>{t.compareEyebrow}</span>
-          </div>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <Layers size={18} className="text-sky-600 dark:text-sky-400" />
             {t.compareTitle}
           </h2>
         </div>

@@ -165,7 +165,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
 
       {open && (
         <div
-          className="glass-bar absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-[20px] p-3 text-left"
+          className="glass-bar glass-menu absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-[20px] p-3 text-left"
           role="dialog"
           aria-label={ariaLabel}
         >
