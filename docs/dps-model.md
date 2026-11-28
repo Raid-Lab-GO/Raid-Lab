@@ -1,0 +1,86 @@
+# DPS model
+
+All of this lives in `src/utils/calculator.ts`. `calculateRaidBattle(config)` simulates one attacker against one boss, `rankAttackerMovesets` runs the same model for every moveset of one attacker, and `rankTopCounters` runs it over every Pokémon in `pokemon.json`. The tests in `src/utils/calculator.test.ts` pin the parts below that have a known right answer. The in-app "How we calculate" tab (`src/i18n/method.ts`) explains the same thing for players; keep the two in sync.
+
+## Stats
+
+- **CP multiplier (CPM):** the official table in half-level steps from 1 to 51. Whole levels come from the game master (`PLAYER_LEVEL_SETTINGS`); half levels use the game's rule `sqrt((a² + b²) / 2)`. `getCPM` snaps to the nearest half level and clamps to 1..51.
+- **Attacker:** `atk = (base + IV) × CPM`, same for def; HP is `floor((base sta + IV) × CPM)`.
+- **Shadow attacker:** atk × 1.2, def × 0.8333333 (`BATTLE_SETTINGS.shadowPokemon*`).
+- **Boss:** base stats + 15 IVs, times the tier's boss CPM. A shadow boss gets atk × 1.2.
+
+### Raid tiers (`RAID_TIERS`)
+
+Boss HP, CPM and timers are server-side, not in the game master. These are community-measured values.
+
+| Tier | HP | CPM | Timer |
+| --- | --- | --- | --- |
+| 1 | 600 | 0.5974 | 180 s |
+| 3 | 3,600 | 0.73 | 180 s |
+| 4 (Mega) | 9,000 | 0.79 | 300 s |
+| 5 | 15,000 | 0.79 | 300 s |
+| 6 (Mega Legendary / Primal) | 22,500 | 0.79 | 300 s |
+| 7 (Super Mega) | 25,000 (unconfirmed) | 0.79 | 300 s |
+| Custom | chosen | 0.79 | 300 s |
+
+## Damage per hit
+
+```
+damage = floor(0.5 × power × attackerAtk / defenderDef × multiplier) + 1
+```
+
+`multiplier` is the product of:
+
+| Factor | Value |
+| --- | --- |
+| STAB | 1.2 when the move type matches one of the attacker's types |
+| Type effectiveness | 1.6 / 0.625 / 0.390625 per defending type, multiplied for dual types |
+| Weather | 1.2 when the selected weather boosts the move's type (from `WEATHER_AFFINITY_*`); applies to the boss's moves too |
+| Mega boost | 1.3 for moves of the Mega's types, 1.1 for any other move. A Mega or Primal attacker boosts itself; an ally Mega (`megaAllyId`) boosts everyone. Only the highest boost applies. Primal Kyogre, Primal Groudon and Mega Rayquaza use their fixed type sets from `PRIMAL_EVO_SETTINGS`. |
+| Friendship | 1.03 / 1.05 / 1.07 / 1.10 / 1.12 (`FRIENDSHIP_LEVEL_1..5`, Forever Friends is 1.12) |
+| Behemoth Blade (adventure effect) | atk × 1.1. Behemoth Bash gives def × 1.1 instead. |
+
+Party Power (`config.partyPower`) is the average multiplier on charged-move damage: 1 (off), 4/3 (one in three doubled), 1.5 (one in two) or 2 (every one, the optimistic ceiling). The real charge rate depends on party size and isn't public.
+
+## Battle constants (`BATTLE`)
+
+From the game master's `BATTLE_SETTINGS` unless noted:
+
+| Constant | Value | Source |
+| --- | --- | --- |
+| Energy per HP lost | 0.5 | `energyDeltaPerHealthLost` |
+| Dodge damage multiplier | 0.25 | `dodgeDamageReductionPercent` 0.75 |
+| Dodge time | 0.5 s | `dodgeDurationMs` |
+| Swap after a faint | 1 s | `swapDurationMs` |
+| Boss delay between moves | 2.0 s average | `enemyAttackInterval` 1.5 s plus a random 0–1 s (community) |
+| Boss charged-move chance | 50% | community model; bosses have spare energy all raid |
+| Relobby | 10 s every 6 faints | community estimate |
+
+## DPS, TDO and time to win
+
+- **Boss pressure (`bossPressure`):** the boss alternates fast and charged moves at random (50/50), each followed by the 2-second delay. Boss DPS = expected damage / expected interval. With dodging on, its charged damage is × 0.25.
+- **Attacker DPS (`attackerRates`):** a steady state where energy is continuous. With `E` energy per second from damage taken (0.5 × boss DPS) and `A` = share of time not spent dodging:
+  - fast moves per second `f = (A − E·Cd/CE) / (Fd + FE·Cd/CE)`, charged per second `c = (f·FE + E) / CE`;
+  - if `f` comes out negative, damage taken alone fills the bar and `c = A / Cd`;
+  - DPS = `f × fast damage + c × charged damage`.
+- **Dodge time:** each boss charged move dodged costs 0.5 s, so `1 − A` = boss charged moves per second × 0.5.
+- **Time to faint** = attacker HP / boss DPS. **TDO** = DPS × time to faint.
+- **Solo time (`soloTimeline`):** Pokémon used = `ceil(bossHP / TDO)`, faints = that − 1. Time = bossHP / DPS + 1 s per faint, except every 6th faint costs a 10-second relobby instead.
+- **Trainers (`trainersNeeded`):** the smallest group of identical trainers where each one's share (bossHP / n) plus their own swaps fits in the tier's timer.
+- **Cycle breakdown:** the results panel still shows a whole cycle (`ceil(chargedEnergy / fastEnergy)` fast moves + one charged move) for readability; it isn't used for DPS.
+
+## Rankings
+
+- **Top counters** use 15/15/15 IVs at the chosen level and sort by DPS, TDO or ER = `(DPS³ × TDO)^¼`.
+- **Boss moveset mode** (`config.bossMovesetMode`): `selected` uses the boss moves picked in the simulator; `average` averages DPS and TDO over every boss moveset; `worst` takes the boss moveset that gives the lowest score. Boss movesets leave out Elite TM moves (`getBossMovesets`).
+- **Filters:** Mega/Primal on or off, "only 1 Mega" (keeps the best one, since a raid can only have one active), legacy/Elite TM moves on or off (from the `elite` field in `pokemon.json`), shadows, unreleased.
+- Hidden Power is skipped in top counters when the Pokémon has another fast move, because its type depends on IVs.
+
+## Known gaps
+
+- **Boss HP, CPM and timers** are community values; Elite, Shadow, Max/Dynamax and special event bosses with other values are only covered through the custom HP field. Super Mega shields aren't modeled.
+- **Party Power** is an average; the real meter fills from the party's attacks.
+- **The boss's 50% charged-move chance** and the 10-second relobby are community models, not game data.
+- **Energy cap:** energy from damage taken isn't capped at 100, which slightly favors very tanky attackers on long fights.
+- **No fight start delay, latency or animation time** beyond the move's own duration. Moves have `damageWindowStart` and `damageWindowEnd` in `moves.json`, but nothing uses them yet.
+- **No Max moves, no Mega signature moves** (`VM_MOVE_*`), and Hidden Power uses the Normal-type entry's numbers for every type.
