@@ -1,0 +1,42 @@
+name: Resultado errado / Wrong result
+description: Um DPS, TDO ou tempo de raid parece errado. / A DPS, TDO or raid time looks wrong.
+labels: [bug, calculo]
+body:
+  - type: input
+    id: attacker
+    attributes:
+      label: Atacante / Attacker
+      description: Pokémon, nível, IVs, golpe rápido e carregado.
+      placeholder: Mega Rayquaza, nv 40, 15/15/15, Dragon Tail / Dragon Ascent
+    validations:
+      required: true
+  - type: input
+    id: boss
+    attributes:
+      label: Chefe da raid / Raid boss
+      placeholder: Giratina (Origin), tier 5, clima ensolarado
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: O que o Raid Lab mostrou / What Raid Lab showed
+      placeholder: DPS 25,1 / TDO 610
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: O que você esperava e a fonte / What you expected and the source
+      placeholder: DPS 23,4 segundo o Pokebattler (link)
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link da simulação / Simulation link
+      description: Use o botão de link do site, se houver.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Algo mais? / Anything else?

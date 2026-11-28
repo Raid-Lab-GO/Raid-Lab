@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Abrir o Raid Lab / Open Raid Lab
+    url: https://raid-lab-go.github.io/
+    about: A calculadora no ar. / The live calculator.
+  - name: Privacidade / Privacy
+    url: https://raid-lab-go.github.io/privacidade.html
+    about: O que o site mede e o que não mede. / What the site measures and what it doesn't.

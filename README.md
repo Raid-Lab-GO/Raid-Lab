@@ -60,6 +60,18 @@ Anything the script couldn't take straight from the game master goes into `src/d
 
 `.github/workflows/deploy.yml` builds the app and publishes it to GitHub Pages on every push to `main`. Enable it once under **Settings > Pages > Source: GitHub Actions**. The live site is https://raid-lab-go.github.io/. The workflow reads the Pages base path and passes it as `VITE_BASE`, so the build works both at the domain root (`<owner>.github.io` repo or custom domain) and under a `/<repo>/` subpath.
 
+### Analytics
+
+The site uses [Umami Cloud](https://umami.is/) for cookieless, aggregate visit counts (see `public/privacidade.html`). The build only adds the Umami script when the `UMAMI_WEBSITE_ID` environment variable is set; the deploy workflow takes it from the repository variable of the same name (**Settings > Secrets and variables > Actions > Variables**). Local builds, AI Studio and forks send nothing, and the script's `data-domains` limits counting to `raid-lab-go.github.io`. Tag links you share with UTM parameters, for example `?utm_source=reddit_br&utm_medium=social&utm_campaign=lancamento-2026-12`, so visits can be compared by channel.
+
+## Feedback
+
+Report a wrong number or suggest a feature in [Issues](../../issues/new/choose). The "Resultado errado" template asks for the attacker, the boss, what Raid Lab showed and what you expected with a source, which is what's needed to check the math.
+
+## License
+
+Code under the [MIT License](LICENSE). Raid Lab is an unofficial fan project, not affiliated with Niantic, Nintendo or The Pokémon Company; Pokémon names, artwork and sprites belong to their owners.
+
 ## Working with Google AI Studio
 
 AI Studio has a two-way GitHub sync. To bring the code from `main` back into the AI Studio app:
