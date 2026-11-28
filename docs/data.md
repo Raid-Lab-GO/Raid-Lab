@@ -4,21 +4,34 @@
 
 ```bash
 npm run data                                              # download the latest sources
+node scripts/build-data.mjs --offline                     # rebuild from the snapshots in data/snapshots/
 node scripts/build-data.mjs --gm gm.json --pvpoke pvpoke.json   # use local copies
 ```
 
 The script has no dependencies and needs Node 20+. It prints what was added and removed. Each file has one entry per line, so a refresh after a game update gives a readable diff. It also writes `src/data/data-meta.json` (just `generatedAt`), which the app shows in its footer. Run `npm run check` afterwards.
 
-A GitHub Actions workflow (`.github/workflows/data-refresh.yml`) runs `npm run data` every Monday and opens a pull request when `pokemon.json` or `moves.json` changed. It needs **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests** turned on once.
+A GitHub Actions workflow (`.github/workflows/data-refresh.yml`) runs `npm run data` every Monday and opens a pull request when `pokemon.json`, `moves.json` or the snapshots changed. It needs **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests** turned on once.
 
 ## Sources
 
-- **Game master**, from the [alexelgt/game_masters](https://github.com/alexelgt/game_masters) mirror (`GAME_MASTER.json`). This is the source for every number: base stats, types, Mega and Primal forms, shadow eligibility, movepools, and PvE move power, energy and duration. The mirror updates within hours of a game update; PokeMiners' `latest.json` was about three months behind, so it isn't used.
+- **Game master**, from the [alexelgt/game_masters](https://github.com/alexelgt/game_masters) mirror (`GAME_MASTER.json`). This is the source for every number: base stats, types, Mega and Primal forms, shadow eligibility, movepools, and PvE move power, energy and duration. The mirror updates within hours of a game update. [PokeMiners/game_masters](https://github.com/PokeMiners/game_masters) (`latest/latest.json`) is the fallback: same format, extracted independently, but it can lag by weeks.
 - **PvPoke's gamemaster** ([pvpoke/pvpoke](https://github.com/pvpoke/pvpoke), `src/data/gamemaster.json`), used only for:
   - the `released` flag, because the game master has no "is this out yet" field;
   - which forms to keep (PvPoke's ids match the app's ids and it leaves out cosmetic costumes);
   - legacy and elite moves the game master no longer lists;
   - Smeargle's movepool and a few placeholder movepools.
+
+## Fallbacks and snapshots
+
+The game master and PvPoke files live in community repositories that could go away. So that the project doesn't depend on them staying up, `scripts/data-sources.mjs` lists the sources for each input in order and the script:
+
+1. downloads from the first source and checks the file isn't truncated (at least 1,000 Pokémon and 300 moves in the game master, 1,000 Pokémon in PvPoke);
+2. if that fails, tries the next source (PokeMiners for the game master, the jsDelivr copy of PvPoke's file);
+3. if every download fails, rebuilds from the snapshot committed in `data/snapshots/`.
+
+A fallback prints a warning (shown on the workflow run in GitHub Actions), and `sources` in `data-notes.json` records which source was used.
+
+After each successful download, the script rewrites `data/snapshots/game-master.json` and `data/snapshots/pvpoke.json` with the last good copy. They hold only the parts the build reads: every Pokémon and move template of the game master, unchanged, and PvPoke's `pokemon` and `moves` lists (about 5 MB together, against 20 MB for the full game master). One entry per line, so a refresh is a readable diff. If a source disappears, the site keeps working, `node scripts/build-data.mjs --offline` still rebuilds everything, and adding a new source to the list in `data-sources.mjs` is enough to resume updates. Don't edit the snapshots by hand.
 
 ## Legacy moves
 
