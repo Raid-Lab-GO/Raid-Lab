@@ -433,7 +433,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
                               TTW
                             </div>
                             <div className="font-mono text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                              {battleRes.timeToWin.toFixed(0)}s
+                              {battleRes.totalTimeWithRelobby.toFixed(0)}s
                             </div>
                           </div>
                         </div>

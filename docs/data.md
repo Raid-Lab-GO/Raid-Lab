@@ -18,6 +18,10 @@ The script has no dependencies and needs Node 20+. It prints what was added and 
   - legacy and elite moves the game master no longer lists;
   - Smeargle's movepool and a few placeholder movepools.
 
+## Legacy moves
+
+Each Pokémon can carry an `elite` list: moves it only gets through an Elite TM or a past event. A move is elite when the game master lists it under `eliteQuickMove` / `eliteCinematicMove`, or when PvPoke lists it as legacy/elite and today's game master movepool doesn't teach it normally. Megas and shadows copy the list from their base form. The app shows these moves with an "Elite" badge and Top Counters can leave them out.
+
 ## data-notes.json
 
 Each run rewrites `src/data/data-notes.json` with everything that didn't come straight from the game master, so the guesses are visible and reviewable. Its sections:

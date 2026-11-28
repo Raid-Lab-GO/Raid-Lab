@@ -1,44 +1,52 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
-import {defineConfig} from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
-  return {
-    plugins: [
-      react(),
-      tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
+const root = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  // GitHub Pages serves the site from /<repo>/; the deploy workflow sets VITE_BASE.
+  base: process.env.VITE_BASE || '/',
+  plugins: [
+    react(),
+    tailwindcss(),
+    // Google AI Studio: copies src/assets into dist/ so root-relative URLs like
+    // "/src/assets/images/..." (e.g. generate_image output) still resolve in
+    // production builds. Keep it so the app keeps working in AI Studio.
+    {
+      name: 'copy-unbundled-src-assets',
+      apply: 'build',
+      closeBundle(error?: Error): void {
+        if (error) return;
+        const distDir = path.resolve(root, 'dist');
+        const srcAssets = path.resolve(root, 'src/assets');
+        if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          fs.cpSync(srcAssets, path.resolve(distDir, 'src/assets'), { recursive: true, force: true });
+        }
+      },
+    },
+  ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep the game data and React in their own chunks so an app-only
+        // change doesn't force visitors to download the data again.
+        advancedChunks: {
+          groups: [
+            { name: 'data', test: /src[\\/]data[\\/].*\.json$/ },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+          ],
         },
       },
-    ],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
     },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
-    },
-  };
+  },
+  server: {
+    // Google AI Studio sets DISABLE_HMR=true while its agent edits files, to
+    // avoid flickering. Keep this switch so the app keeps working there.
+    hmr: process.env.DISABLE_HMR !== 'true',
+    watch: process.env.DISABLE_HMR === 'true' ? null : {},
+  },
 });

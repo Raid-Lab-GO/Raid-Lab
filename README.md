@@ -1,10 +1,10 @@
 # Raid Lab
 
-A Pokémon GO raid DPS calculator and battle simulator. Pick an attacker and a raid boss to compare DPS, TDO and movesets, rank top counters, and factor in weather, Mega boosts, friendship, Party Power and Tier 7 Super Mega raids. The UI is in Portuguese (pt-BR) with built-in translations.
+A Pokémon GO raid DPS calculator and battle simulator. Pick an attacker and a raid boss to see DPS, TDO and how many trainers you need, rank the best counters and movesets, and factor in weather, Mega boosts, friendship, Party Power and dodging. The UI is in Portuguese (pt-BR) and English, and follows the browser language on the first visit.
 
-It's a static single-page app built with React 19, Vite 8 and Tailwind CSS 4. There is no backend: all game data ships as JSON in the repo and is regenerated from the Pokémon GO game master with `npm run data`.
+It's a static single-page app built with React 19, Vite 8 and Tailwind CSS 4. There is no backend: all game data ships as JSON in the repo and is regenerated from the Pokémon GO game master with `npm run data`. Settings are saved in the browser and in the page URL, so a simulation can be shared as a link.
 
-The project started as an app generated in [Google AI Studio](https://aistudio.google.com/) (Build mode). Some files still carry AI Studio conventions, such as `metadata.json` and the `DISABLE_HMR` switch in `vite.config.ts`; leave those in place so the app keeps working there. See [Working with Google AI Studio](#working-with-google-ai-studio).
+The project started as an app generated in [Google AI Studio](https://aistudio.google.com/) (Build mode). Some files still carry AI Studio conventions, such as `metadata.json` and the `DISABLE_HMR` switch in `vite.config.ts`; leave those in place (along with the `copy-unbundled-src-assets` plugin) so the app keeps working there. See [Working with Google AI Studio](#working-with-google-ai-studio).
 
 ## Getting started
 
@@ -22,28 +22,30 @@ npm run dev      # http://localhost:3000
 | `npm run dev` | Start the dev server on port 3000 |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm run lint` | Type-check with `tsc --noEmit` |
+| `npm run lint` | Type-check with `tsc --noEmit` (strict mode) |
 | `npm test` | Run the calculator tests (Vitest) once |
 | `npm run data` | Rebuild `src/data/pokemon.json` and `moves.json` from the game master (needs internet, see [docs/data.md](docs/data.md)) |
 | `npm run clean` | Delete `dist/` |
 
-Before pushing a change, run `npm run lint`, `npm test` and `npm run build`.
+Before pushing a change, run `npm run lint`, `npm test` and `npm run build`. CI (`.github/workflows/ci.yml`) runs the same three on every pull request.
 
 ## Project layout
 
-- `src/utils/calculator.ts`: all damage, DPS and TDO math. Its tests are in `src/utils/calculator.test.ts`.
+- `src/utils/calculator.ts`: all damage, DPS, TDO and ranking math. Its tests are in `src/utils/calculator.test.ts`.
+- `src/state/persistence.ts`: saving settings to the browser and to the URL
 - `src/types/pokemon.ts`: `Pokemon`, `Move`, `BattleConfig` and result types
 - `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
 - `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
 - `scripts/build-data.mjs`: the data generator (no dependencies)
 - `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results)
-- `src/i18n/translations.ts`: UI strings
+- `src/i18n/translations.ts`: UI strings; `src/i18n/method.ts`: the in-app "How we calculate" page
+- `public/sprites/`: local Pokémon icons (mapped in `src/data/localSprites.ts`); others load from Pokémon Showdown
 
 ## How the numbers are computed
 
-The short version: per-hit damage uses the game formula `floor(0.5 × power × atk/def × multipliers) + 1`, DPS comes from a fast-then-charged move cycle, and TDO is DPS times how long the attacker survives the boss. Weather boosts moves by type (for the boss too), Megas boost themselves and their allies, and the CP multiplier table is the official one from level 1 to 51.
+The short version: per-hit damage uses the game formula `floor(0.5 × power × atk/def × multipliers) + 1`. DPS is a steady-state average where leftover energy carries over and the attacker also gains 0.5 energy per HP lost. The boss waits 2 seconds on average between moves and uses its charged move half the time; dodging cuts its charged damage by 75% and costs 0.5 seconds. Solo time adds a 1-second swap per faint and a 10-second relobby every 6 faints, against a 180-second (T1, T3) or 300-second timer.
 
-The full model, every multiplier and its known gaps are in [docs/dps-model.md](docs/dps-model.md). The main gaps: no energy from damage taken, no boss move delay, a flat 10-second relobby, and boss HP and CPM fixed per tier. Treat results as good for ranking counters against each other, not as exact fight times.
+The full model, every multiplier and its known gaps are in [docs/dps-model.md](docs/dps-model.md), and the app has the same explanation in its "How we calculate" tab. Boss HP and CPM aren't in the game master, and the Party Power charge rate isn't public, so treat results as good for ranking counters against each other, not as exact fight times.
 
 ## Game data
 
@@ -53,6 +55,10 @@ The full model, every multiplier and its known gaps are in [docs/dps-model.md](d
 - [PvPoke's gamemaster](https://github.com/pvpoke/pvpoke), used only for the released flag, which forms to keep, and legacy moves the game master no longer lists.
 
 Anything the script couldn't take straight from the game master goes into `src/data/data-notes.json`. [docs/data.md](docs/data.md) explains each section of that file and lists the current guesses.
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds the app and publishes it to GitHub Pages on every push to `main`. Enable it once under **Settings > Pages > Source: GitHub Actions**. The workflow sets `VITE_BASE=/<repo>/` so asset and sprite paths work under the Pages subpath.
 
 ## Working with Google AI Studio
 

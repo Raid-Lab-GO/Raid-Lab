@@ -75,6 +75,8 @@ export function getRaidTierLabel(
         return { name: 'Reide Nível 1', short: 'N1', hpLabel: '600 PS' };
       case '3':
         return { name: 'Reide Nível 3', short: 'N3', hpLabel: '3.600 PS' };
+      case '4':
+        return { name: 'Mega Reide (N4)', short: 'N4', hpLabel: '9.000 PS' };
       case '5':
         return { name: 'Reide Lendária (N5)', short: 'N5', hpLabel: '15.000 PS' };
       case '6':
@@ -90,6 +92,8 @@ export function getRaidTierLabel(
       return { name: 'Tier 1 Raid', short: 'T1', hpLabel: '600 HP' };
     case '3':
       return { name: 'Tier 3 Raid', short: 'T3', hpLabel: '3,600 HP' };
+    case '4':
+      return { name: 'Mega Raid (T4)', short: 'T4', hpLabel: '9,000 HP' };
     case '5':
       return { name: 'Tier 5 Legendary', short: 'T5', hpLabel: '15,000 HP' };
     case '6':
@@ -127,6 +131,12 @@ export const TRANSLATIONS = {
     navTeam: 'Time',
     navMovesets: 'Golpes',
     navCompare: 'Comparar',
+    navTopCountersShort: 'Counters',
+    navMethod: 'Como calculamos',
+    navMethodShort: 'Método',
+    copyLinkTooltip: 'Copiar link desta simulação',
+    linkCopied: 'Link copiado',
+    soloOk: 'Dá para fazer solo',
     swapTooltip: 'Inverter Atacante e Chefe',
     resetTooltip: 'Restaurar padrão',
     lightModeTooltip: 'Ativar modo claro',
@@ -214,8 +224,26 @@ export const TRANSLATIONS = {
     megaOff: 'Não',
     megaAllyNote: 'Megas atacantes já se impulsionam sozinhas (1.3× mesmo tipo, 1.1× demais).',
     partyPower: 'Poder de Grupo',
+    energyFromDamageLabel: 'Energia por dano recebido',
+    dodgeTimeLabel: 'Tempo gasto esquivando',
+    filterOneMega: 'Só 1 Mega',
+    filterOneMegaNote: 'Mostra só a melhor Mega/Primitiva: na raide só uma fica ativa por vez.',
+    filterElite: 'Golpes legados',
+    filterEliteNote: 'Inclui golpes de evento/MT Elite. Desligue para ver só o que dá para ensinar com MT comum.',
+    eliteBadge: 'Elite',
+    eliteMoveTooltip: 'Golpe legado: só com MT Elite ou de evento.',
     partyOff: 'Desligado',
-    partyOn: '2× Carregado',
+    partyOneInThree: '1 em 3',
+    partyOneInTwo: '1 em 2',
+    partyOn: 'Todos',
+    partyAllNote: 'Teto otimista: dobra todos os ataques carregados.',
+    partyNote: 'Fração dos ataques carregados que saem dobrados. Depende do tamanho do grupo; a taxa exata não é pública.',
+    dodgeNote: 'Esquivar reduz 75% do dano do carregado do chefe, mas custa 0,5s sem atacar.',
+    bossMovesetMode: 'Golpes do chefe (rankings)',
+    bossMovesetSelected: 'Os escolhidos',
+    bossMovesetAverage: 'Média de todos',
+    bossMovesetWorst: 'Pior caso',
+    bossMovesetNote: 'Vale para Top Counters e ranking de Golpes. O Simulador usa sempre os golpes escolhidos.',
     adventureEffect: 'Efeito de Aventura',
     adventureNone: 'Nenhum',
     adventureBlade: 'Espada (+10% ATQ)',
@@ -235,10 +263,10 @@ export const TRANSLATIONS = {
     tdoLabel: 'TDO (Dano Total)',
     survives: (s: string) => `Sobrevive ${s}s`,
     timeToWin: 'Tempo p/ Vencer',
-    withRelobby: (s: string) => `c/ retorno: ${s}s`,
+    withRelobby: (s: string) => `c/ trocas e retorno: ${s}s`,
     recommendedTrainers: 'Treinadores Rec.',
     inGroupOf: (t: string, n: number) => `~${t}s em grupo de ${n}`,
-    raidClockLabel: 'Tempo Solo vs Limite da Reide (300s)',
+    raidClockLabel: 'Tempo solo vs limite da reide',
     weaknessesLabel: 'Fraquezas do Chefe',
     ttfLabel: 'Tempo até desmaiar (TTF)',
     dmgPerCycleLabel: 'Dano por ciclo',
@@ -247,7 +275,7 @@ export const TRANSLATIONS = {
     bossHpLabel: 'PS do Chefe',
     faintsSoloLabel: 'Desmaios (solo)',
     faintsTeamLabel: (n: number) => `Desmaios (grupo de ${n})`,
-    totalRelobbyLabel: 'Tempo total c/ retorno',
+    totalRelobbyLabel: 'Tempo total c/ trocas e retorno',
     bossDpsLabel: 'DPS do Chefe',
     weatherShort: 'Clima',
     friendshipShort: 'Amizade',
@@ -256,7 +284,7 @@ export const TRANSLATIONS = {
     dodgeShort: 'Esquiva',
     superMegaNoteTitle: 'Super Mega Reide (Nível 7):',
     superMegaNoteBody:
-      '25.000 PS + 7–10 escudos (cada treinador quebra 1 escudo com Ataque Carregado Mega). O dano é reduzido enquanto os escudos estão ativos.',
+      'PS de 25.000 ainda não confirmado, + 7–10 escudos (cada treinador quebra 1 escudo com Ataque Carregado Mega). Os escudos não entram no cálculo: o tempo real será maior.',
     shadowRaidNoteTitle: 'Reide Sombrosa (Enfurecido):',
     shadowRaidNoteBody:
       'O Chefe Sombroso causa 20% mais dano e fica enfurecido perto de 60% de PS. São necessárias 8 Joias Purificadas (máx. 5 por treinador) para acalmá-lo.',
@@ -349,6 +377,12 @@ export const TRANSLATIONS = {
     navTeam: 'Team',
     navMovesets: 'Movesets',
     navCompare: 'Compare',
+    navTopCountersShort: 'Counters',
+    navMethod: 'How we calculate',
+    navMethodShort: 'Method',
+    copyLinkTooltip: 'Copy a link to this simulation',
+    linkCopied: 'Link copied',
+    soloOk: 'Soloable',
     swapTooltip: 'Swap Attacker & Boss',
     resetTooltip: 'Reset defaults',
     lightModeTooltip: 'Switch to Light Mode',
@@ -436,8 +470,26 @@ export const TRANSLATIONS = {
     megaOff: 'Off',
     megaAllyNote: 'Mega attackers boost themselves automatically (1.3× same type, 1.1× others).',
     partyPower: 'Party Power',
+    energyFromDamageLabel: 'Energy from damage taken',
+    dodgeTimeLabel: 'Time spent dodging',
+    filterOneMega: 'Only 1 Mega',
+    filterOneMegaNote: 'Shows only the best Mega/Primal: only one can be active in a raid.',
+    filterElite: 'Legacy moves',
+    filterEliteNote: 'Includes event/Elite TM moves. Turn off to see only regular-TM movesets.',
+    eliteBadge: 'Elite',
+    eliteMoveTooltip: 'Legacy move: Elite TM or event only.',
     partyOff: 'Off',
-    partyOn: '2× Charged',
+    partyOneInThree: '1 in 3',
+    partyOneInTwo: '1 in 2',
+    partyOn: 'All',
+    partyAllNote: 'Optimistic ceiling: every charged move is doubled.',
+    partyNote: 'Share of charged moves that land doubled. Depends on party size; the exact charge rate is not public.',
+    dodgeNote: 'Dodging cuts the boss charged move damage by 75% but costs 0.5s of attack time.',
+    bossMovesetMode: 'Boss moves (rankings)',
+    bossMovesetSelected: 'Selected',
+    bossMovesetAverage: 'Average of all',
+    bossMovesetWorst: 'Worst case',
+    bossMovesetNote: 'Applies to Top Counters and the Movesets ranking. The Simulator always uses the selected moves.',
     adventureEffect: 'Adventure Effect',
     adventureNone: 'None',
     adventureBlade: 'Blade (+10% ATK)',
@@ -457,10 +509,10 @@ export const TRANSLATIONS = {
     tdoLabel: 'TDO (Total Damage)',
     survives: (s: string) => `Survives ${s}s`,
     timeToWin: 'Time to Win',
-    withRelobby: (s: string) => `w/ relobby: ${s}s`,
+    withRelobby: (s: string) => `w/ swaps & relobby: ${s}s`,
     recommendedTrainers: 'Rec. Trainers',
     inGroupOf: (t: string, n: number) => `~${t}s in group of ${n}`,
-    raidClockLabel: 'Solo Time vs Raid Timer (300s)',
+    raidClockLabel: 'Solo time vs raid timer',
     weaknessesLabel: 'Boss Weaknesses',
     ttfLabel: 'Time to Faint (TTF)',
     dmgPerCycleLabel: 'Damage per Cycle',
@@ -469,7 +521,7 @@ export const TRANSLATIONS = {
     bossHpLabel: 'Boss HP',
     faintsSoloLabel: 'Faints (Solo)',
     faintsTeamLabel: (n: number) => `Faints (Team of ${n})`,
-    totalRelobbyLabel: 'Total Time w/ Relobby',
+    totalRelobbyLabel: 'Total time w/ swaps & relobby',
     bossDpsLabel: 'Boss DPS',
     weatherShort: 'Weather',
     friendshipShort: 'Friend',
@@ -478,7 +530,7 @@ export const TRANSLATIONS = {
     dodgeShort: 'Dodge',
     superMegaNoteTitle: 'Super Mega Raid (Tier 7):',
     superMegaNoteBody:
-      '25,000 HP + 7–10 shields (each trainer breaks 1 shield with a Mega Charged Attack). Damage is reduced while shields remain active.',
+      '25,000 HP not confirmed yet, + 7–10 shields (each trainer breaks 1 shield with a Mega Charged Attack). Shields are not modeled: real time will be longer.',
     shadowRaidNoteTitle: 'Shadow Raid Boss (Enraged):',
     shadowRaidNoteBody:
       'Shadow Bosses deal +20% damage and become Enraged around 60% HP. 8 Purified Gems (max 5 per trainer) are needed to subdue them.',

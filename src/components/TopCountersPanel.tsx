@@ -21,6 +21,7 @@ import {
   getDefensiveWeaknesses,
   getRaidBossHp,
   rankTopCounters,
+  isEliteMove,
 } from '../utils/calculator';
 import {
   getRaidTierLabel,
@@ -62,6 +63,8 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   const [counterLevel, setCounterLevel] = useState<number>(40);
   const [filters, setFilters] = useState<TopCounterFilters>({
     includeMega: true,
+    oneMega: true,
+    includeElite: true,
     includeShadow: true,
     includeUnreleased: false,
   });
@@ -320,6 +323,35 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
               <button
                 type="button"
+                onClick={() => setFilters((f) => ({ ...f, oneMega: !f.oneMega }))}
+                aria-pressed={filters.oneMega}
+                disabled={!filters.includeMega}
+                title={t.filterOneMegaNote}
+                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-40 ${
+                  filters.oneMega && filters.includeMega
+                    ? 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300'
+                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <span>{t.filterOneMega}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFilters((f) => ({ ...f, includeElite: !f.includeElite }))}
+                aria-pressed={filters.includeElite}
+                title={t.filterEliteNote}
+                className={`inline-flex items-center gap-1.5 rounded-[14px] border px-3 py-1.5 text-xs font-semibold transition-all ${
+                  filters.includeElite
+                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'border-slate-900/10 dark:border-white/10 bg-white/40 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <span>{t.filterElite}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   setFilters((f) => ({ ...f, includeShadow: !f.includeShadow }))
                 }
@@ -497,6 +529,14 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                             <span className="font-medium text-slate-800 dark:text-slate-100">
                               {entry.fastMove.name}
                             </span>
+                            {isEliteMove(entry.pokemon, entry.fastMove.id) && (
+                              <span
+                                className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                                title={t.eliteMoveTooltip}
+                              >
+                                {t.eliteBadge}
+                              </span>
+                            )}
                             {entry.fastSTAB > 1 && (
                               <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
                                 STAB
@@ -513,6 +553,14 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                             <span className="font-semibold text-slate-900 dark:text-white">
                               {entry.chargedMove.name}
                             </span>
+                            {isEliteMove(entry.pokemon, entry.chargedMove.id) && (
+                              <span
+                                className="rounded-md bg-emerald-500/15 px-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"
+                                title={t.eliteMoveTooltip}
+                              >
+                                {t.eliteBadge}
+                              </span>
+                            )}
                             {entry.chargedSTAB > 1 && (
                               <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">
                                 STAB
@@ -580,7 +628,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       {/* TTW & Trainers */}
                       <td className="py-3.5 px-3 text-right">
                         <div className="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-                          {entry.timeToWin.toFixed(0)}s
+                          {entry.totalTimeWithRelobby.toFixed(0)}s
                         </div>
                         <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
                           {entry.canSolo

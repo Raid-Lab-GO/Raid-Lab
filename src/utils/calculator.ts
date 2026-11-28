@@ -2,6 +2,7 @@ import pokemonJson from '../data/pokemon.json';
 import movesJson from '../data/moves.json';
 import type {
   BattleConfig,
+  BossMovesetMode,
   CalculationResult,
   Move,
   MovesetRankEntry,
@@ -368,28 +369,85 @@ export function computeCp(
   return Math.max(10, cp);
 }
 
-export function getRaidBossHp(tier: RaidTier, customHp: number): number {
-  switch (tier) {
-    case '1':
-      return 600;
-    case '3':
-      return 3600;
-    case '5':
-      return 15000;
-    case '6':
-      return 22500;
-    case '7':
-      return 25000;
-    case 'custom':
-      return Math.max(100, customHp || 25000);
-  }
+// ---------------------------------------------------------------------------
+// Raid tiers
+// ---------------------------------------------------------------------------
+
+export interface RaidTierInfo {
+  /** Boss HP. */
+  hp: number;
+  /** Boss CP multiplier (raid bosses use 15/15/15 IVs). */
+  cpm: number;
+  /** Battle timer in seconds. */
+  timer: number;
 }
 
-export function getPokemonNativeMoves(pokemon: Pokemon, category: 'fast' | 'charged'): Move[] {
+// Boss HP, CPM and timers are server-side (not in the game master); these are
+// the values the community has measured. Tier 7 (Super Mega) HP is unverified.
+export const RAID_TIERS: Record<Exclude<RaidTier, 'custom'>, RaidTierInfo> = {
+  '1': { hp: 600, cpm: 0.5974, timer: 180 },
+  '3': { hp: 3600, cpm: 0.73, timer: 180 },
+  '4': { hp: 9000, cpm: 0.79, timer: 300 },
+  '5': { hp: 15000, cpm: 0.79, timer: 300 },
+  '6': { hp: 22500, cpm: 0.79, timer: 300 },
+  '7': { hp: 25000, cpm: 0.79, timer: 300 },
+};
+
+export function getRaidTierInfo(tier: RaidTier, customHp: number): RaidTierInfo {
+  if (tier === 'custom') {
+    return { hp: Math.max(100, customHp || 25000), cpm: 0.79, timer: 300 };
+  }
+  return RAID_TIERS[tier] ?? RAID_TIERS['5'];
+}
+
+export function getRaidBossHp(tier: RaidTier, customHp: number): number {
+  return getRaidTierInfo(tier, customHp).hp;
+}
+
+// ---------------------------------------------------------------------------
+// Battle constants (game master BATTLE_SETTINGS unless noted)
+// ---------------------------------------------------------------------------
+
+export const BATTLE = {
+  /** enemyAttackInterval is 1.5s; bosses wait 1.5–2.5s between moves, 2.0s on average. */
+  bossAttackDelay: 2.0,
+  /** Chance the boss uses its charged move when it can (it has spare energy all raid long). */
+  bossChargedChance: 0.5,
+  /** energyDeltaPerHealthLost */
+  energyPerHpLost: 0.5,
+  /** dodgeDurationMs */
+  dodgeSeconds: 0.5,
+  /** 1 - dodgeDamageReductionPercent */
+  dodgeDamageMult: 0.25,
+  /** swapDurationMs: switching to the next Pokémon after a faint. */
+  swapSeconds: 1,
+  /** Rejoining the lobby after the whole party of 6 has fainted (measured, not in the GM). */
+  relobbySeconds: 10,
+  partySize: 6,
+  maxTrainers: 20,
+  shadowAtkMult: 1.2,
+  shadowDefMult: 0.8333333,
+} as const;
+
+// ---------------------------------------------------------------------------
+// Moves
+// ---------------------------------------------------------------------------
+
+export function isEliteMove(pokemon: Pokemon, moveId: string): boolean {
+  return pokemon.elite?.includes(moveId) ?? false;
+}
+
+export function getPokemonNativeMoves(
+  pokemon: Pokemon,
+  category: 'fast' | 'charged',
+  options: { includeElite?: boolean } = {}
+): Move[] {
+  const includeElite = options.includeElite ?? true;
   const ids = category === 'fast' ? pokemon.quick : pokemon.charged;
   const resolved: Move[] = [];
   const seen = new Set<string>();
   for (const id of ids) {
+    if (!includeElite && isEliteMove(pokemon, id)) continue;
     const move = MOVES_MAP[id];
     if (move && move.category === category && !seen.has(move.id)) {
       resolved.push(move);
@@ -414,6 +472,254 @@ export function getDefaultMoveForPokemon(pokemon: Pokemon, category: 'fast' | 'c
   return category === 'fast' ? FAST_MOVES[0].id : CHARGED_MOVES[0].id;
 }
 
+/**
+ * Boss movesets to evaluate. Raid bosses don't use Elite TM moves, so those are
+ * left out unless they are the only option.
+ */
+export function getBossMovesets(defender: Pokemon): { fast: Move; charged: Move }[] {
+  const pick = (cat: 'fast' | 'charged') => {
+    const regular = getPokemonNativeMoves(defender, cat, { includeElite: false });
+    return regular.length ? regular : getPokemonNativeMoves(defender, cat);
+  };
+  const out: { fast: Move; charged: Move }[] = [];
+  for (const fast of pick('fast')) for (const charged of pick('charged')) out.push({ fast, charged });
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Core model
+// ---------------------------------------------------------------------------
+
+/** Boss damage per second against one attacker, and how often it fires charged moves. */
+export function bossPressure(
+  bossAtk: number,
+  attackerDef: number,
+  attackerTypes: PokemonType[],
+  bossFast: Move,
+  bossCharged: Move,
+  weather: WeatherCondition,
+  dodging: boolean
+): { dps: number; fastDmg: number; chargedDmg: number; chargedPerSec: number; fastEff: number; chargedEff: number } {
+  const fastEff = getEffectiveness(bossFast.type, attackerTypes);
+  const chargedEff = getEffectiveness(bossCharged.type, attackerTypes);
+  const fastDmg = computeDamage(
+    bossFast.power,
+    bossAtk,
+    attackerDef,
+    fastEff * getWeatherMultiplier(bossFast.type, weather)
+  );
+  const chargedDmg = computeDamage(
+    bossCharged.power,
+    bossAtk,
+    attackerDef,
+    chargedEff * getWeatherMultiplier(bossCharged.type, weather) * (dodging ? BATTLE.dodgeDamageMult : 1)
+  );
+  const p = BATTLE.bossChargedChance;
+  const avgInterval =
+    (1 - p) * (bossFast.duration + BATTLE.bossAttackDelay) +
+    p * (bossCharged.duration + BATTLE.bossAttackDelay);
+  return {
+    dps: ((1 - p) * fastDmg + p * chargedDmg) / avgInterval,
+    fastDmg,
+    chargedDmg,
+    chargedPerSec: p / avgInterval,
+    fastEff,
+    chargedEff,
+  };
+}
+
+/**
+ * Attacker DPS in steady state. Energy comes from fast moves and from damage
+ * taken (0.5 per HP lost); leftover energy carries over, so the rates are
+ * continuous rather than whole cycles. Time spent dodging is time not attacking.
+ */
+export function attackerRates(
+  fastMove: Move,
+  fastDmg: number,
+  chargedMove: Move,
+  chargedDmg: number,
+  incomingDps: number,
+  dodgeTimeFraction: number
+): { dps: number; fastPerSec: number; chargedPerSec: number; energyFromDamage: number } {
+  const available = Math.max(0, 1 - dodgeTimeFraction);
+  const fe = Math.max(0, fastMove.energy);
+  const ce = Math.max(1, chargedMove.energy || 50);
+  const fd = Math.max(0.1, fastMove.duration);
+  const cd = Math.max(0.1, chargedMove.duration);
+  const energyFromDamage = BATTLE.energyPerHpLost * incomingDps;
+
+  let fastPerSec = (available - (energyFromDamage * cd) / ce) / (fd + (fe * cd) / ce);
+  let chargedPerSec: number;
+  if (fastPerSec <= 0) {
+    // Damage taken alone fills the bar faster than charged moves can be thrown.
+    fastPerSec = 0;
+    chargedPerSec = available / cd;
+  } else {
+    chargedPerSec = (fastPerSec * fe + energyFromDamage) / ce;
+  }
+  return {
+    dps: fastPerSec * fastDmg + chargedPerSec * chargedDmg,
+    fastPerSec,
+    chargedPerSec,
+    energyFromDamage,
+  };
+}
+
+/** Time to beat `hp` with one trainer's chain of attackers, including swaps and relobbies. */
+export function soloTimeline(
+  hp: number,
+  dps: number,
+  tdo: number
+): { pokemonUsed: number; faints: number; fightTime: number; overhead: number; total: number } {
+  const pokemonUsed = Math.max(1, Math.ceil(hp / Math.max(tdo, 1)));
+  const faints = pokemonUsed - 1;
+  const relobbies = Math.floor(faints / BATTLE.partySize);
+  const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * BATTLE.relobbySeconds;
+  const fightTime = hp / Math.max(dps, 0.01);
+  return { pokemonUsed, faints, fightTime, overhead, total: fightTime + overhead };
+}
+
+/** Smallest group of identical trainers that beats the boss before the timer runs out. */
+export function trainersNeeded(
+  hp: number,
+  dps: number,
+  tdo: number,
+  timer: number
+): { trainers: number; faints: number; time: number } {
+  let last = soloTimeline(hp, dps, tdo);
+  for (let n = 1; n <= BATTLE.maxTrainers; n++) {
+    last = soloTimeline(hp / n, dps, tdo);
+    if (last.total <= timer) return { trainers: n, faints: last.faints, time: last.total };
+  }
+  return { trainers: BATTLE.maxTrainers, faints: last.faints, time: last.total };
+}
+
+interface AttackerContext {
+  pokemon: Pokemon;
+  atkStat: number;
+  defStat: number;
+  hp: number;
+}
+
+interface MatchupContext {
+  bossAtk: number;
+  bossDef: number;
+  defTypes: PokemonType[];
+  weather: WeatherCondition;
+  dodging: boolean;
+  /** friendship × adventure effect */
+  sharedAtkMult: number;
+  allyMega: Pokemon | null;
+  partyPower: number;
+}
+
+type BossPressure = ReturnType<typeof bossPressure>;
+
+function evaluate(
+  att: AttackerContext,
+  fastMove: Move,
+  chargedMove: Move,
+  bossFast: Move,
+  bossCharged: Move,
+  ctx: MatchupContext,
+  precomputedBoss?: BossPressure
+) {
+  const fastEff = getEffectiveness(fastMove.type, ctx.defTypes);
+  const chargedEff = getEffectiveness(chargedMove.type, ctx.defTypes);
+  const fastSTAB = getSTAB(fastMove.type, att.pokemon.types);
+  const chargedSTAB = getSTAB(chargedMove.type, att.pokemon.types);
+  const fastWeather = getWeatherMultiplier(fastMove.type, ctx.weather);
+  const chargedWeather = getWeatherMultiplier(chargedMove.type, ctx.weather);
+  const fastMega = getMegaMultiplier(fastMove.type, att.pokemon, ctx.allyMega);
+  const chargedMega = getMegaMultiplier(chargedMove.type, att.pokemon, ctx.allyMega);
+
+  const fastDmg = computeDamage(
+    fastMove.power,
+    att.atkStat,
+    ctx.bossDef,
+    fastSTAB * fastEff * fastWeather * fastMega * ctx.sharedAtkMult
+  );
+  const chargedDmgBase = computeDamage(
+    chargedMove.power,
+    att.atkStat,
+    ctx.bossDef,
+    chargedSTAB * chargedEff * chargedWeather * chargedMega * ctx.sharedAtkMult
+  );
+  // partyPower is the average multiplier on charged moves (2 = every one doubled).
+  const chargedDmg = chargedDmgBase * ctx.partyPower;
+
+  const boss =
+    precomputedBoss ??
+    bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, bossFast, bossCharged, ctx.weather, ctx.dodging);
+  const dodgeTimeFraction = ctx.dodging
+    ? Math.min(0.5, boss.chargedPerSec * BATTLE.dodgeSeconds)
+    : 0;
+  const rates = attackerRates(fastMove, fastDmg, chargedMove, chargedDmg, boss.dps, dodgeTimeFraction);
+  const ttf = att.hp / Math.max(boss.dps, 0.01);
+  const tdo = rates.dps * ttf;
+
+  return {
+    fastDmg,
+    chargedDmgBase,
+    chargedDmg,
+    fastEff,
+    chargedEff,
+    fastSTAB,
+    chargedSTAB,
+    fastWeather,
+    chargedWeather,
+    fastMega,
+    chargedMega,
+    boss,
+    rates,
+    dodgeTimeFraction,
+    dps: rates.dps,
+    ttf,
+    tdo,
+  };
+}
+
+function attackerContext(
+  pokemon: Pokemon,
+  level: number,
+  ivs: [number, number, number],
+  shadow: boolean,
+  defMult: number
+): AttackerContext {
+  const cpm = getCPM(level);
+  let atkStat = (pokemon.atk + ivs[0]) * cpm;
+  let defStat = (pokemon.def + ivs[1]) * cpm * defMult;
+  if (shadow) {
+    atkStat *= BATTLE.shadowAtkMult;
+    defStat *= BATTLE.shadowDefMult;
+  }
+  const hp = Math.max(10, Math.floor((pokemon.sta + ivs[2]) * cpm));
+  return { pokemon, atkStat, defStat, hp };
+}
+
+function matchupContext(config: BattleConfig, defender: Pokemon): MatchupContext {
+  const tier = getRaidTierInfo(config.raidTier, config.customHp);
+  const defTypes: PokemonType[] = [config.defType1];
+  if (config.defType2 && config.defType2 !== config.defType1) defTypes.push(config.defType2);
+  const adventureAtkMult = config.adventureEffect === 'blade' ? 1.1 : 1;
+  return {
+    bossAtk: (defender.atk + 15) * tier.cpm * (config.bossShadow ? BATTLE.shadowAtkMult : 1),
+    bossDef: (defender.def + 15) * tier.cpm,
+    defTypes,
+    weather: config.weather,
+    dodging: config.dodgeBoss < 1,
+    sharedAtkMult: config.friendship * adventureAtkMult,
+    allyMega: getAllyMega(config),
+    partyPower: config.partyPower || 1,
+  };
+}
+
+const adventureDefMult = (config: BattleConfig) => (config.adventureEffect === 'bash' ? 1.1 : 1);
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
 export function calculateRaidBattle(config: BattleConfig): CalculationResult | null {
   const attacker = POKEMON_MAP[config.attackerId];
   const defender = POKEMON_MAP[config.defenderId];
@@ -426,101 +732,26 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     return null;
   }
 
-  const cpm = getCPM(config.atkLevel);
-  let atkStat = (attacker.atk + config.atkIV) * cpm;
-  let defStat = (attacker.def + config.defIV) * cpm;
-  const staStat = Math.max(1, Math.floor((attacker.sta + config.staIV) * cpm));
-
-  if (config.atkShadow) {
-    atkStat *= 1.2;
-    defStat *= 0.833;
-  }
-
-  // Adventure Effect: Behemoth Blade (+10% Raid ATK) / Behemoth Bash (+10% Raid DEF)
-  const adventureAtkMult = config.adventureEffect === 'blade' ? 1.1 : 1;
-  if (config.adventureEffect === 'bash') {
-    defStat *= 1.1;
-  }
-
-  const defTypes: PokemonType[] = [config.defType1];
-  if (config.defType2 && config.defType2 !== config.defType1) {
-    defTypes.push(config.defType2);
-  }
-
-  const { doubleWeakTypes, weakTypes } = getDefensiveWeaknesses(defTypes);
-
-  const fastEff = getEffectiveness(fastMove.type, defTypes);
-  const chargedEff = getEffectiveness(chargedMove.type, defTypes);
-  const fastSTAB = getSTAB(fastMove.type, attacker.types);
-  const chargedSTAB = getSTAB(chargedMove.type, attacker.types);
-
-  let bossMultiplier = 0.79;
-  if (config.raidTier === '1') bossMultiplier = 0.5974;
-  else if (config.raidTier === '3') bossMultiplier = 0.73;
-
-  const bossDef = (defender.def + 15) * bossMultiplier;
-  const allyMega = getAllyMega(config);
-  const fastWeather = getWeatherMultiplier(fastMove.type, config.weather);
-  const chargedWeather = getWeatherMultiplier(chargedMove.type, config.weather);
-  const fastMega = getMegaMultiplier(fastMove.type, attacker, allyMega);
-  const chargedMega = getMegaMultiplier(chargedMove.type, attacker, allyMega);
-  const sharedAtkMult = config.friendship * adventureAtkMult;
-
-  const fastDmg = computeDamage(
-    fastMove.power,
-    atkStat,
-    bossDef,
-    fastSTAB * fastEff * fastWeather * fastMega * sharedAtkMult
+  const att = attackerContext(
+    attacker,
+    config.atkLevel,
+    [config.atkIV, config.defIV, config.staIV],
+    config.atkShadow,
+    adventureDefMult(config)
   );
+  const ctx = matchupContext(config, defender);
+  const tier = getRaidTierInfo(config.raidTier, config.customHp);
+  const ev = evaluate(att, fastMove, chargedMove, defFast, defCharged, ctx);
+  const { doubleWeakTypes, weakTypes } = getDefensiveWeaknesses(ctx.defTypes);
 
-  const chargedDmgBase = computeDamage(
-    chargedMove.power,
-    atkStat,
-    bossDef,
-    chargedSTAB * chargedEff * chargedWeather * chargedMega * sharedAtkMult
-  );
+  const solo = soloTimeline(tier.hp, ev.dps, ev.tdo);
+  const group = trainersNeeded(tier.hp, ev.dps, ev.tdo, tier.timer);
 
-  const chargedDmg = chargedDmgBase * config.partyPower;
-
-  const energyPerFast = fastMove.energy || 5;
-  const energyCost = chargedMove.energy || 50;
-  const fastsNeeded = Math.ceil(energyCost / energyPerFast);
+  // A whole cycle (enough fast moves for one charged move, ignoring damage-taken
+  // energy) is still shown as a readable breakdown.
+  const fastsNeeded = Math.ceil(Math.max(1, chargedMove.energy || 50) / Math.max(1, fastMove.energy || 1));
   const cycleTime = fastsNeeded * fastMove.duration + chargedMove.duration;
-  const cycleDmg = fastsNeeded * fastDmg + chargedDmg;
-  const dps = cycleDmg / cycleTime;
-
-  const atkTypes = attacker.types;
-  const bossFastEff = getEffectiveness(defFast.type, atkTypes);
-  const bossChargedEff = getEffectiveness(defCharged.type, atkTypes);
-  const bossShadowAtkMult = config.bossShadow ? 1.2 : 1;
-  const bossAtk = (defender.atk + 15) * bossMultiplier * bossShadowAtkMult;
-  // Weather boosts the boss's moves too.
-  const bossFastMult = bossFastEff * getWeatherMultiplier(defFast.type, config.weather);
-  const bossChargedMult =
-    bossChargedEff * getWeatherMultiplier(defCharged.type, config.weather) * config.dodgeBoss;
-  const bossFastDmg = computeDamage(defFast.power, bossAtk, defStat, bossFastMult);
-  const bossChargedDmg = computeDamage(defCharged.power, bossAtk, defStat, bossChargedMult);
-  const bossFastsNeeded = Math.ceil((defCharged.energy || 50) / (defFast.energy || 5));
-  const bossCycleTime = bossFastsNeeded * defFast.duration + defCharged.duration;
-  const bossCycleDmg = bossFastsNeeded * bossFastDmg + bossChargedDmg;
-  const bossDps = bossCycleDmg / bossCycleTime;
-
-  const ttf = staStat / Math.max(bossDps, 0.01);
-  const tdo = dps * ttf;
-
-  const bossHp = getRaidBossHp(config.raidTier, config.customHp);
-  const timeToWin = bossHp / Math.max(dps, 0.01);
-  const faintsSolo = Math.ceil(bossHp / Math.max(tdo, 1));
-  const relobby = 10;
-  const totalTimeWithRelobby = timeToWin + Math.max(0, faintsSolo - 1) * relobby;
-  const raidTime = 300;
-  const canSolo = totalTimeWithRelobby <= raidTime && faintsSolo <= 6;
-  const recommended = Math.max(1, Math.ceil(totalTimeWithRelobby / raidTime));
-  const teamSize = Math.max(recommended, 1);
-  const teamTime = bossHp / Math.max(dps * teamSize, 0.01);
-  const faintsTeam = Math.max(1, Math.ceil(teamTime / Math.max(ttf, 0.1)));
-
-  const attackerCp = computeCp(attacker, config.atkLevel, config.atkIV, config.defIV, config.staIV);
+  const cycleDmg = fastsNeeded * ev.fastDmg + ev.chargedDmg;
 
   return {
     attacker,
@@ -529,76 +760,141 @@ export function calculateRaidBattle(config: BattleConfig): CalculationResult | n
     chargedMove,
     defFast,
     defCharged,
-    attackerCp,
-    atkStat,
-    defStat,
-    staStat,
-    fastDmg,
-    chargedDmgBase,
-    chargedDmg,
-    fastEff,
-    chargedEff,
-    fastSTAB,
-    chargedSTAB,
-    fastWeather,
-    chargedWeather,
-    fastMega,
-    chargedMega,
-    bossFastEff,
-    bossChargedEff,
+    attackerCp: computeCp(attacker, config.atkLevel, config.atkIV, config.defIV, config.staIV),
+    atkStat: att.atkStat,
+    defStat: att.defStat,
+    staStat: att.hp,
+    fastDmg: ev.fastDmg,
+    chargedDmgBase: ev.chargedDmgBase,
+    chargedDmg: ev.chargedDmg,
+    fastEff: ev.fastEff,
+    chargedEff: ev.chargedEff,
+    fastSTAB: ev.fastSTAB,
+    chargedSTAB: ev.chargedSTAB,
+    fastWeather: ev.fastWeather,
+    chargedWeather: ev.chargedWeather,
+    fastMega: ev.fastMega,
+    chargedMega: ev.chargedMega,
+    bossFastEff: ev.boss.fastEff,
+    bossChargedEff: ev.boss.chargedEff,
     fastsNeeded,
     cycleDmg,
     cycleTime,
-    dps,
-    bossDps,
-    ttf,
-    tdo,
-    bossHp,
-    timeToWin,
-    faintsSolo,
-    faintsTeam,
-    teamSize,
-    totalTimeWithRelobby,
-    raidTime,
-    canSolo,
-    recommended,
+    dps: ev.dps,
+    bossDps: ev.boss.dps,
+    ttf: ev.ttf,
+    tdo: ev.tdo,
+    bossHp: tier.hp,
+    timeToWin: solo.fightTime,
+    faintsSolo: solo.faints,
+    faintsTeam: group.faints,
+    teamSize: group.trainers,
+    teamTime: group.time,
+    dodgeTimeFraction: ev.dodgeTimeFraction,
+    energyFromDamagePerSec: ev.rates.energyFromDamage,
+    totalTimeWithRelobby: solo.total,
+    raidTime: tier.timer,
+    canSolo: solo.total <= tier.timer,
+    recommended: group.trainers,
     doubleWeakTypes,
     weakTypes,
   };
 }
 
+/** Boss movesets used for ranking, per the config's bossMovesetMode. */
+function bossMovesetsFor(config: BattleConfig, defender: Pokemon): { fast: Move; charged: Move }[] {
+  const selectedFast = MOVES_MAP[config.defFastId];
+  const selectedCharged = MOVES_MAP[config.defChargedId];
+  if (config.bossMovesetMode === 'selected' || !config.bossMovesetMode) {
+    return selectedFast && selectedCharged ? [{ fast: selectedFast, charged: selectedCharged }] : [];
+  }
+  const all = getBossMovesets(defender);
+  return all.length ? all : selectedFast && selectedCharged ? [{ fast: selectedFast, charged: selectedCharged }] : [];
+}
+
+const erOf = (dps: number, tdo: number) => Math.pow(Math.max(0, dps * dps * dps * tdo), 0.25);
+
+/** Average (or worst case) of an attacker moveset over the boss movesets. */
+function pressuresFor(att: AttackerContext, bossSets: { fast: Move; charged: Move }[], ctx: MatchupContext) {
+  return bossSets.map((b) =>
+    bossPressure(ctx.bossAtk, att.defStat, att.pokemon.types, b.fast, b.charged, ctx.weather, ctx.dodging)
+  );
+}
+
+function aggregateOverBoss(
+  att: AttackerContext,
+  fastMove: Move,
+  chargedMove: Move,
+  bossSets: { fast: Move; charged: Move }[],
+  ctx: MatchupContext,
+  mode: BossMovesetMode,
+  sortBy: TopCounterSort,
+  pressures: BossPressure[]
+) {
+  let sumDps = 0;
+  let sumTdo = 0;
+  let worst: ReturnType<typeof evaluate> | null = null;
+  let worstScore = Infinity;
+  let first: ReturnType<typeof evaluate> | null = null;
+  for (let i = 0; i < bossSets.length; i++) {
+    const b = bossSets[i];
+    const ev = evaluate(att, fastMove, chargedMove, b.fast, b.charged, ctx, pressures[i]);
+    if (!first) first = ev;
+    sumDps += ev.dps;
+    sumTdo += ev.tdo;
+    const score = sortBy === 'dps' ? ev.dps : sortBy === 'tdo' ? ev.tdo : erOf(ev.dps, ev.tdo);
+    if (score < worstScore) {
+      worstScore = score;
+      worst = ev;
+    }
+  }
+  const base = first!;
+  if (mode === 'worst' && worst) return { ev: worst, dps: worst.dps, tdo: worst.tdo };
+  const n = bossSets.length;
+  return { ev: base, dps: sumDps / n, tdo: sumTdo / n };
+}
+
 export function rankAttackerMovesets(config: BattleConfig): MovesetRankEntry[] {
   const attacker = POKEMON_MAP[config.attackerId];
-  if (!attacker) return [];
+  const defender = POKEMON_MAP[config.defenderId];
+  if (!attacker || !defender) return [];
 
   const fastList = getPokemonNativeMoves(attacker, 'fast');
   const chargedList = getPokemonNativeMoves(attacker, 'charged');
-
   if (fastList.length === 0 || chargedList.length === 0) return [];
 
+  const bossSets = bossMovesetsFor(config, defender);
+  if (bossSets.length === 0) return [];
+  const att = attackerContext(
+    attacker,
+    config.atkLevel,
+    [config.atkIV, config.defIV, config.staIV],
+    config.atkShadow,
+    adventureDefMult(config)
+  );
+  const ctx = matchupContext(config, defender);
+  const tier = getRaidTierInfo(config.raidTier, config.customHp);
+
+  const pressures = pressuresFor(att, bossSets, ctx);
   const entries: MovesetRankEntry[] = [];
   for (const fast of fastList) {
     for (const charged of chargedList) {
-      const res = calculateRaidBattle({
-        ...config,
-        atkFastId: fast.id,
-        atkChargedId: charged.id,
+      const agg = aggregateOverBoss(att, fast, charged, bossSets, ctx, config.bossMovesetMode, 'dps', pressures);
+      const solo = soloTimeline(tier.hp, agg.dps, agg.tdo);
+      entries.push({
+        fastMove: fast,
+        chargedMove: charged,
+        dps: agg.dps,
+        tdo: agg.tdo,
+        timeToWin: solo.fightTime,
+        canSolo: solo.total <= tier.timer,
+        fastEff: agg.ev.fastEff,
+        chargedEff: agg.ev.chargedEff,
+        fastSTAB: agg.ev.fastSTAB,
+        chargedSTAB: agg.ev.chargedSTAB,
+        usesElite: isEliteMove(attacker, fast.id) || isEliteMove(attacker, charged.id),
+        isCurrent: fast.id === config.atkFastId && charged.id === config.atkChargedId,
       });
-      if (res) {
-        entries.push({
-          fastMove: fast,
-          chargedMove: charged,
-          dps: res.dps,
-          tdo: res.tdo,
-          timeToWin: res.timeToWin,
-          canSolo: res.canSolo,
-          fastEff: res.fastEff,
-          chargedEff: res.chargedEff,
-          fastSTAB: res.fastSTAB,
-          chargedSTAB: res.chargedSTAB,
-          isCurrent: fast.id === config.atkFastId && charged.id === config.atkChargedId,
-        });
-      }
     }
   }
 
@@ -613,164 +909,71 @@ export function rankTopCounters(
   limit = 30
 ): TopCounterEntry[] {
   const defender = POKEMON_MAP[config.defenderId];
-  const defFast = MOVES_MAP[config.defFastId];
-  const defCharged = MOVES_MAP[config.defChargedId];
+  if (!defender) return [];
+  const bossSets = bossMovesetsFor(config, defender);
+  if (bossSets.length === 0) return [];
 
-  if (!defender || !defFast || !defCharged) return [];
-
-  const cpm = getCPM(counterLevel);
-  const adventureAtkMult = config.adventureEffect === 'blade' ? 1.1 : 1;
-  const adventureDefMult = config.adventureEffect === 'bash' ? 1.1 : 1;
-
-  const defTypes: PokemonType[] = [config.defType1];
-  if (config.defType2 && config.defType2 !== config.defType1) {
-    defTypes.push(config.defType2);
-  }
-
-  let bossMultiplier = 0.79;
-  if (config.raidTier === '1') bossMultiplier = 0.5974;
-  else if (config.raidTier === '3') bossMultiplier = 0.73;
-
-  const bossDef = (defender.def + 15) * bossMultiplier;
-  const bossShadowAtkMult = config.bossShadow ? 1.2 : 1;
-  const bossAtk = (defender.atk + 15) * bossMultiplier * bossShadowAtkMult;
-  const bossFastsNeeded = Math.ceil((defCharged.energy || 50) / (defFast.energy || 5));
-  const bossCycleTime = bossFastsNeeded * defFast.duration + defCharged.duration;
-  const bossHp = getRaidBossHp(config.raidTier, config.customHp);
-  const raidTime = 300;
-  const relobby = 10;
-
-  const sharedAtkMult = config.friendship * adventureAtkMult;
-  const allyMega = getAllyMega(config);
-  const bossFastWeather = getWeatherMultiplier(defFast.type, config.weather);
-  const bossChargedWeather = getWeatherMultiplier(defCharged.type, config.weather);
-
+  const ctx = matchupContext(config, defender);
+  const tier = getRaidTierInfo(config.raidTier, config.customHp);
+  const defMult = adventureDefMult(config);
+  const includeElite = filters.includeElite ?? true;
   const results: TopCounterEntry[] = [];
 
-  for (let i = 0; i < POKEMON_LIST.length; i++) {
-    const p = POKEMON_LIST[i];
+  for (const p of POKEMON_LIST) {
     if (p.quick.length === 0 || p.charged.length === 0) continue;
-
     if (!filters.includeUnreleased && !p.released) continue;
-
     const isShadow = p.id.endsWith('_shadow');
     if (!filters.includeShadow && isShadow) continue;
-
     if (!filters.includeMega && isMegaOrPrimal(p)) continue;
 
-    let atkStat = (p.atk + 15) * cpm;
-    let defStat = (p.def + 15) * cpm * adventureDefMult;
-    const staStat = Math.max(1, Math.floor((p.sta + 15) * cpm));
+    let fastMoves = getPokemonNativeMoves(p, 'fast', { includeElite });
+    // Hidden Power's type depends on hidden IVs, so don't let the ranking pick
+    // the ideal type for free unless the Pokémon has nothing else.
+    const nonHidden = fastMoves.filter((m) => !m.id.startsWith('HIDDEN_POWER'));
+    if (nonHidden.length) fastMoves = nonHidden;
+    const chargedMoves = getPokemonNativeMoves(p, 'charged', { includeElite });
+    if (fastMoves.length === 0 || chargedMoves.length === 0) continue;
 
-    if (isShadow) {
-      atkStat *= 1.2;
-      defStat *= 0.833;
-    }
-
-    const bossFastEff = getEffectiveness(defFast.type, p.types);
-    const bossChargedEff = getEffectiveness(defCharged.type, p.types);
-    const bossFastDmg = computeDamage(defFast.power, bossAtk, defStat, bossFastEff * bossFastWeather);
-    const bossChargedDmg = computeDamage(
-      defCharged.power,
-      bossAtk,
-      defStat,
-      bossChargedEff * bossChargedWeather * config.dodgeBoss
-    );
-    const bossCycleDmg = bossFastsNeeded * bossFastDmg + bossChargedDmg;
-    const bossDps = bossCycleDmg / bossCycleTime;
-    const ttf = staStat / Math.max(bossDps, 0.01);
-
-    // Resolve native fast & charged moves
-    const fastMoves: Move[] = [];
-    for (let f = 0; f < p.quick.length; f++) {
-      const m = MOVES_MAP[p.quick[f]];
-      if (m && m.category === 'fast') fastMoves.push(m);
-    }
-    if (fastMoves.length === 0) continue;
-
-    const chargedMoves: Move[] = [];
-    for (let c = 0; c < p.charged.length; c++) {
-      const m = MOVES_MAP[p.charged[c]];
-      if (m && m.category === 'charged') chargedMoves.push(m);
-    }
-    if (chargedMoves.length === 0) continue;
-
+    const att = attackerContext(p, counterLevel, [15, 15, 15], isShadow, defMult);
+    const pressures = pressuresFor(att, bossSets, ctx);
+    let best: TopCounterEntry | null = null;
     let bestScore = -1;
-    let bestEntry: TopCounterEntry | null = null;
 
-    for (let f = 0; f < fastMoves.length; f++) {
-      const fastMove = fastMoves[f];
-      const fastEff = getEffectiveness(fastMove.type, defTypes);
-      const fastSTAB = getSTAB(fastMove.type, p.types);
-      const fastDmg = computeDamage(
-        fastMove.power,
-        atkStat,
-        bossDef,
-        fastSTAB *
-          fastEff *
-          getWeatherMultiplier(fastMove.type, config.weather) *
-          getMegaMultiplier(fastMove.type, p, allyMega) *
-          sharedAtkMult
-      );
-      const energyPerFast = fastMove.energy || 5;
-
-      for (let c = 0; c < chargedMoves.length; c++) {
-        const chargedMove = chargedMoves[c];
-        const chargedEff = getEffectiveness(chargedMove.type, defTypes);
-        const chargedSTAB = getSTAB(chargedMove.type, p.types);
-        const chargedDmgBase = computeDamage(
-          chargedMove.power,
-          atkStat,
-          bossDef,
-          chargedSTAB *
-            chargedEff *
-            getWeatherMultiplier(chargedMove.type, config.weather) *
-            getMegaMultiplier(chargedMove.type, p, allyMega) *
-            sharedAtkMult
-        );
-        const chargedDmg = chargedDmgBase * config.partyPower;
-
-        const fastsNeeded = Math.ceil((chargedMove.energy || 50) / energyPerFast);
-        const cycleTime = fastsNeeded * fastMove.duration + chargedMove.duration;
-        const cycleDmg = fastsNeeded * fastDmg + chargedDmg;
-        const dps = cycleDmg / cycleTime;
-        const tdo = dps * ttf;
-        const er = Math.pow(dps * dps * dps * tdo, 0.25);
-
-        const score = sortBy === 'dps' ? dps : sortBy === 'tdo' ? tdo : er;
-
-        if (score > bestScore) {
-          bestScore = score;
-          const timeToWin = bossHp / Math.max(dps, 0.01);
-          const faintsSolo = Math.ceil(bossHp / Math.max(tdo, 1));
-          const totalTimeWithRelobby = timeToWin + Math.max(0, faintsSolo - 1) * relobby;
-          const canSolo = totalTimeWithRelobby <= raidTime && faintsSolo <= 6;
-          const recommended = Math.max(1, Math.ceil(totalTimeWithRelobby / raidTime));
-
-          bestEntry = {
-            pokemon: p,
-            fastMove,
-            chargedMove,
-            isShadow,
-            attackerCp: computeCp(p, counterLevel, 15, 15, 15),
-            dps,
-            tdo,
-            er,
-            timeToWin,
-            totalTimeWithRelobby,
-            recommended,
-            canSolo,
-            fastEff,
-            chargedEff,
-            fastSTAB,
-            chargedSTAB,
-          };
-        }
+    for (const fastMove of fastMoves) {
+      for (const chargedMove of chargedMoves) {
+        const agg = aggregateOverBoss(att, fastMove, chargedMove, bossSets, ctx, config.bossMovesetMode, sortBy, pressures);
+        const er = erOf(agg.dps, agg.tdo);
+        const score = sortBy === 'dps' ? agg.dps : sortBy === 'tdo' ? agg.tdo : er;
+        if (score <= bestScore) continue;
+        bestScore = score;
+        best = {
+          pokemon: p,
+          fastMove,
+          chargedMove,
+          isShadow,
+          usesElite: isEliteMove(p, fastMove.id) || isEliteMove(p, chargedMove.id),
+          attackerCp: computeCp(p, counterLevel, 15, 15, 15),
+          dps: agg.dps,
+          tdo: agg.tdo,
+          er,
+          timeToWin: 0,
+          totalTimeWithRelobby: 0,
+          recommended: 1,
+          canSolo: false,
+          fastEff: agg.ev.fastEff,
+          chargedEff: agg.ev.chargedEff,
+          fastSTAB: agg.ev.fastSTAB,
+          chargedSTAB: agg.ev.chargedSTAB,
+        };
       }
     }
-
-    if (bestEntry) {
-      results.push(bestEntry);
+    if (best) {
+      const solo = soloTimeline(tier.hp, best.dps, best.tdo);
+      best.timeToWin = solo.fightTime;
+      best.totalTimeWithRelobby = solo.total;
+      best.canSolo = solo.total <= tier.timer;
+      best.recommended = trainersNeeded(tier.hp, best.dps, best.tdo, tier.timer).trainers;
+      results.push(best);
     }
   }
 
@@ -780,6 +983,16 @@ export function rankTopCounters(
     return b.er - a.er;
   });
 
+  if (filters.oneMega) {
+    let megaSeen = false;
+    return results
+      .filter((e) => {
+        if (!isMegaOrPrimal(e.pokemon)) return true;
+        if (megaSeen) return false;
+        megaSeen = true;
+        return true;
+      })
+      .slice(0, limit);
+  }
   return results.slice(0, limit);
 }
-
