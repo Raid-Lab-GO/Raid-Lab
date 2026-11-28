@@ -5,22 +5,23 @@ Rules for AI coding agents working on Raid Lab (people can follow them too). Kee
 ## What this is
 
 - Pokémon GO raid DPS calculator. Static React 19 + Vite 8 + Tailwind 4 SPA, TypeScript strict. No backend.
-- UI text is pt-BR and English (`src/i18n/translations.ts`). Add every new string in both languages.
+- UI text is pt-BR and English (`src/i18n/strings.pt.ts`, `strings.en.ts`). Add every new string in both languages, using the game's own pt-BR terms.
 - Started in Google AI Studio. Keep `metadata.json`, `DISABLE_HMR` and the `copy-unbundled-src-assets` plugin in `vite.config.ts`.
 
 ## Commands
 
 - Install: `npm ci`
 - Everything CI runs: `npm run check` (lint, format check, tests with coverage, build). Run it before every commit.
-- Type-check: `npm run lint`. Tests: `npm test`. Coverage: `npm run test:coverage`. Format: `npm run format`.
+- Type-check and lint (tsc + oxlint): `npm run lint`. Tests: `npm test`. Coverage: `npm run test:coverage`. Format: `npm run format`.
 - Regenerate game data: `npm run data` (needs internet).
 
 ## Where things go
 
 - Battle math lives only in `src/engine/`, one concern per file. Components call the engine; they never compute damage, DPS or multipliers themselves.
 - Import the engine from `src/engine` (the index), not from its files, outside the engine itself.
-- Browser storage and URL state go through `src/state/persistence.ts`. Every read must survive blocked storage.
+- Browser storage and URL state go through `src/state/` (`persistence.ts`, `topCountersPrefs.ts`). Every read must survive blocked storage.
 - Never edit `src/data/pokemon.json` or `moves.json` by hand. Change `scripts/build-data.mjs` and run `npm run data`.
+- The same for icons: `public/sprites/` and `src/data/sprites.json` come from `npm run sprites` (`scripts/build-sprites.mjs`).
 
 ## Code rules
 

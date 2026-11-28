@@ -82,6 +82,6 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 - **Boss HP, CPM and timers** are community values; Elite, Shadow, Max/Dynamax and special event bosses with other values are only covered through the custom HP field. Super Mega shields aren't modeled.
 - **Party Power** is an average; the real meter fills from the party's attacks.
 - **The boss's 50% charged-move chance** and the 10-second relobby are community models, not game data.
-- **Energy cap:** energy from damage taken isn't capped at 100, which slightly favors very tanky attackers on long fights.
+- **Energy cap:** the steady-state model spends energy as it comes in, so it never banks energy past 100. The one case where the cap matters, damage taken alone filling the bar faster than charged moves can be thrown, is handled in `attackerRates` by discarding the surplus. Real fights can still overflow for a moment while a charged move animates; that loss isn't modeled.
 - **No fight start delay, latency or animation time** beyond the move's own duration. Moves have `damageWindowStart` and `damageWindowEnd` in `moves.json`, but nothing uses them yet.
 - **No Max moves, no Mega signature moves** (`VM_MOVE_*`), and Hidden Power uses the Normal-type entry's numbers for every type.

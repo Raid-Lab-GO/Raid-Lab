@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getPokemonSpriteUrls } from '../../data/localSprites';
 import type { PokemonType } from '../../types/pokemon';
 import { TYPE_META } from './TypeIcon';
@@ -24,11 +24,10 @@ export const PokemonIcon: React.FC<PokemonIconProps> = ({
   className = '',
 }) => {
   const urls = useMemo(() => getPokemonSpriteUrls(pokemonId), [pokemonId]);
-  const [urlIndex, setUrlIndex] = useState(0);
-
-  useEffect(() => {
-    setUrlIndex(0);
-  }, [pokemonId]);
+  // Which fallback URL failed last, per Pokémon: a new pokemonId starts again
+  // from the local icon on its very first render, not one render later.
+  const [failed, setFailed] = useState({ id: pokemonId, index: 0 });
+  const urlIndex = failed.id === pokemonId ? failed.index : 0;
 
   const currentUrl = urls[urlIndex];
   const isMega = pokemonId.includes('_mega') || pokemonId.includes('_primal');
@@ -60,7 +59,7 @@ export const PokemonIcon: React.FC<PokemonIconProps> = ({
           height={size}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setUrlIndex((prev) => prev + 1)}
+          onError={() => setFailed({ id: pokemonId, index: urlIndex + 1 })}
           className="relative z-10 h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform duration-200"
         />
       ) : (

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, X } from 'lucide-react';
 import type {
   BattleConfig,
@@ -9,7 +9,9 @@ import type {
   TopCounterFilters,
   TopCounterSort,
 } from '../types/pokemon';
-import { rankTopCounters } from '../engine';
+import { rankTopCounters, topCountersInputKey } from '../engine';
+import { COUNTER_LEVELS, loadTopCountersPrefs, saveTopCountersPrefs } from '../state/topCountersPrefs';
+import { searchTopCounters } from './topCounters/counterSearch';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { MegaHelixIcon, ShadowAuraIcon } from './icons/GameIcons';
 import { TopCountersBossHeader } from './topCounters/BossHeader';
@@ -26,8 +28,6 @@ interface TopCountersPanelProps {
   onUseCounter: (entry: TopCounterEntry, counterLevel: number) => void;
   onSaveCounterToTeam: (entry: TopCounterEntry, counterLevel: number) => void;
 }
-
-const COUNTER_LEVELS = [40, 50] as const;
 
 type FilterKey = 'includeMega' | 'oneMega' | 'includeElite' | 'includeShadow' | 'includeUnreleased';
 
@@ -86,15 +86,10 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   onSaveCounterToTeam,
 }) => {
   const t = TRANSLATIONS[locale];
-  const [sortBy, setSortBy] = useState<TopCounterSort>('er');
-  const [counterLevel, setCounterLevel] = useState<number>(40);
-  const [filters, setFilters] = useState<TopCounterFilters>({
-    includeMega: true,
-    oneMega: true,
-    includeElite: true,
-    includeShadow: true,
-    includeUnreleased: false,
-  });
+  const [initialPrefs] = useState(loadTopCountersPrefs);
+  const [sortBy, setSortBy] = useState<TopCounterSort>(initialPrefs.sortBy);
+  const [counterLevel, setCounterLevel] = useState<number>(initialPrefs.counterLevel);
+  const [filters, setFilters] = useState<TopCounterFilters>(initialPrefs.filters);
   const [searchQuery, setSearchQuery] = useState('');
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const toggle = (key: FilterKey) => setFilters((f) => ({ ...f, [key]: !f[key] }));
@@ -107,30 +102,38 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
     return arr;
   }, [config.defType1, config.defType2]);
 
+  useEffect(() => saveTopCountersPrefs({ filters, sortBy, counterLevel }), [filters, sortBy, counterLevel]);
+
+  // Ranking every Pokémon is the slowest step in the app. Re-run it only when
+  // something it reads changes (not the simulator's attacker), and let React
+  // keep the screen responsive while it catches up.
+  const inputKey = topCountersInputKey(config);
+  const [rankingInput, setRankingInput] = useState({ key: inputKey, config });
+  if (rankingInput.key !== inputKey) setRankingInput({ key: inputKey, config });
+  const deferredInput = useDeferredValue(rankingInput);
+  const deferredFilters = useDeferredValue(filters);
+  const deferredSort = useDeferredValue(sortBy);
+  const deferredLevel = useDeferredValue(counterLevel);
+  const isUpdating =
+    deferredInput !== rankingInput ||
+    deferredFilters !== filters ||
+    deferredSort !== sortBy ||
+    deferredLevel !== counterLevel;
+
   const allCounters = useMemo(
-    () => rankTopCounters(config, filters, sortBy, counterLevel, 50),
-    [config, filters, sortBy, counterLevel]
+    () => rankTopCounters(deferredInput.config, deferredFilters, deferredSort, deferredLevel, Infinity),
+    [deferredInput, deferredFilters, deferredSort, deferredLevel]
   );
 
-  const displayedCounters = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return allCounters.slice(0, 30);
-    return allCounters.filter((entry) => {
-      const enName = entry.pokemon.name.toLowerCase();
-      const locName = localizePokemonName(entry.pokemon.name, locale).toLowerCase();
-      return (
-        enName.includes(q) ||
-        locName.includes(q) ||
-        entry.fastMove.name.toLowerCase().includes(q) ||
-        entry.chargedMove.name.toLowerCase().includes(q)
-      );
-    });
-  }, [allCounters, searchQuery, locale]);
+  const displayedCounters = useMemo(
+    () => searchTopCounters(allCounters, searchQuery, (name) => localizePokemonName(name, locale), 30),
+    [allCounters, searchQuery, locale]
+  );
 
   const bestScore = allCounters[0]
-    ? sortBy === 'dps'
+    ? deferredSort === 'dps'
       ? allCounters[0].dps
-      : sortBy === 'tdo'
+      : deferredSort === 'tdo'
         ? allCounters[0].tdo
         : allCounters[0].er
     : 1;
@@ -158,7 +161,10 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
       />
 
       {/* Main Ranked Counters Glass Panel */}
-      <section className="glass-panel relative z-10 p-6 sm:p-7">
+      <section
+        aria-busy={isUpdating}
+        className={`glass-panel relative z-10 p-6 sm:p-7 transition-opacity ${isUpdating ? 'opacity-70' : ''}`}
+      >
         {/* Controls Toolbar */}
         <div className="flex flex-col gap-4 pb-5 border-b border-slate-900/[0.07] dark:border-white/[0.08]">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -295,14 +301,14 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06] text-sm">
-                {displayedCounters.map((entry, idx) => {
+                {displayedCounters.map(({ entry, rank }) => {
                   const key = `${entry.pokemon.id}-${entry.fastMove.id}-${entry.chargedMove.id}`;
                   return (
                     <TopCounterRow
                       key={entry.pokemon.id}
                       entry={entry}
-                      rank={idx + 1}
-                      sortBy={sortBy}
+                      rank={rank}
+                      sortBy={deferredSort}
                       bestScore={bestScore}
                       isCurrentAttacker={
                         entry.pokemon.id === config.attackerId &&

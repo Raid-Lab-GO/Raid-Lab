@@ -38,6 +38,13 @@ export const MovePicker: React.FC<MovePickerProps> = ({
   const allCategoryMoves = category === 'fast' ? FAST_MOVES : CHARGED_MOVES;
   const nativeIds = useMemo(() => new Set(nativeMoves.map((m) => m.id)), [nativeMoves]);
 
+  // Opening on a move this Pokémon can't learn shows every move, so the
+  // selected one is visible in the list.
+  const toggleOpen = () => {
+    if (!open && !nativeIds.has(selectedMove.id) && nativeMoves.length > 0) setShowAll(true);
+    setOpen(!open);
+  };
+
   useEffect(() => {
     if (!open) return;
     const handleOutside = (e: MouseEvent) => {
@@ -57,12 +64,6 @@ export const MovePicker: React.FC<MovePickerProps> = ({
       window.clearTimeout(timer);
     };
   }, [open]);
-
-  useEffect(() => {
-    if (open && !nativeIds.has(selectedMove.id) && nativeMoves.length > 0) {
-      setShowAll(true);
-    }
-  }, [open, nativeIds, selectedMove.id, nativeMoves.length]);
 
   const filteredMoves = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -100,7 +101,7 @@ export const MovePicker: React.FC<MovePickerProps> = ({
 
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={toggleOpen}
         aria-expanded={open}
         className="glass-control group flex w-full items-center gap-3 px-3.5 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
       >

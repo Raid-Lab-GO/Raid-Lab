@@ -550,6 +550,8 @@ async function main() {
   writeJsonLines(join(DATA_DIR, 'moves.json'), movesList);
   writeJsonLines(join(DATA_DIR, 'pokemon.json'), pokemonList);
   writeFileSync(join(DATA_DIR, 'data-notes.json'), JSON.stringify(notes, null, 2) + '\n');
+  // Tiny file the app imports to show how fresh the data is (data-notes.json is too big to bundle).
+  writeFileSync(join(DATA_DIR, 'data-meta.json'), JSON.stringify({ generatedAt: notes.generatedAt }) + '\n');
 
   const oldIds = new Set(oldPokemon.map((p) => p.id));
   const newIds = new Set(pokemonList.map((p) => p.id));
