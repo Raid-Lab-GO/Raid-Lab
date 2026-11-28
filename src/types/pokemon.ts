@@ -42,6 +42,15 @@ export interface Move {
 
 export type RaidTier = '1' | '3' | '5' | '6' | '7' | 'custom';
 export type AdventureEffect = 'none' | 'blade' | 'bash';
+export type WeatherCondition =
+  | 'none'
+  | 'sunny'
+  | 'rainy'
+  | 'partly_cloudy'
+  | 'cloudy'
+  | 'windy'
+  | 'snow'
+  | 'fog';
 
 export interface BattleConfig {
   attackerId: string;
@@ -60,9 +69,10 @@ export interface BattleConfig {
   bossShadow: boolean;
   raidTier: RaidTier;
   customHp: number;
-  weather: number;
+  weather: WeatherCondition;
   friendship: number;
-  megaBoost: number;
+  /** Id of a Mega/Primal ally in the raid, or '' for none. Megas boost themselves automatically. */
+  megaAllyId: string;
   partyPower: number;
   adventureEffect: AdventureEffect;
   dodgeBoss: number;
@@ -86,6 +96,10 @@ export interface CalculationResult {
   chargedEff: number;
   fastSTAB: number;
   chargedSTAB: number;
+  fastWeather: number;
+  chargedWeather: number;
+  fastMega: number;
+  chargedMega: number;
   bossFastEff: number;
   bossChargedEff: number;
   fastsNeeded: number;
