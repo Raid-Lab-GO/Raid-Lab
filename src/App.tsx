@@ -350,6 +350,7 @@ export default function App() {
             defender={defender}
             locale={locale}
             onSaveCurrentAttacker={handleSaveCurrentToTeam}
+            onImportTeamMembers={(members) => setSavedTeam((prev) => [...members, ...prev])}
             onLoadTeamMember={handleLoadTeamMember}
             onDeleteTeamMember={(id) => setSavedTeam((prev) => prev.filter((item) => item.id !== id))}
             onClearTeam={() => setSavedTeam([])}

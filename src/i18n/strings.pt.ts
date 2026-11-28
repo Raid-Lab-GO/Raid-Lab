@@ -221,6 +221,30 @@ export const PT_STRINGS = {
   teamDeleteTooltip: 'Remover do Time',
   teamClearAll: 'Limpar Time',
   teamVsBossLabel: (boss: string) => `vs ${boss}`,
+  teamShadowTag: 'Sombroso',
+  teamLayoutLabel: 'Visualização',
+  teamLayoutGallery: 'Galeria',
+  teamLayoutList: 'Lista',
+  teamSearchPlaceholder: 'Buscar no Time',
+  teamSearchEmpty: 'Nenhum Pokémon do Time corresponde à busca.',
+  teamImportButton: 'Importar do Poke Genie',
+  teamImportResult: (added: number, skipped: number) =>
+    `${added} ${added === 1 ? 'Pokémon adicionado' : 'Pokémon adicionados'} · ${skipped} ${skipped === 1 ? 'ignorado' : 'ignorados'}`,
+  teamImportFormatError: 'Este arquivo não é uma exportação CSV do Poke Genie.',
+  teamImportReadError: 'Não foi possível ler o arquivo.',
+  teamImportRowsToCheck: 'Linhas para conferir',
+  teamImportRow: (row: number) => `Linha ${row}`,
+  teamImportDismiss: 'Fechar',
+  teamImportSkipReasons: {
+    missingIvs: 'Sem os 3 IVs',
+    missingMoves: 'Sem ataques registrados',
+    missingFastMove: 'Sem Ataque Ágil',
+    missingChargedMove: 'Sem Ataque Carregado',
+    unknownPokemon: 'Pokémon não reconhecido',
+    unknownMove: 'Ataque não reconhecido',
+    invalidLevel: 'Nível inválido',
+    duplicate: 'Já estava no Time',
+  },
 
   // Time bar
   bestCase: 'Melhor',
@@ -261,6 +285,8 @@ export const PT_STRINGS = {
     movesetRanking:
       'Todas as combinações de ataques que este Pokémon aprende, ordenadas por DPS. Toque em uma para usá-la.',
     team: 'Seus Pokémon salvos, calculados contra o Chefe e a reide atuais.',
+    pokeGenieImport:
+      'No Poke Genie, exporte seus Pokémon como CSV e escolha o arquivo aqui. Entram só os que têm os 3 IVs, Ataque Ágil e Ataque Carregado. O arquivo é lido no seu navegador e não é enviado para lugar nenhum.',
   },
 
   // Footer
