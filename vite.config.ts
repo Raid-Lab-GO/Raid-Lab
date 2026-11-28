@@ -12,12 +12,40 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 // dev, AI Studio and forks send no data. data-domains keeps other hosts out too.
 const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID?.trim();
 
+// Content-Security-Policy for the published site. GitHub Pages can't send
+// headers, so it goes in a <meta> tag, and only in builds: the dev server
+// (and AI Studio) run inline scripts for hot reload that it would block.
+// Allowed hosts: Umami (analytics script and its /api/send) and Pokémon
+// Showdown (icons for the Pokémon without a local sprite, src/data/localSprites.ts).
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' https://cloud.umami.is",
+  "connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev",
+  "img-src 'self' data: https://play.pokemonshowdown.com",
+  "style-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 export default defineConfig({
   // GitHub Pages serves the site from /<repo>/; the deploy workflow sets VITE_BASE.
   base: process.env.VITE_BASE || '/',
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'inject-content-security-policy',
+      apply: 'build',
+      transformIndexHtml: () => [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
     {
       name: 'inject-umami-analytics',
       apply: 'build',
