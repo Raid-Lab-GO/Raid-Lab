@@ -1,3 +1,4 @@
+// Top bar: tab navigation plus share link, swap attacker and boss, reset, language and theme buttons.
 import React from 'react';
 import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react';
 import { TRANSLATIONS, type Locale } from '../i18n/translations';

@@ -1,7 +1,26 @@
 {
   "name": "raid-lab",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Pokémon GO raid DPS calculator and battle simulator. Non-commercial study and portfolio project.",
+  "author": "Hiago Yanes (https://github.com/hiagoyanes)",
+  "license": "MIT",
+  "homepage": "https://raid-lab-go.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Raid-Lab-GO/raid-lab-go.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Raid-Lab-GO/raid-lab-go.github.io/issues"
+  },
+  "keywords": [
+    "pokemon-go",
+    "raid",
+    "dps-calculator",
+    "react",
+    "typescript",
+    "vite"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

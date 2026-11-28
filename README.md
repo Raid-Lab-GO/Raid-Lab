@@ -1,17 +1,57 @@
 # Raid Lab
 
-A Pokémon GO raid DPS calculator and battle simulator. Pick an attacker and a raid boss to see DPS, TDO and how many trainers you need, rank the best counters and movesets, and factor in weather, Mega boosts, friendship, Party Power and dodging. The UI is in Portuguese (pt-BR) and English, and follows the browser language on the first visit.
+[![CI](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
-It's a static single-page app built with React 19, Vite 8 and Tailwind CSS 4. There is no backend: all game data ships as JSON in the repo and is regenerated from the Pokémon GO game master with `npm run data`. Settings are saved in the browser and in the page URL, so a simulation can be shared as a link.
+**[Open the app: raid-lab-go.github.io](https://raid-lab-go.github.io/)** · [Leia em português](README.pt-BR.md)
 
-The project started as an app generated in [Google AI Studio](https://aistudio.google.com/) (Build mode). Some files still carry AI Studio conventions, such as `metadata.json` and the `DISABLE_HMR` switch in `vite.config.ts`; leave those in place (along with the `copy-unbundled-src-assets` plugin) so the app keeps working there. See [Working with Google AI Studio](#working-with-google-ai-studio).
+A Pokémon GO raid DPS calculator and battle simulator. Pick an attacker and a raid boss to see DPS, TDO and how many trainers you need, rank the best counters and movesets, and factor in weather, Mega boosts, friendship, Party Power and dodging. The UI is in Portuguese (pt-BR) and English.
+
+![The Raid Lab simulator: Mega Rayquaza against Giratina (Origin)](docs/images/desktop.webp)
+
+## About this project
+
+Raid Lab is a personal study and portfolio project. It is **non-commercial**: free to use, with no ads, no accounts, no paid features and no tracking cookies. It is an unofficial fan project, not affiliated with or endorsed by Niantic, Nintendo, Creatures, Game Freak or The Pokémon Company.
+
+The goal is to practise building a real, tested front-end product end to end: modelling a game's battle math from primary data, keeping that math separate from the UI and covered by tests, shipping a fast static site with CI/CD, and writing documentation that explains every number.
+
+## Features
+
+- **Simulator:** DPS, TDO, estimated time to win and trainers needed for one attacker against one boss, with best / average / worst case over every boss moveset.
+- **Top Counters:** every Pokémon ranked against the boss by DPS, TDO or a balanced score, with filters for Mega, Shadow, legacy moves and unreleased Pokémon, at level 40 or 50.
+- **Team, Movesets and Compare tabs:** build a raid party, rank one Pokémon's movesets, compare attackers side by side.
+- **Modifiers:** weather, Mega/Primal boosts, friendship, Party Power, dodging, Shadow raids and raid tiers up to Tier 7 (Super Mega).
+- **"How we calculate" tab** explaining the model in plain language, in both languages.
+- Settings saved in the browser and in the URL, so a simulation can be shared as a link. Light and dark themes, works on phones.
+
+<p align="center"><img src="docs/images/counters.webp" alt="Top Counters ranking against Giratina (Origin)" width="70%"> <img src="docs/images/mobile.webp" alt="The simulator on a phone" width="24%"></p>
+
+## Tech stack
+
+React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, Vitest with V8 coverage, oxlint, Prettier, GitHub Actions and GitHub Pages. No backend and no runtime API calls: the game data ships as JSON generated from the Pokémon GO game master.
+
+## Technical decisions
+
+- **No backend.** All the data is public and changes about once a week, so it is generated at build time and shipped as static JSON. The site costs nothing to host and works on any static host.
+- **Battle math isolated in `src/engine/`.** Components build a `BattleConfig` and ask the engine; they never compute damage themselves. One concern per file (stats, type chart, modifiers, battle model, rankings), so each part can be tested on its own.
+- **Numbers pinned to sources, not snapshots.** Tests check results against the game master and known matchups. Every game constant in the code cites where it comes from, and anything the data script had to guess is written to `src/data/data-notes.json`.
+- **Generated data, never edited by hand.** `scripts/build-data.mjs` rebuilds the Pokémon and move data from the game master and PvPoke, and a weekly workflow opens a pull request when the game changes.
+- **Honest about uncertainty.** Boss HP, boss CPM and the Party Power charge rate aren't public. The docs and the app say which values are community-measured or estimated, so results are meant for ranking counters, not as exact fight times.
+- **Quality gates.** One command, `npm run check`, runs type-checking, oxlint (including the React hooks rules), Prettier, the tests with a coverage floor (95% of lines in the engine and state code) and the build. CI and the deploy both run it.
+- **oxlint instead of ESLint.** `typescript-eslint` doesn't support TypeScript 7 yet; oxlint does, and runs in milliseconds.
+- **Performance.** Ranking every Pokémon is the heaviest work, so the Top Counters tab uses `useDeferredValue` and recomputes only when an input that affects the boss changes. Fonts and icons are self-hosted, so a visit makes no third-party requests except for a few missing icons.
+
+## How it was built
+
+The first version was generated in [Google AI Studio](https://aistudio.google.com/). Since then the project has been developed with AI coding agents working through pull requests, under the rules in [AGENTS.md](AGENTS.md): small reviewed changes, tests for every engine change and every bug fix, and the same checks in CI. Part of the study is learning how to direct and review that work: setting the architecture, checking the numbers against sources and deciding what ships.
 
 ## Getting started
 
 Requires Node.js 20.19+ or 22.12+.
 
 ```bash
-npm install
+npm ci
 npm run dev      # http://localhost:3000
 ```
 
@@ -31,7 +71,7 @@ npm run dev      # http://localhost:3000
 | `npm run sprites` | Rebuild the Pokémon icons in `public/sprites/` (needs internet and `npm i --no-save sharp`, see [docs/data.md](docs/data.md#pokémon-icons)) |
 | `npm run clean` | Delete `dist/` |
 
-Before pushing a change, run `npm run check`. CI (`.github/workflows/ci.yml`) runs the same steps on every pull request, and the deploy runs them again before publishing. Dependabot opens grouped dependency updates weekly, and `data-refresh.yml` opens a pull request with new game data every Monday. Rules for AI coding agents (and a short version for people) are in [AGENTS.md](AGENTS.md).
+Before pushing a change, run `npm run check`. CI runs the same steps on every pull request, and the deploy runs them again before publishing.
 
 ## Architecture
 
@@ -60,13 +100,14 @@ flowchart LR
   - `raidBattle.ts`: `calculateRaidBattle`, the full result for one matchup
   - `rankings.ts`: `rankAttackerMovesets` and `rankTopCounters`
   - `*.test.ts` next to the code; shared test configs in `testFixtures.ts`
-- `src/state/`: saving settings, snapshots and the team to the browser and the URL (`persistence.ts`), and the first-visit config (`defaultConfig.ts`)
+- `src/state/`: saving settings, snapshots and the team to the browser and the URL (`persistence.ts`), the Top Counters tab's saved filters (`topCountersPrefs.ts`) and the first-visit config (`defaultConfig.ts`)
 - `src/types/pokemon.ts`: `Pokemon`, `Move`, `BattleConfig` and result types
 - `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
 - `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
 - `scripts/build-data.mjs`: the data generator (no dependencies)
 - `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab and `ui/` the shared controls (`GlassSelect` dropdown, `InfoTip` "i" bubbles, `LegacyBadge`)
 - `src/i18n/strings.pt.ts` and `strings.en.ts`: UI strings, one file per language; `translations.ts`: type names, tier labels and other helpers; `method.ts`: the in-app "How we calculate" page
+- `docs/`: the DPS model, the data pipeline and maintainer notes (deploy, analytics, AI Studio)
 - `public/privacidade.html`: the privacy page; `public/og-image.png`: the link-preview image
 - `public/sprites/`: the game's Pokémon icons as WebP, generated by `npm run sprites` and mapped in `src/data/sprites.json`; Pokémon without one load from Pokémon Showdown (`src/data/localSprites.ts`)
 - `src/data/data-meta.json`: when the game data was generated, shown in the footer
@@ -86,27 +127,21 @@ The full model, every multiplier and its known gaps are in [docs/dps-model.md](d
 
 Anything the script couldn't take straight from the game master goes into `src/data/data-notes.json`. [docs/data.md](docs/data.md) explains each section of that file and lists the current guesses.
 
-## Deploy
+## Documentation
 
-`.github/workflows/deploy.yml` builds the app and publishes it to GitHub Pages on every push to `main`. Enable it once under **Settings > Pages > Source: GitHub Actions**. The live site is https://raid-lab-go.github.io/. The workflow reads the Pages base path and passes it as `VITE_BASE`, so the build works both at the domain root (`<owner>.github.io` repo or custom domain) and under a `/<repo>/` subpath. The fonts (Plus Jakarta Sans, JetBrains Mono) and the Pokémon icons ship with the site, so a visit makes no requests to Google Fonts; only the 87 Pokémon without a game icon load one from Pokémon Showdown.
-
-### Analytics
-
-The site uses [Umami Cloud](https://umami.is/) for cookieless, aggregate visit counts (see `public/privacidade.html`). The build only adds the Umami script when the `UMAMI_WEBSITE_ID` environment variable is set; the deploy workflow takes it from the repository variable of the same name (**Settings > Secrets and variables > Actions > Variables**). Local builds, AI Studio and forks send nothing, and the script's `data-domains` limits counting to `raid-lab-go.github.io`. Tag links you share with UTM parameters, for example `?utm_source=reddit_br&utm_medium=social&utm_campaign=lancamento-2026-12`, so visits can be compared by channel.
+- [docs/dps-model.md](docs/dps-model.md): the battle model, every multiplier and its known gaps
+- [docs/data.md](docs/data.md): where the game data and icons come from, and what the data script guesses
+- [docs/maintaining.md](docs/maintaining.md): deploy, automation, analytics and the Google AI Studio sync
+- [AGENTS.md](AGENTS.md): code rules for contributors and AI agents
 
 ## Feedback
 
 Report a wrong number or suggest a feature in [Issues](../../issues/new/choose). The "Resultado errado" template asks for the attacker, the boss, what Raid Lab showed and what you expected with a source, which is what's needed to check the math.
 
-## License
+## Author
 
-Code under the [MIT License](LICENSE). Raid Lab is an unofficial fan project, not affiliated with Niantic, Nintendo or The Pokémon Company; Pokémon names, artwork and sprites belong to their owners.
+Made by Hiago Yanes ([@hiagoyanes](https://github.com/hiagoyanes)) as a study and portfolio project.
 
-## Working with Google AI Studio
+## License and disclaimer
 
-AI Studio has a two-way GitHub sync. To bring the code from `main` back into the AI Studio app:
-
-- **If the app is already connected to this repository:** open the app in AI Studio, open settings (⚙️) in the top toolbar, go to the **GitHub** tab and pull.
-- **If it isn't connected:** on the [Build page](https://ai.studio/build), click **+** in the prompt box, choose **Import from GitHub**, and pick this repository. This creates a new AI Studio app from `main`.
-
-When AI Studio offers to **force push** after an import, check what it changed first. A force push replaces the history on GitHub with AI Studio's version, and AI Studio may rewrite files to make the app build there (for example re-adding dependencies that were removed on purpose). Prefer pulling, and push changes made in AI Studio as normal commits.
+The source code is under the [MIT License](LICENSE). The MIT License covers the code only. Pokémon and Pokémon GO names, game data, icons and artwork are trademarks and copyrights of Niantic, Nintendo, Creatures, Game Freak and The Pokémon Company; they are used here for a non-commercial fan project and are not licensed under MIT.

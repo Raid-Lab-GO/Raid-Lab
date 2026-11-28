@@ -1,3 +1,4 @@
+// Searchable move dropdown; lists the Pokémon's own moves first, with an option to show every move.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Move, Pokemon } from '../types/pokemon';

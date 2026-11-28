@@ -1,3 +1,4 @@
+// "How we calculate" tab: renders the explanation in src/i18n/method.ts.
 import React from 'react';
 import { BookOpen, ExternalLink } from 'lucide-react';
 import type { Locale } from '../i18n/translations';

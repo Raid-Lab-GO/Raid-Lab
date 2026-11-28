@@ -1,3 +1,4 @@
+// Pill-style segmented control for small sets of options (Mega ally boost, Party Power).
 export interface SegmentOption<T extends string | number> {
   value: T;
   label: string;

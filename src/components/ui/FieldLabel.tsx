@@ -1,3 +1,4 @@
+// Form label with an optional icon, "i" tooltip and trailing content.
 import React from 'react';
 import { InfoTip } from './InfoTip';
 
