@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for AI coding agents working on Raid Lab (people can follow them too). Keep this file short; details live in README.md and docs/.
+Rules for AI coding agents working on Raid Lab (people can follow them too). Keep this file short; details live in README.md and docs/ (maintainer notes in `docs/maintaining.md`).
 
 ## What this is
 
@@ -37,7 +37,7 @@ Rules for AI coding agents working on Raid Lab (people can follow them too). Kee
 
 - Every new engine or state function gets a test in a `*.test.ts` next to it. Every bug fix gets a regression test.
 - Coverage of `src/engine/` and `src/state/` must stay above the floor in `vitest.config.ts` (95% lines). Don't lower it.
-- Use named fakes for browser APIs (see `FakeStorage` and `FakeWindow` in `src/state/persistence.test.ts`), not inline stubs.
+- Use named fakes for browser APIs (see `FakeStorage` and `FakeWindow` in `src/state/testFakes.ts`), not inline stubs.
 - Pin numbers against a known source (game master, a known matchup) instead of snapshotting whatever the code returns.
 
 ## Git
