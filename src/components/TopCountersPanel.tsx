@@ -628,7 +628,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       {/* TTW & Trainers */}
                       <td className="py-3.5 px-3 text-right">
                         <div className="font-mono text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-                          {entry.timeToWin.toFixed(0)}s
+                          {entry.totalTimeWithRelobby.toFixed(0)}s
                         </div>
                         <div className="font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
                           {entry.canSolo

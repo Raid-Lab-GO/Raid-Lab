@@ -131,6 +131,12 @@ export const TRANSLATIONS = {
     navTeam: 'Time',
     navMovesets: 'Golpes',
     navCompare: 'Comparar',
+    navTopCountersShort: 'Counters',
+    navMethod: 'Como calculamos',
+    navMethodShort: 'Método',
+    copyLinkTooltip: 'Copiar link desta simulação',
+    linkCopied: 'Link copiado',
+    soloOk: 'Dá para fazer solo',
     swapTooltip: 'Inverter Atacante e Chefe',
     resetTooltip: 'Restaurar padrão',
     lightModeTooltip: 'Ativar modo claro',
@@ -278,7 +284,7 @@ export const TRANSLATIONS = {
     dodgeShort: 'Esquiva',
     superMegaNoteTitle: 'Super Mega Reide (Nível 7):',
     superMegaNoteBody:
-      '25.000 PS + 7–10 escudos (cada treinador quebra 1 escudo com Ataque Carregado Mega). O dano é reduzido enquanto os escudos estão ativos.',
+      'PS de 25.000 ainda não confirmado, + 7–10 escudos (cada treinador quebra 1 escudo com Ataque Carregado Mega). Os escudos não entram no cálculo: o tempo real será maior.',
     shadowRaidNoteTitle: 'Reide Sombrosa (Enfurecido):',
     shadowRaidNoteBody:
       'O Chefe Sombroso causa 20% mais dano e fica enfurecido perto de 60% de PS. São necessárias 8 Joias Purificadas (máx. 5 por treinador) para acalmá-lo.',
@@ -371,6 +377,12 @@ export const TRANSLATIONS = {
     navTeam: 'Team',
     navMovesets: 'Movesets',
     navCompare: 'Compare',
+    navTopCountersShort: 'Counters',
+    navMethod: 'How we calculate',
+    navMethodShort: 'Method',
+    copyLinkTooltip: 'Copy a link to this simulation',
+    linkCopied: 'Link copied',
+    soloOk: 'Soloable',
     swapTooltip: 'Swap Attacker & Boss',
     resetTooltip: 'Reset defaults',
     lightModeTooltip: 'Switch to Light Mode',
@@ -518,7 +530,7 @@ export const TRANSLATIONS = {
     dodgeShort: 'Dodge',
     superMegaNoteTitle: 'Super Mega Raid (Tier 7):',
     superMegaNoteBody:
-      '25,000 HP + 7–10 shields (each trainer breaks 1 shield with a Mega Charged Attack). Damage is reduced while shields remain active.',
+      '25,000 HP not confirmed yet, + 7–10 shields (each trainer breaks 1 shield with a Mega Charged Attack). Shields are not modeled: real time will be longer.',
     shadowRaidNoteTitle: 'Shadow Raid Boss (Enraged):',
     shadowRaidNoteBody:
       'Shadow Bosses deal +20% damage and become Enraged around 60% HP. 8 Purified Gems (max 5 per trainer) are needed to subdue them.',

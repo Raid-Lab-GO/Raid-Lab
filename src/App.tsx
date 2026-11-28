@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Moon, RotateCcw, Sun } from 'lucide-react';
+import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react';
 import type {
   BattleConfig,
   ComparisonSnapshot,
@@ -27,8 +27,18 @@ import { MovesetRankingPanel } from './components/MovesetRankingPanel';
 import { ComparePanel } from './components/ComparePanel';
 import { TopCountersPanel } from './components/TopCountersPanel';
 import { TeamPanel } from './components/TeamPanel';
+import { MethodPanel } from './components/MethodPanel';
+import {
+  detectLocale,
+  loadInitialConfig,
+  loadPrefs,
+  loadSnapshots,
+  saveConfig,
+  savePrefs,
+  saveSnapshots,
+} from './state/persistence';
 
-type ActiveTab = 'simulator' | 'topCounters' | 'team' | 'ranking' | 'compare';
+type ActiveTab = 'simulator' | 'topCounters' | 'team' | 'ranking' | 'compare' | 'method';
 
 const TEAM_STORAGE_KEY = 'raidlab_saved_team_v1';
 
@@ -108,18 +118,50 @@ function createInitialConfig(): BattleConfig {
   };
 }
 
+const DEFAULT_CONFIG = createInitialConfig();
+
 export default function App() {
-  const [config, setConfig] = useState<BattleConfig>(() => createInitialConfig());
+  const [config, setConfig] = useState<BattleConfig>(() => loadInitialConfig(DEFAULT_CONFIG));
   const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
-  const [snapshots, setSnapshots] = useState<ComparisonSnapshot[]>([]);
+  const [snapshots, setSnapshots] = useState<ComparisonSnapshot[]>(() =>
+    loadSnapshots(DEFAULT_CONFIG).flatMap((snap) => {
+      const result = calculateRaidBattle(snap.config);
+      return result ? [{ ...snap, result }] : [];
+    })
+  );
+  const [linkCopied, setLinkCopied] = useState(false);
   const [savedTeam, setSavedTeam] = useState<SavedTeamPokemon[]>(() => loadSavedTeam());
   const [justPinned, setJustPinned] = useState(false);
   const [justSavedToTeam, setJustSavedToTeam] = useState(false);
-  const [locale, setLocale] = useState<Locale>('pt');
+  const [locale, setLocale] = useState<Locale>(() => loadPrefs().locale ?? detectLocale());
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
+    const stored = loadPrefs().darkMode;
+    if (typeof stored === 'boolean') return stored;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   });
+
+  useEffect(() => {
+    saveConfig(config, DEFAULT_CONFIG);
+  }, [config]);
+
+  useEffect(() => {
+    savePrefs({ locale, darkMode });
+  }, [locale, darkMode]);
+
+  useEffect(() => {
+    saveSnapshots(snapshots.map(({ id, label, config: c }) => ({ id, label, config: c })));
+  }, [snapshots]);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      // Clipboard blocked: the address bar already has the link.
+    }
+  };
 
   const t = TRANSLATIONS[locale];
 
@@ -288,6 +330,27 @@ export default function App() {
 
   const totalMovesCount = FAST_MOVES.length + CHARGED_MOVES.length;
 
+  const tabs: { id: ActiveTab; label: string; short: string }[] = [
+    { id: 'simulator', label: t.navSimulator, short: t.navSimulator },
+    { id: 'topCounters', label: t.navTopCounters, short: t.navTopCountersShort },
+    {
+      id: 'team',
+      label: savedTeam.length > 0 ? `${t.navTeam} (${savedTeam.length})` : t.navTeam,
+      short: t.navTeam,
+    },
+    { id: 'ranking', label: t.navMovesets, short: t.navMovesets },
+    {
+      id: 'compare',
+      label: snapshots.length > 0 ? `${t.navCompare} (${snapshots.length})` : t.navCompare,
+      short: t.navCompare,
+    },
+    { id: 'method', label: t.navMethod, short: t.navMethodShort },
+  ];
+
+  const scrollToResults = () => {
+    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="glass-canvas min-h-screen text-slate-900 dark:text-slate-100 transition-colors flex flex-col">
       {/* Top Floating Apple Glass Bar */}
@@ -307,32 +370,12 @@ export default function App() {
             </h1>
           </div>
 
-          {/* Zone 2: Segmented Navigation */}
+          {/* Zone 2: Segmented Navigation (desktop; phones use the bottom bar) */}
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 max-w-full overflow-x-auto apple-scroll"
+            className="hidden md:flex items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 max-w-full overflow-x-auto apple-scroll"
           >
-            {(
-              [
-                { id: 'simulator', label: t.navSimulator },
-                { id: 'topCounters', label: t.navTopCounters },
-                {
-                  id: 'team',
-                  label:
-                    savedTeam.length > 0
-                      ? `${t.navTeam} (${savedTeam.length})`
-                      : t.navTeam,
-                },
-                { id: 'ranking', label: t.navMovesets },
-                {
-                  id: 'compare',
-                  label:
-                    snapshots.length > 0
-                      ? `${t.navCompare} (${snapshots.length})`
-                      : t.navCompare,
-                },
-              ] as const
-            ).map((tab) => (
+            {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -352,6 +395,15 @@ export default function App() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              onClick={handleCopyLink}
+              title={linkCopied ? t.linkCopied : t.copyLinkTooltip}
+              aria-label={t.copyLinkTooltip}
+              className="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              {linkCopied ? <Check size={15} className="text-emerald-600" /> : <Link2 size={15} />}
+            </button>
+            <button
+              type="button"
               onClick={handleSwapMatchup}
               title={t.swapTooltip}
               aria-label={t.swapTooltip}
@@ -361,7 +413,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setConfig(createInitialConfig())}
+              onClick={() => setConfig(DEFAULT_CONFIG)}
               title={t.resetTooltip}
               aria-label={t.resetTooltip}
               className="glass-control hidden sm:inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
@@ -391,7 +443,7 @@ export default function App() {
       </header>
 
       {/* Main Content Viewport */}
-      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6">
         {activeTab === 'simulator' && (
           <>
             {/* Attacker & Defender Split Glass Panels (elevated z-30 so dropdowns always float over ModifiersBar) */}
@@ -425,6 +477,7 @@ export default function App() {
 
             {/* Live Calculation Results */}
             {result && (
+              <div id="results" className="scroll-mt-24">
               <ResultsPanel
                 result={result}
                 config={config}
@@ -432,6 +485,7 @@ export default function App() {
                 onPinComparison={handlePinComparison}
                 justPinned={justPinned}
               />
+              </div>
             )}
           </>
         )}
@@ -479,6 +533,8 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'method' && <MethodPanel locale={locale} />}
+
         {activeTab === 'compare' && (
           <ComparePanel
             snapshots={snapshots}
@@ -498,6 +554,47 @@ export default function App() {
         </p>
         <p className="text-slate-500 dark:text-slate-500">{t.footerLegend}</p>
       </footer>
+
+      {/* Phone: result summary + bottom tab bar */}
+      <div className="md:hidden fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2">
+        {activeTab === 'simulator' && result && (
+          <button
+            type="button"
+            onClick={scrollToResults}
+            className="glass-bar w-full rounded-[16px] px-4 py-2 flex items-center justify-between gap-3 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
+            <span>
+              DPS <span className="font-mono text-sky-600 dark:text-sky-400">{result.dps.toFixed(1)}</span>
+            </span>
+            <span>
+              TDO <span className="font-mono">{result.tdo.toFixed(0)}</span>
+            </span>
+            <span className={result.canSolo ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+              {result.canSolo ? t.soloOk : t.needsTrainers(result.recommended)}
+            </span>
+          </button>
+        )}
+        <nav
+          aria-label="Primary navigation"
+          className="glass-bar grid grid-cols-6 gap-0.5 rounded-[18px] p-1"
+        >
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className={`rounded-[13px] px-0.5 py-2 text-[10.5px] font-semibold leading-tight truncate transition-all ${
+                activeTab === tab.id
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {tab.short}
+            </button>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }
