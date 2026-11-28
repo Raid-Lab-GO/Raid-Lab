@@ -1,3 +1,4 @@
+// Simulator tab, right card: the raid boss, its types, moves and raid tier.
 import React, { useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, PokemonType, RaidTier } from '../types/pokemon';

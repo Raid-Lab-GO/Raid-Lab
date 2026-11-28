@@ -1,3 +1,4 @@
+// Team tab: the saved raid party and how it does against the current boss.
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookmarkCheck, BookmarkPlus, CheckCircle2, Trash2, Users } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, SavedTeamPokemon } from '../types/pokemon';

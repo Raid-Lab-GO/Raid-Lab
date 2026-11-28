@@ -1,3 +1,4 @@
+// Simulator tab results: DPS, TDO, time to win, trainers needed and the damage breakdown.
 import React from 'react';
 import { BookmarkPlus, CheckCircle2, Info, Users } from 'lucide-react';
 import type { BattleConfig, CalculationResult } from '../types/pokemon';

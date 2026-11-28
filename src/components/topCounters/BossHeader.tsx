@@ -1,3 +1,4 @@
+// Top Counters header: the boss, its moves, HP and type weaknesses.
 import React from 'react';
 import type { BattleConfig, Move, Pokemon, PokemonType } from '../../types/pokemon';
 import { getDefensiveWeaknesses, getRaidBossHp } from '../../engine';

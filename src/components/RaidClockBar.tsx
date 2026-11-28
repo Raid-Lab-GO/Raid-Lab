@@ -1,3 +1,4 @@
+// Bar comparing the solo time to win with the raid timer, for the best, average and worst boss moveset.
 import React from 'react';
 import type { BossScenario, CalculationResult } from '../types/pokemon';
 import { TRANSLATIONS, type Locale } from '../i18n/translations';

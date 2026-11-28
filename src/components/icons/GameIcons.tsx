@@ -1,3 +1,4 @@
+// Hand-drawn SVG icons for game concepts: shadow aura, Mega, Party Power, weather, friendship, raid eggs and more.
 import React from 'react';
 
 interface IconProps {

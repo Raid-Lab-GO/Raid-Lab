@@ -1,3 +1,4 @@
+// Pokémon icon with fallbacks: the local WebP first, then Pokémon Showdown, then a type-coloured placeholder.
 import React, { useMemo, useState } from 'react';
 import { getPokemonSpriteUrls } from '../../data/localSprites';
 import type { PokemonType } from '../../types/pokemon';

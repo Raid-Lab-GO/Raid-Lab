@@ -1,3 +1,4 @@
+// Accessible custom dropdown styled to match the app (replaces the native select).
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 

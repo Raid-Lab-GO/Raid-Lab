@@ -1,3 +1,4 @@
+// Type badges: colour, glyph and pt-BR name for each Pokémon type.
 import React from 'react';
 import type { PokemonType } from '../../types/pokemon';
 import { normalizeType } from '../../engine';
