@@ -9,3 +9,4 @@ export * from './battleModel';
 export * from './raidBattle';
 export * from './rankings';
 export * from './bossScenarios';
+export * from './topCounterInputs';

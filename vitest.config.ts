@@ -8,7 +8,7 @@ export default defineConfig({
       // Business logic only: the engine and the saved-settings code. UI
       // components are checked by type-checking and by hand for now.
       include: ['src/engine/**/*.ts', 'src/state/**/*.ts'],
-      exclude: ['**/*.test.ts', '**/testFixtures.ts'],
+      exclude: ['**/*.test.ts', '**/testFixtures.ts', '**/testFakes.ts'],
       reporter: ['text', 'text-summary'],
       thresholds: { statements: 95, lines: 95, functions: 95, branches: 85 },
     },
