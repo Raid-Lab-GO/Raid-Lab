@@ -11,7 +11,7 @@ import {
   MEGA_ALLY_OPTIONS,
   WEATHER_BOOSTED_TYPES,
   WEATHER_CONDITIONS,
-} from '../utils/calculator';
+} from '../engine';
 import {
   AdventureEffectIcon,
   FriendshipHeartIcon,

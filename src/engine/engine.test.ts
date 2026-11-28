@@ -17,7 +17,7 @@ import {
   getMegaMultiplier,
   getWeatherMultiplier,
   rankTopCounters,
-} from './calculator';
+} from '.';
 
 // Machamp (Counter / Dynamic Punch), level 40 hundo, vs a Tier 5 Tyranitar.
 function machampVsTyranitar(patch: Partial<BattleConfig> = {}): BattleConfig {

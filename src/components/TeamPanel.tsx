@@ -21,7 +21,7 @@ import {
   MOVES_MAP,
   POKEMON_LIST,
   POKEMON_MAP,
-} from '../utils/calculator';
+} from '../engine';
 import {
   getRaidTierLabel,
   localizePokemonName,

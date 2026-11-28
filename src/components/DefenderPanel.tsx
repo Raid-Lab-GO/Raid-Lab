@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { BattleConfig, Move, Pokemon, PokemonType, RaidTier } from '../types/pokemon';
-import { ALL_TYPES, getRaidBossHp } from '../utils/calculator';
+import { ALL_TYPES, getRaidBossHp } from '../engine';
 import {
   getRaidTierLabel,
   TRANSLATIONS,

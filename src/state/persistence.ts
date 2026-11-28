@@ -1,5 +1,5 @@
 import type { BattleConfig } from '../types/pokemon';
-import { MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../utils/calculator';
+import { MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '../engine';
 
 // Everything here is a per-browser convenience: any read can fail (private
 // mode, blocked storage) and the app must still start with defaults.

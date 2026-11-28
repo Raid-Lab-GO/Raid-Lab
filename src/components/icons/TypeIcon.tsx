@@ -1,6 +1,6 @@
 import React from 'react';
 import type { PokemonType } from '../../types/pokemon';
-import { normalizeType } from '../../utils/calculator';
+import { normalizeType } from '../../engine';
 import { TYPE_NAMES, type Locale } from '../../i18n/translations';
 
 export const TYPE_META: Record<

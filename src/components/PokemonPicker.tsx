@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Pokemon, PokemonType } from '../types/pokemon';
-import { ALL_TYPES, POKEMON_LIST } from '../utils/calculator';
+import { ALL_TYPES, POKEMON_LIST } from '../engine';
 import {
   localizePokemonName,
   TRANSLATIONS,

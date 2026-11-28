@@ -4,7 +4,7 @@ import type { MovesetRankEntry, Pokemon } from '../types/pokemon';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { PokemonIcon } from './icons/PokemonIcon';
 import { TypeIcon } from './icons/TypeIcon';
-import { isEliteMove } from '../utils/calculator';
+import { isEliteMove } from '../engine';
 
 interface MovesetRankingPanelProps {
   attacker: Pokemon;

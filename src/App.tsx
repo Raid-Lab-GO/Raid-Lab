@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Check, Link2, Moon, RotateCcw, Sun } from 'lucide-react';
 import type {
   BattleConfig,
@@ -16,7 +16,7 @@ import {
   POKEMON_LIST,
   POKEMON_MAP,
   rankAttackerMovesets,
-} from './utils/calculator';
+} from './engine';
 import { TRANSLATIONS, type Locale } from './i18n/translations';
 import { BrandPokeballIcon } from './components/icons/GameIcons';
 import { AttackerPanel } from './components/AttackerPanel';

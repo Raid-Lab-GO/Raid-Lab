@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import type { Move, Pokemon } from '../types/pokemon';
-import { CHARGED_MOVES, FAST_MOVES, getPokemonNativeMoves, getSTAB, normalizeType } from '../utils/calculator';
+import { CHARGED_MOVES, FAST_MOVES, getPokemonNativeMoves, getSTAB, normalizeType } from '../engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '../i18n/translations';
 import { TypeIcon } from './icons/TypeIcon';
 
