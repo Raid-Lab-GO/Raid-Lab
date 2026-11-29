@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RaidApp from '../../components/raid/RaidApp';
+---
+
+<BaseLayout
+  title="RaidLab - Pokémon GO Raid Simulator"
+  description="Pokémon GO raid DPS calculator and battle simulator: Top Counters, weather, Mega, friendship, Party Power, and Poke Genie import."
+  locale="en"
+  canonicalPath="/en/raids"
+  altPath="/pt/raids"
+>
+  <RaidApp initialLocale="en" homeHref="/en/" localeSwitchHref="/pt/raids" privacyHref="/en/privacy" client:load />
+</BaseLayout>

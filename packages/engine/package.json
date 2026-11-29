@@ -1,0 +1,14 @@
+{
+  "name": "@raid-lab/engine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./testFixtures": "./src/testFixtures.ts"
+  },
+  "dependencies": {
+    "@raid-lab/data": "workspace:*"
+  }
+}

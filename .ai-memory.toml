@@ -21,9 +21,11 @@ ignore_paths = [
   # (ai-memory docs/usage.md, "Repo-native decision records").
   "docs/decisions/**",
   # Generated data: large and rebuilt by scripts, nothing to remember.
-  "data/snapshots/**",
-  "src/data/**",
-  "public/sprites/**",
+  "packages/data/snapshots/**",
+  "packages/data/src/*.json",
+  "apps/web/public/sprites/**",
+  "apps/web/dist/**",
+  "apps/web/.astro/**",
   "dist/**",
   "coverage/**",
   # Secrets and personal exports (Poke Genie CSVs) never go to memory.
