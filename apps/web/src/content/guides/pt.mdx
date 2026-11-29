@@ -1,0 +1,28 @@
+---
+title: Guias de Pokémon GO
+description: Calcule o custo de fortalecer um Pokémon e monte filtros para a sua coleção.
+---
+
+import GuideSection from '../../components/guides/GuideSection.astro';
+import PowerUpExample from '../../components/guides/PowerUpExample.astro';
+import CollectionSearchExample from '../../components/guides/CollectionSearchExample.astro';
+
+<GuideSection id="power-up" title="Quanto custa fortalecer um Pokémon?">
+
+Para planejar um fortalecimento, compare o nível atual com o nível que você quer atingir. Cada fortalecimento aumenta o nível em meio ponto.
+
+<PowerUpExample locale="pt" caption="Exemplo com um Pokémon comum do nível 39 ao 41" />
+
+Neste exemplo, os dois primeiros fortalecimentos usam Doce. A partir do nível 40, os dois seguintes usam Doce GG. Na ferramenta, selecione a variante do seu Pokémon para ver o custo correspondente.
+
+</GuideSection>
+
+<GuideSection id="collection-search" title="Como combinar filtros na coleção">
+
+Para encontrar Pokémon Sombrosos de três estrelas dos tipos Fogo ou Gelo, cole a sequência a seguir na busca da sua coleção.
+
+<CollectionSearchExample locale="pt" />
+
+O `&` exige que as condições sejam atendidas juntas. A vírgula entre os tipos aceita Fogo ou Gelo. Veja os resultados no jogo antes de fazer alterações na coleção.
+
+</GuideSection>

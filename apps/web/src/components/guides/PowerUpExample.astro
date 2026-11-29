@@ -1,0 +1,31 @@
+---
+import { calculatePowerUpCost } from '@raid-lab/engine';
+import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+
+interface Props {
+  locale: Locale;
+  caption: string;
+}
+
+const { locale, caption } = Astro.props;
+const t = TRANSLATIONS[locale];
+const formatNumber = new Intl.NumberFormat(t.numberLocale);
+const { stardust, candy, xlCandy } = calculatePowerUpCost(39, 41);
+const resources = [
+  { label: t.tools.powerStardust, value: stardust },
+  { label: t.tools.powerCandy, value: candy },
+  { label: t.tools.powerXlCandy, value: xlCandy },
+];
+---
+
+<figure>
+  <figcaption class="font-semibold">{caption}</figcaption>
+  <dl class="mt-3 max-w-72 space-y-1">
+    {resources.map(({ label, value }) => (
+      <div class="flex justify-between gap-2">
+        <dt>{label}</dt>
+        <dd class="font-semibold tabular-nums">{formatNumber.format(value)}</dd>
+      </div>
+    ))}
+  </dl>
+</figure>

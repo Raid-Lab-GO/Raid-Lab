@@ -87,6 +87,20 @@ function loadFeed(label, file, normalize) {
   });
 }
 
+export function readEventSnapshot() {
+  const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
+  if (!normalizeTime(snapshot.updatedAt)?.endsWith('Z')) throw new Error('Invalid snapshot timestamp');
+  normalizeEvents(
+    snapshot.events.map((event) => ({
+      ...event,
+      eventID: event.id,
+      link: event.url,
+    }))
+  );
+  normalizeRaids(snapshot.raids.map((raid) => ({ ...raid, canBeShiny: raid.shiny })));
+  return snapshot;
+}
+
 async function main(args) {
   const dryRun = args.includes('--dry-run');
   const fileOption = (name) => {
@@ -98,16 +112,7 @@ async function main(args) {
   };
 
   if (args.includes('--offline')) {
-    const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
-    if (!normalizeTime(snapshot.updatedAt)?.endsWith('Z')) throw new Error('Invalid snapshot timestamp');
-    normalizeEvents(
-      snapshot.events.map((event) => ({
-        ...event,
-        eventID: event.id,
-        link: event.url,
-      }))
-    );
-    normalizeRaids(snapshot.raids.map((raid) => ({ ...raid, canBeShiny: raid.shiny })));
+    const snapshot = readEventSnapshot();
     console.log(`Verified offline snapshot: ${snapshot.events.length} events, ${snapshot.raids.length} raid bosses`);
     return;
   }

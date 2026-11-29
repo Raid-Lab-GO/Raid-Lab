@@ -1,0 +1,63 @@
+---
+import { ENGINEERING_STRINGS } from '@raid-lab/i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortalHeader from './PortalHeader.astro';
+import PortalFooter from './PortalFooter.astro';
+
+interface Props {
+  locale: 'pt' | 'en';
+}
+
+const { locale } = Astro.props;
+const t = ENGINEERING_STRINGS[locale];
+const path = `/${locale}/engineering/`;
+const altPath = locale === 'pt' ? '/en/engineering/' : '/pt/engineering/';
+const repo = 'https://github.com/hiagoyanes/raid-lab';
+---
+
+<BaseLayout title={`${t.title} · Raid Lab`} description={t.description} {locale} canonicalPath={path} {altPath}>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader {locale} active="home" altHref={altPath} />
+    <main id="main-content" class="mx-auto w-full max-w-[820px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <article class="glass-panel px-5 py-7 sm:px-10 sm:py-9">
+        <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>
+        <p class="mt-3 max-w-prose leading-relaxed text-slate-700 dark:text-slate-200">{t.description}</p>
+
+        <section class="mt-8 border-t border-slate-500/20 pt-6" aria-labelledby="engineering-flow">
+          <h2 id="engineering-flow" class="text-xl font-bold">{t.flowTitle}</h2>
+          <ol class="mt-4 list-decimal space-y-4 ps-5 marker:font-mono marker:text-sky-700 dark:marker:text-sky-300">
+            {t.flow.map((step) => (
+              <li class="ps-2">
+                <h3 class="font-bold">{step.title}</h3>
+                <p class="mt-1 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="mt-8 border-t border-slate-500/20 pt-6" aria-labelledby="engineering-tradeoffs">
+          <h2 id="engineering-tradeoffs" class="text-xl font-bold">{t.tradeoffsTitle}</h2>
+          <dl class="mt-4 space-y-4">
+            {t.tradeoffs.map((item) => (
+              <div>
+                <dt class="font-bold">{item.title}</dt>
+                <dd class="mt-1 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section class="mt-8 border-t border-slate-500/20 pt-6" aria-labelledby="engineering-validation">
+          <h2 id="engineering-validation" class="text-xl font-bold">{t.validationTitle}</h2>
+          <p class="mt-3 max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-200">{t.validation}</p>
+          <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <li><a class="underline underline-offset-4" href={`${repo}/blob/main/docs/dps-model.md`}>{t.methodology}</a></li>
+            <li><a class="underline underline-offset-4" href={repo}>{t.source}</a></li>
+            <li><a class="underline underline-offset-4" href={`${repo}/actions`}>{t.ci}</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <PortalFooter {locale} />
+  </div>
+</BaseLayout>

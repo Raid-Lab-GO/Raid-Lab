@@ -1,0 +1,13 @@
+---
+import { buildSearchString } from '@raid-lab/engine';
+import type { Locale } from '@raid-lab/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const searchString = buildSearchString({ locale, flags: ['threeStar', 'shadow'], types: ['Fire', 'Ice'] });
+---
+
+<p><code class="wrap-anywhere font-mono text-sm font-semibold">{searchString}</code></p>
