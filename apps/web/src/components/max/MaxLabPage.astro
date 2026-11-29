@@ -1,6 +1,6 @@
 ---
 import { MOVES_MAP, POKEMON_MAP, type PokemonType } from '@raid-lab/engine';
-import { MAX_METHOD_SOURCE, TRANSLATIONS, localizeMoveName, localizePokemonName } from '@raid-lab/i18n';
+import { MAX_METHOD_SOURCE, MAX_SUPPORT_SOURCE, TRANSLATIONS, localizeMoveName, localizePokemonName } from '@raid-lab/i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortalFooter from '../PortalFooter.astro';
 import PortalHeader from '../PortalHeader.astro';
@@ -18,17 +18,25 @@ const altPath = locale === 'pt' ? '/en/max/' : '/pt/max/';
 // Community-measured encounters from MocTalox/Max-Battle-Tests. These are
 // historical presets; the game can change HP and effective CPM on a rerun.
 const profiles = [
-  { id: 'inteleon', kind: 'gigantamax', hp: 100_000, defenseCpm: 0.9 },
-  { id: 'gengar', kind: 'gigantamax', hp: 80_000, defenseCpm: 0.85 },
-  { id: 'articuno', kind: 'dynamax', hp: 17_500, defenseCpm: 0.7 },
+  { id: 'inteleon', kind: 'gigantamax', hp: 100_000, defenseCpm: 0.9, attackCpm: 0.81 },
+  { id: 'gengar', kind: 'gigantamax', hp: 80_000, defenseCpm: 0.85, attackCpm: 0.765 },
+  { id: 'articuno', kind: 'dynamax', hp: 17_500, defenseCpm: 0.7, attackCpm: 1.4 },
 ] as const;
-const bosses: PlannerBoss[] = profiles.map(({ id, kind, hp, defenseCpm }) => {
+const moves = (ids: string[]) =>
+  ids.map((id) => {
+    const move = MOVES_MAP[id];
+    return { id, label: localizeMoveName(id, move.name, locale), type: move.type as PokemonType, power: move.power, duration: move.duration };
+  });
+const bosses: PlannerBoss[] = profiles.map(({ id, kind, hp, defenseCpm, attackCpm }) => {
   const pokemon = POKEMON_MAP[id];
   return {
     id,
     label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
     hp,
     defenseCpm,
+    attackCpm,
+    baseAttack: pokemon.atk,
+    moves: moves(pokemon.charged),
     baseDefense: pokemon.def,
     types: pokemon.types,
   };
@@ -51,15 +59,12 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
     id,
     label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
     atk: pokemon.atk,
+    def: pokemon.def,
+    sta: pokemon.sta,
     types: pokemon.types,
     kind,
-    moves: signature
-      ? [{ id: 'signature', label: '', type: signature }]
-      : pokemon.quick.map((moveId) => ({
-          id: moveId,
-          label: localizeMoveName(MOVES_MAP[moveId].id, MOVES_MAP[moveId].name, locale),
-          type: MOVES_MAP[moveId].type as PokemonType,
-        })),
+    signature,
+    moves: moves(pokemon.quick),
   };
 });
 ---
@@ -75,6 +80,7 @@ const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
         <a class="underline underline-offset-4" href={MAX_METHOD_SOURCE}>
           {t.source}
         </a>
+        · <a class="underline underline-offset-4" href={MAX_SUPPORT_SOURCE}>{t.supportSource}</a>
       </p>
     </main>
     <PortalFooter {locale} />

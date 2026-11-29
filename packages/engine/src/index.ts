@@ -15,3 +15,4 @@ export * from './pvpRank';
 export * from './powerUp';
 export * from './searchStrings';
 export * from './maxBattle';
+export * from './maxFight';

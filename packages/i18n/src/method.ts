@@ -108,3 +108,5 @@ export const METHOD_SOURCES: { label: string; url: string }[] = [
 ];
 
 export const MAX_METHOD_SOURCE = 'https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values';
+
+export const MAX_SUPPORT_SOURCE = 'https://www.reddit.com/r/TheSilphRoad/comments/1nmx8fb/';
