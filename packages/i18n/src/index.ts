@@ -7,4 +7,4 @@ export {
   TYPE_NAMES,
   type Locale,
 } from './translations';
-export { METHOD, METHOD_SOURCES } from './method';
+export { MAX_METHOD_SOURCE, MAX_SUPPORT_SOURCE, METHOD, METHOD_SOURCES } from './method';

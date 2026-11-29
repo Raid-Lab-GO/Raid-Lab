@@ -1,0 +1,313 @@
+import { useState } from 'react';
+import {
+  estimateMaxPhase,
+  simulateMaxFight,
+  type MaxFighter,
+  type Move,
+  type MaxAttackTurns,
+  type MaxBoss,
+  type MaxMoveKind,
+  type MaxMoveLevel,
+  type PokemonType,
+} from '@raid-lab/engine';
+import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
+import { FieldLabel, GlassSelect } from '@raid-lab/ui';
+
+type PlannerMove = Pick<Move, 'id' | 'power' | 'duration'> & { label: string; type: PokemonType };
+
+export interface PlannerBoss extends MaxBoss {
+  baseAttack: number;
+  attackCpm: number;
+  moves: PlannerMove[];
+  id: string;
+  label: string;
+}
+
+export interface PlannerPokemon {
+  id: string;
+  label: string;
+  atk: number;
+  def: number;
+  sta: number;
+  types: PokemonType[];
+  kind: MaxMoveKind;
+  signature?: PokemonType;
+  moves: PlannerMove[];
+}
+
+const moveLevels = [1, 2, 3] as const;
+const turnOptions = moveLevels.map((value) => ({ value, label: String(value) }));
+const levelOptions = [20, 25, 30, 35, 40, 45, 50, 51].map((value) => ({ value, label: String(value) }));
+
+interface SlotSelection {
+  pokemonId: string;
+  level: number;
+  moveId: string;
+  moveLevel: MaxMoveLevel;
+}
+
+function fighterFor(selection: SlotSelection, roster: PlannerPokemon[]): MaxFighter & { fastMove: PlannerMove } {
+  const pokemon = roster.find(({ id }) => id === selection.pokemonId) ?? roster[0];
+  const fastMove = pokemon.moves.find(({ id }) => id === selection.moveId) ?? pokemon.moves[0];
+  return {
+    pokemon,
+    fastMove,
+    type: pokemon.signature ?? fastMove.type,
+    level: selection.level,
+    attackIv: 15,
+    kind: pokemon.kind,
+    moveLevel: selection.moveLevel,
+  };
+}
+
+interface SlotProps {
+  slot: number;
+  locale: Locale;
+  roster: PlannerPokemon[];
+  boss: PlannerBoss;
+  attacks: MaxAttackTurns;
+  selection: SlotSelection;
+  onChange: (selection: SlotSelection) => void;
+}
+
+function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: SlotProps) {
+  const t = TRANSLATIONS[locale].maxLab;
+  const { pokemonId, level, moveLevel } = selection;
+  const pokemon = roster.find(({ id }) => id === pokemonId) ?? roster[0];
+  const fighter = fighterFor(selection, roster);
+  const result = estimateMaxPhase(fighter, boss, attacks);
+  const numberLocale = TRANSLATIONS[locale].numberLocale;
+  const percent = new Intl.NumberFormat(numberLocale, { style: 'percent', maximumFractionDigits: 1 });
+  const pokemonLabel = `${t.slot} ${slot}`;
+
+  return (
+    <fieldset className="glass-panel relative min-w-0 space-y-4 border-rose-700/30 p-4 focus-within:z-20 dark:border-rose-300/30">
+      <legend className="px-1 text-sm font-bold">{pokemonLabel}</legend>
+      <GlassSelect
+        value={pokemonId}
+        options={roster.map(({ id, label }) => ({ value: id, label }))}
+        ariaLabel={pokemonLabel}
+        onChange={(id) => onChange({ ...selection, pokemonId: id, moveId: '' })}
+      />
+      <div className="space-y-1">
+        <FieldLabel label={t.fastMove} />
+        <GlassSelect
+          value={fighter.fastMove.id}
+          options={pokemon.moves.map(({ id, label }) => ({ value: id, label }))}
+          ariaLabel={`${t.fastMove} · ${slot}`}
+          onChange={(moveId) => onChange({ ...selection, moveId })}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.level} />
+          <GlassSelect
+            value={level}
+            options={levelOptions}
+            ariaLabel={`${t.level} · ${slot}`}
+            onChange={(level) => onChange({ ...selection, level })}
+          />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.moveLevel} />
+          <GlassSelect
+            value={moveLevel}
+            options={turnOptions}
+            ariaLabel={`${t.moveLevel} · ${slot}`}
+            onChange={(moveLevel) => onChange({ ...selection, moveLevel })}
+          />
+        </div>
+      </div>
+      <dl className="space-y-2 border-t border-rose-700/20 pt-3 text-sm dark:border-rose-300/20">
+        <div className="flex flex-wrap justify-between gap-x-2">
+          <dt>
+            {t.perAttack} · {TYPE_NAMES[locale][fighter.type]}
+          </dt>
+          <dd className="font-semibold tabular-nums">{result.perAttack.toLocaleString(numberLocale)}</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-2">
+          <dt>{t.phaseDamage}</dt>
+          <dd className="font-bold tabular-nums text-rose-800 dark:text-rose-200" data-max-phase-damage>
+            {result.phaseDamage.toLocaleString(numberLocale)}
+          </dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-x-2">
+          <dt>{t.bossHp}</dt>
+          <dd className="font-semibold tabular-nums">{percent.format(result.bossHpShare)}</dd>
+        </div>
+      </dl>
+    </fieldset>
+  );
+}
+
+export function MaxPlanner({
+  locale,
+  bosses,
+  roster,
+}: {
+  locale: Locale;
+  bosses: PlannerBoss[];
+  roster: PlannerPokemon[];
+}) {
+  const t = TRANSLATIONS[locale].maxLab;
+  const [bossId, setBossId] = useState(bosses[0].id);
+  const [attacks, setAttacks] = useState<MaxAttackTurns>(3);
+  const [slots, setSlots] = useState(() =>
+    roster.slice(0, 3).map(({ id }): SlotSelection => ({
+      pokemonId: id,
+      level: 40,
+      moveId: '',
+      moveLevel: 3,
+    }))
+  );
+  const boss = bosses.find(({ id }) => id === bossId) ?? bosses[0];
+  const party = [fighterFor(slots[0], roster), fighterFor(slots[1], roster), fighterFor(slots[2], roster)] as const;
+  return (
+    <div className="mt-5 space-y-5">
+      <section className="glass-panel relative z-30 grid gap-4 border-rose-700/30 p-4 sm:grid-cols-2 sm:p-5 dark:border-rose-300/30">
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.boss} />
+          <GlassSelect
+            value={bossId}
+            options={bosses.map(({ id, label }) => ({ value: id, label }))}
+            ariaLabel={t.boss}
+            onChange={setBossId}
+          />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.attacks} />
+          <GlassSelect value={attacks} options={turnOptions} ariaLabel={t.attacks} onChange={setAttacks} />
+        </div>
+      </section>
+      <section aria-label={t.team} className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {slots.map((selection, index) => (
+          <TeamSlot
+            key={index}
+            slot={index + 1}
+            locale={locale}
+            roster={roster}
+            boss={boss}
+            attacks={attacks}
+            selection={selection}
+            onChange={(changed) => setSlots((current) => current.map((item, i) => (i === index ? changed : item)))}
+          />
+        ))}
+      </section>
+      <SoloScenario key={boss.id} locale={locale} boss={boss} party={party} attacks={attacks} />
+    </div>
+  );
+}
+
+function SoloScenario({
+  locale,
+  boss,
+  party,
+  attacks,
+}: {
+  locale: Locale;
+  boss: PlannerBoss;
+  party: readonly [MaxFighter, MaxFighter, MaxFighter];
+  attacks: MaxAttackTurns;
+}) {
+  const t = TRANSLATIONS[locale].maxLab;
+  const numberLocale = TRANSLATIONS[locale].numberLocale;
+  const [moveId, setMoveId] = useState(boss.moves[0].id);
+  const [meterPerHit, setMeterPerHit] = useState(1);
+  const [bossInterval, setBossInterval] = useState(7);
+  const [support, setSupport] = useState<'guard' | 'spirit'>('guard');
+  const [supportLevel, setSupportLevel] = useState<MaxMoveLevel>(3);
+  const bossMove = boss.moves.find(({ id }) => id === moveId) ?? boss.moves[0];
+  const result = simulateMaxFight({
+    boss,
+    bossMove,
+    party,
+    attackTurns: attacks,
+    support,
+    supportLevel,
+    meterPerHit,
+    bossInterval,
+    timeLimit: 300,
+  });
+  const options = (numbers: number[]) => numbers.map((value) => ({ value, label: String(value) }));
+  const metrics = [
+    [t.outcome, t.outcomes[result.outcome]],
+    [t.elapsed, `${result.timeSeconds.toLocaleString(numberLocale)} s`],
+    [t.remainingHp, result.bossHp.toLocaleString(numberLocale)],
+    [t.phases, result.phases.toLocaleString(numberLocale)],
+    [t.switches, result.switches.toLocaleString(numberLocale)],
+    [t.remainingParty, result.remaining.toLocaleString(numberLocale)],
+  ];
+  return (
+    <section className="glass-panel p-4 sm:p-5" aria-labelledby="max-solo-heading">
+      <h2 id="max-solo-heading" className="text-lg font-bold">
+        {t.solo}
+      </h2>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{t.assumptions}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.bossMove} />
+          <GlassSelect
+            value={moveId}
+            options={boss.moves.map(({ id, label }) => ({ value: id, label }))}
+            onChange={setMoveId}
+            ariaLabel={t.bossMove}
+          />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.meterPerHit} />
+          <GlassSelect
+            value={meterPerHit}
+            options={options([1, 2, 4])}
+            onChange={setMeterPerHit}
+            ariaLabel={t.meterPerHit}
+          />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <FieldLabel label={t.bossInterval} />
+          <GlassSelect
+            value={bossInterval}
+            options={options([5, 7, 10])}
+            onChange={setBossInterval}
+            ariaLabel={t.bossInterval}
+          />
+        </div>
+        {attacks < 3 && (
+          <>
+            <div className="min-w-0 space-y-1">
+              <FieldLabel label={t.support} />
+              <GlassSelect
+                value={support}
+                options={[
+                  { value: 'guard', label: t.guard },
+                  { value: 'spirit', label: t.spirit },
+                ]}
+                onChange={setSupport}
+                ariaLabel={t.support}
+              />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <FieldLabel label={t.supportLevel} />
+              <GlassSelect
+                value={supportLevel}
+                options={turnOptions}
+                onChange={setSupportLevel}
+                ariaLabel={t.supportLevel}
+              />
+            </div>
+          </>
+        )}
+      </div>
+      <dl
+        className="mt-4 grid grid-cols-2 gap-3 border-t border-rose-700/20 pt-4 text-sm sm:grid-cols-3"
+        aria-live="polite"
+      >
+        {metrics.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className="font-bold tabular-nums text-rose-800 dark:text-rose-200">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

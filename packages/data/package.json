@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./data-meta.json": "./src/data-meta.json"
+    "./data-meta.json": "./src/data-meta.json",
+    "./live-events.json": "./snapshots/live-events.json"
   }
 }

@@ -106,3 +106,7 @@ export const METHOD_SOURCES: { label: string; url: string }[] = [
   { label: 'PvPoke game master (released / legacy moves)', url: 'https://github.com/pvpoke/pvpoke' },
   { label: 'Pokémon GO Wiki: Raid Battle', url: 'https://pokemongo.fandom.com/wiki/Raid_Battle' },
 ];
+
+export const MAX_METHOD_SOURCE = 'https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values';
+
+export const MAX_SUPPORT_SOURCE = 'https://www.reddit.com/r/TheSilphRoad/comments/1nmx8fb/';

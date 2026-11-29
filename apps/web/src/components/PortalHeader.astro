@@ -4,7 +4,7 @@ import { BrandPokeballIcon } from '@raid-lab/ui';
 
 interface Props {
   locale: 'pt' | 'en';
-  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools';
+  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools' | 'events' | 'max';
   altHref: string;
 }
 
@@ -16,6 +16,8 @@ const links = [
   { id: 'dex', href: `/${locale}/dex`, label: t.portal.navDex },
   { id: 'moves', href: `/${locale}/moves`, label: t.portal.navMoves },
   { id: 'types', href: `/${locale}/types`, label: t.portal.navTypes },
+  { id: 'max', href: `/${locale}/max`, label: t.maxLab.nav },
+  { id: 'events', href: `/${locale}/events`, label: t.events.nav },
   { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
 ] as const;
 ---

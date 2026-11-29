@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 
 async function monitorRuntimeAndCspErrors(page: Page): Promise<string[]> {
@@ -178,5 +179,68 @@ test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs
     expect(overflow, `Expected no horizontal overflow at 320px on ${route}`).toBeLessThanOrEqual(0);
   }
 
+  expect(errors).toEqual([]);
+});
+
+test.describe('event schedule', () => {
+  test.use({ timezoneId: 'America/Sao_Paulo', viewport: { width: 320, height: 720 } });
+
+  test('keeps local event hours and hides a stale raid rotation under CSP', async ({ page }) => {
+    const errors = await monitorRuntimeAndCspErrors(page);
+    await page.clock.setFixedTime(new Date('2026-12-05T17:30:00Z'));
+
+    await page.goto('/pt/events/');
+    await expect(page.getByRole('heading', { name: 'Eventos e reides' })).toBeVisible();
+    const battleDay = page.getByRole('listitem').filter({ hasText: 'Dia de Batalhas Max com Inteleon Gigamax' });
+    await expect(battleDay.getByText('Em andamento')).toBeVisible();
+    await expect(battleDay.locator('time').first()).toContainText('14:00');
+    await expect(battleDay.getByText('Horário local')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+    const expiry = await page.locator('[data-event-board]').getAttribute('data-raid-expiry');
+    await page.clock.setFixedTime(new Date(Number(expiry) + 1));
+    await page.reload();
+    await expect(page.locator('[data-raid-stale]')).toBeVisible();
+    await expect(page.locator('[data-raid-list]')).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Rotação no Leek Duck' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Switch to English' }).click();
+    await expect(page).toHaveURL(/\/en\/events\/$/);
+    await expect(page.getByRole('heading', { name: 'Events and raids' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('hides the raid rotation at expiry while the page stays visible', async ({ page }) => {
+    const snapshotFile = new URL('../packages/data/snapshots/live-events.json', import.meta.url);
+    const eventSnapshot = JSON.parse(readFileSync(snapshotFile, 'utf8')) as { updatedAt: string };
+    const expires = Date.parse(eventSnapshot.updatedAt) + 48 * 60 * 60 * 1000;
+    await page.clock.install({ time: new Date(expires - 5_000) });
+    await page.clock.pauseAt(new Date(expires - 1_000));
+    await page.goto('/pt/events/');
+
+    await expect(page.locator('[data-raid-list]')).toBeVisible();
+    await expect(page.locator('[data-raid-stale]')).toBeHidden();
+    await page.clock.fastForward(1_000);
+    await expect(page.locator('[data-raid-list]')).toBeHidden();
+    await expect(page.locator('[data-raid-stale]')).toBeVisible();
+  });
+});
+
+test('compares three Max Pokémon and recalculates damage for the selected turns', async ({ page }) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/pt/max/');
+  await expect(page.getByRole('heading', { name: 'Max Lab' })).toBeVisible();
+
+  const damage = page.locator('[data-max-phase-damage]');
+  await expect(damage).toHaveCount(3);
+  // Rillaboom Gigantamax: 450 power, 239 base attack and 15 IV at level 40,
+  // STAB and Grass weakness against Inteleon's 157 * 0.9 effective defense.
+  await expect(damage.first()).toHaveText('1.842');
+
+  await page.getByRole('button', { name: 'Ataques na fase Max' }).click();
+  await page.getByRole('option', { name: '1', exact: true }).click();
+  await expect(damage.first()).toHaveText('614');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(errors).toEqual([]);
 });

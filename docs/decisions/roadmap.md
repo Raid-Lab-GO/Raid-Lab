@@ -9,12 +9,16 @@ Snapshot updated on 2026-11-29 (aligned with `docs/PROJECT.md` and `docs/DECISIO
 - **Phase 2 (Database & Core Tools):** 1,754 static Zero-JS Pokédex species pages per language (`/dex/[id]`, 3,508 total) with 100% IV CP tables, weaknesses, movepools, and 1-click raid links; searchable `/dex`, `/moves`, `/types`; `@raid-lab/engine` modules for PvP Stat Product ranking (`pvpRank.ts`), Power-Up Stardust/Candy/XL calculator (`powerUp.ts`), official `pt-BR`/`en` Search Strings (`searchStrings.ts`), and client-side Canvas `IV Vision` bar reader (`/tools`).
 - **Governance & Hardening (Master Guide v2.1.1):** Unified authority contract (`AGENTS.md`), `PROJECT.md`, `DECISIONS.md`, `PROGRESS.md`, `CHANGELOG.md`, mechanical fitness functions (`scripts/check-architecture.mjs`), mathematical/oracle invariants (`invariants.test.ts`), Write-Audit-Publish ETL checks (`build-data.mjs --dry-run`), JSON-LD structured data, WCAG 2.2 AA & `320px` reflow verification.
 
-## Upcoming Phases
+## In Progress
 
-- **Phase 3 (Live Events & Max Lab):** Current raid bosses & events ingestion (`ScrapedDuck` + curated fallbacks with committed snapshots) and dedicated `/max` Dynamax/Gigantamax simulator (`ADR-006`: Crimson/Magenta accent on Frosted Glass for 3-Pokémon Max squads).
+- **Phase 3 (Live Events & Max Lab):** The local branch adds bilingual `/events` for a validated ScrapedDuck snapshot, a curated official event fallback and a raid rotation that expires after 48 hours. A daily workflow proposes snapshot updates as PRs. Bilingual `/max` compares up to three Pokémon's damage during a Max phase with curated battle presets.
+- **Still open:** Model meter gain, boss attacks, switching, guard and healing before treating Max Lab as a full fight simulator. Recheck boss parameters when events recur. Run browser tests on the Phase 3 branch before publication.
+
+## Upcoming Phases
 - **Phase 4 (MDX Guides, Newsletter & Engineering Showcase):** Engine-backed bilingual MDX raid/meta guides, PR-reviewed digest workflow (`Overlay A` offline assisted), and `/engineering` architecture case study.
 - **Phase 5 (Optional Accounts, Cloud Sync & Community Forum — escalates to `P2`):** Opt-in OAuth (Google/Discord), versioned cloud team sync, and moderated forum with server-side row-level authorization (`D6.02`) and full LGPD inventory (`D6.08`).
 
-## Open Product Questions for Phase 3 Kickoff
+## Phase 3 Sources
 
-- Confirm primary + fallback community source for Dynamax/Gigantamax boss HP/CPM multipliers before designing `@raid-lab/engine` Max Battle formulas.
+- [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) republishes [Leek Duck](https://leekduck.com/) event and raid data. Refresh at build-maintenance time only. Keep the last valid snapshot when a feed is unavailable; link to the original rotation when it is stale.
+- [Max Battle Tests](https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values) provides measured boss HP and effective defense CPM. [The community configuration history](https://docs.google.com/spreadsheets/d/1gz_e_8JUyOmt3M6wZvTvw5__lhGNdYhnAR3wtdbpTyg/edit) tracks encounter versions. The [official Max Battles guide](https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1214-max-battles-and-catching-max-pokemon/) documents the three-turn phase. The selected bosses are historical presets.

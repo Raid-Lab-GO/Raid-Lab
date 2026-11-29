@@ -85,3 +85,16 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 - **Energy cap:** the steady-state model spends energy as it comes in, so it never banks energy past 100. The one case where the cap matters, damage taken alone filling the bar faster than charged moves can be thrown, is handled in `attackerRates` by discarding the surplus. Real fights can still overflow for a moment while a charged move animates; that loss isn't modeled.
 - **No fight start delay, latency or animation time** beyond the move's own duration. Moves have `damageWindowStart` and `damageWindowEnd` in `moves.json`, but nothing uses them yet.
 - **No Max moves, no Mega signature moves** (`VM_MOVE_*`), and Hidden Power uses the Normal-type entry's numbers for every type.
+
+
+## Max Lab
+
+Max Lab estimates damage in a single Max phase. It applies the same per-hit damage formula to the attacker at the selected level with 15 Attack IV and the boss at 15 Defense IV with its measured effective defense CPM. The estimate models one active Pokémon at a time. It includes STAB and type effectiveness. A Dynamax Pokémon derives the Max Attack type from its Fast Attack; a Gigantamax Pokémon uses its fixed signature type.
+
+The community-measured power for levels 1/2/3 is 250/300/350 (Dynamax) and 350/400/450 (Gigantamax). A full Max phase offers three turns. Damage is reported for the chosen number of offensive turns. The boss HP share is capped at 100%. Boss presets are historical measurements, as HP and effective defense can change across releases.
+
+The solo scenario models a party of three in slot order, with 15 IVs. Ordinary turns use the chosen Fast Attack and round its Game Master duration up to half-second turns. The boss uses one selected Charged Attack at a fixed interval. Incoming damage uses the boss's community-measured effective attack CPM. The scenario uses a fixed number of meter points per Fast Attack, caps the meter at 100 and has a 300-second cutoff. The interval, meter gain and cutoff describe the scenario and are independent of the historical boss presets.
+
+The model resolves boss hits before simultaneous Fast Attacks. It switches after a faint and spends three turns in a Max phase without advancing the scenario clock. Pure offense uses the strongest surviving Max attacker and returns to the active lead. When support is selected, the active Pokémon uses its remaining turns for Max Guard (20/40/60 HP per turn, capped at three full shields) or Max Spirit (8/12/16% of its own maximum HP per turn, floored to whole HP). The model omits charged moves for the party, manual dodging, multiparty support, energy pickups, switch delays, the boss's variable pattern and external boosts. Treat the result as a deterministic scenario estimate.
+
+Sources: [Max Attack power measurements](https://www.reddit.com/r/TheSilphRoad/comments/1gfjczs/), [boss measurements](https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values), [support move measurements](https://www.reddit.com/r/TheSilphRoad/comments/1nmx8fb/), and [official Max Battle rules](https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1214-max-battles-and-catching-max-pokemon/).
