@@ -1,0 +1,27 @@
+{
+  "name": "@raid-lab/web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --port 3000 --host 0.0.0.0",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --port 4173 --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@astrojs/react": "^5.0.0",
+    "@astrojs/sitemap": "^3.7.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@raid-lab/data": "workspace:*",
+    "@raid-lab/engine": "workspace:*",
+    "@raid-lab/i18n": "workspace:*",
+    "@raid-lab/ui": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^6.0.0",
+    "lucide-react": "^1.79.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tailwindcss": "^4.3.3"
+  }
+}

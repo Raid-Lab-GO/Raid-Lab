@@ -1,62 +1,43 @@
 {
-  "name": "raid-lab",
+  "name": "raid-lab-workspace",
   "private": true,
   "version": "1.0.0",
-  "description": "Pokémon GO raid DPS calculator and battle simulator. Non-commercial study and portfolio project.",
+  "description": "Raid Lab — Pokémon GO ecosystem monorepo (Raid simulator, Max Lab, database, events and tools).",
   "author": "Hiago Yanes (https://github.com/hiagoyanes)",
   "license": "MIT",
-  "homepage": "https://raid-lab-go.github.io/",
+  "homepage": "https://raid-lab.pages.dev/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Raid-Lab-GO/raid-lab-go.github.io.git"
+    "url": "git+https://github.com/Raid-Lab-GO/raid-lab.git"
   },
   "bugs": {
-    "url": "https://github.com/Raid-Lab-GO/raid-lab-go.github.io/issues"
+    "url": "https://github.com/Raid-Lab-GO/raid-lab/issues"
   },
-  "keywords": [
-    "pokemon-go",
-    "raid",
-    "dps-calculator",
-    "react",
-    "typescript",
-    "vite"
-  ],
+  "packageManager": "pnpm@10.34.9",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "dev": "pnpm --filter @raid-lab/web run dev",
+    "build": "pnpm --filter @raid-lab/web run build",
+    "preview": "pnpm --filter @raid-lab/web run preview",
     "lint": "tsc --noEmit && oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "data": "node scripts/build-data.mjs",
-    "check": "npm run lint && npm run format:check && npm run test:coverage && npm run build",
-    "sprites": "node scripts/build-sprites.mjs"
-  },
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/plus-jakarta-sans": "^5.3.0",
-    "lucide-react": "^1.79.0",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1"
+    "data": "node packages/data/scripts/build-data.mjs",
+    "sprites": "node packages/data/scripts/build-sprites.mjs",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@tailwindcss/vite": "^4.3.3",
+    "@playwright/test": "^1.59.1",
     "@types/node": "^26.6.7",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
-    "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite": "^8.3.0",
     "vitest": "^5.1.2"
   }
 }

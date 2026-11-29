@@ -8,32 +8,23 @@
 
 **How to apply:** don't add monetisation, sign-ups or third-party trackers. Keep the README and the in-app disclaimer honest about estimates.
 
-## Static site, no backend
+## Static-first monorepo on Cloudflare Pages (2026-11-28)
 
-**Decision:** a static React SPA on GitHub Pages. All game data ships as generated JSON; per-user state (settings, team, comparisons) lives in the browser's localStorage and the URL.
+**Decision:** Raid Lab evolved from a single Vite SPA (`v1.0.0` in `raid-lab-go.github.io`) into a `pnpm` monorepo (`Raid-Lab-GO/raid-lab`) using Astro + React 19 Islands deployed on Cloudflare Pages (`raid-lab.pages.dev`). Static content pages (Home Hub, future Pokédex, events, guides) ship zero unnecessary JS; interactive tools (`/pt/raids`, `/en/raids`) hydrate as React Islands.
 
-**Why:** the data is public and changes about weekly; a static site costs nothing and has nothing to keep running.
+**Why:** programmatic SEO for thousands of Pokédex/event/guide pages, real HTTP security headers (`_headers`), unlimited free static bandwidth on Cloudflare Pages, and shared `@raid-lab/{data,engine,i18n,ui}` packages.
 
-**How to apply:** anything that needs a server or a secret (a database such as Neon, an API key) needs a separate backend first; see [security.md](security.md). Imports (like Poke Genie) are parsed in the browser and never uploaded.
+**How to apply:** keep content pages zero-JS; keep legacy `#s=` simulation links working via `root-redirect.js`.
 
-## Two languages, pt-BR first
+## Google AI Studio compatibility retired (2026-11-28)
 
-**Decision:** UI in Portuguese (pt-BR) and English, chosen from the browser on the first visit. Every string goes in both `src/i18n/strings.pt.ts` and `strings.en.ts`.
+**Decision:** retired `metadata.json`, `DISABLE_HMR`, and the `copy-unbundled-src-assets` Vite hook after tagging `v1.0.0`.
 
-**Why:** Hiago and the first audience are Brazilian; English widens reach.
-
-**How to apply:** pt-BR strings use the game's own terms; see [ui-conventions.md](ui-conventions.md). Hiago writes to agents in Portuguese; answer him in Portuguese. Code, comments, docs and commit messages are in English.
-
-## Google AI Studio origin
-
-**Decision:** keep `metadata.json`, the `DISABLE_HMR` switch and the `copy-unbundled-src-assets` plugin in `vite.config.ts`.
-
-**Why:** the app was generated in AI Studio and still syncs with it through AI Studio's GitHub tab.
-
-**How to apply:** don't remove those files. If AI Studio offers to force push after an import, don't accept it blindly: it rewrites history and may re-add removed dependencies ([docs/maintaining.md](../maintaining.md)).
+**Why:** a multi-package `pnpm` + Astro monorepo does not run inside Google AI Studio's single-SPA Build sandbox, and development now runs through local sandboxed agents (`ai-jail` + `ai-memory`) via pull requests.
 
 ## Repository and deploy
 
-- The repository moved on 2026-11-28 from `hiagoyanes/Raid-Lab` to the `Raid-Lab-GO` organisation as `raid-lab-go.github.io` (the old URL redirects). The site is served at the domain root: https://raid-lab-go.github.io/.
-- Every push to `main` deploys after `npm run check` passes. Work goes through pull requests; never push to `main`.
-- Visits are counted with Umami Cloud (cookieless, aggregate); see [docs/maintaining.md](../maintaining.md).
+- Primary monorepo: `Raid-Lab-GO/raid-lab` (Cloudflare Pages at `https://raid-lab.pages.dev/`).
+- Legacy GitHub Pages repo (`Raid-Lab-GO/raid-lab-go.github.io`) retains tag `v1.0.0` and serves as a redirector preserving `#s=` links once Cloudflare Pages is live.
+- Work goes through pull requests; never push directly to `main`.
+- Visits are counted with Umami Cloud (cookieless, aggregate).

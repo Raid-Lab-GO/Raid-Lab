@@ -1,0 +1,13 @@
+{
+  "name": "@raid-lab/i18n",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@raid-lab/data": "workspace:*",
+    "@raid-lab/engine": "workspace:*"
+  }
+}

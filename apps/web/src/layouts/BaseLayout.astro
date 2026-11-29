@@ -1,0 +1,61 @@
+---
+import '../styles/app.css';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: 'pt' | 'en';
+  canonicalPath: string;
+  altPath: string;
+  noindex?: boolean;
+}
+
+const { title, description, locale, canonicalPath, altPath, noindex = false } = Astro.props;
+const siteOrigin = Astro.site?.origin ?? 'https://raid-lab.pages.dev';
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
+const altUrl = new URL(altPath, siteOrigin).toString();
+const ptUrl = locale === 'pt' ? canonicalUrl : altUrl;
+const enUrl = locale === 'en' ? canonicalUrl : altUrl;
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+---
+
+<!doctype html>
+<html lang={locale === 'pt' ? 'pt-BR' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090c12" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="pt-BR" href={ptUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={ptUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${siteOrigin}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script is:inline src="/theme-init.js"></script>
+    {
+      umamiWebsiteId && (
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id={umamiWebsiteId}
+          data-domains="raid-lab.pages.dev,raid-lab-go.github.io"
+        />
+      )
+    }
+  </head>
+  <body class="glass-canvas min-h-screen text-slate-900 dark:text-slate-100 transition-colors">
+    <slot />
+  </body>
+</html>

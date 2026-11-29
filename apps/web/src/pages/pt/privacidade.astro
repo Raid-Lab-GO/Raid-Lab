@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacidade · Raid Lab"
+  description="Política de privacidade do Raid Lab: gratuito, sem cadastro e sem cookies de rastreamento."
+  locale="pt"
+  canonicalPath="/pt/privacidade"
+  altPath="/en/privacy"
+  noindex
+>
+  <main class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+    <article class="glass-panel p-7 sm:p-9 space-y-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+      <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Privacidade</h1>
+      <p>O Raid Lab é gratuito, não exige cadastro e não usa cookies de rastreamento.</p>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">O que medimos</h2>
+      <p>
+        Usamos o <a href="https://umami.is/" class="text-sky-600 dark:text-sky-400 underline">Umami</a>, uma ferramenta
+        de estatísticas sem cookies, para contar visitas de forma agregada: página aberta, site de origem, país,
+        navegador e tipo de aparelho. Não guardamos endereço IP nem criamos perfis individuais (LGPD, art. 7º, IX).
+      </p>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Dados locais</h2>
+      <p>
+        Configurações, times salvos e arquivos CSV importados do Poke Genie são processados exclusivamente no seu
+        navegador e jamais enviados a servidores externos.
+      </p>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Aviso</h2>
+      <p>
+        Projeto de fã sem fins comerciais, sem vínculo com Niantic, Nintendo, Creatures, GAME FREAK ou The Pokémon
+        Company.
+      </p>
+      <p class="pt-2">
+        <a href="/pt/" class="font-semibold text-sky-600 dark:text-sky-400 hover:underline">← Voltar ao Raid Lab</a>
+      </p>
+    </article>
+  </main>
+</BaseLayout>

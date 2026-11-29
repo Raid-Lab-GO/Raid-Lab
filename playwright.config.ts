@@ -18,9 +18,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Serve the production build so CSP headers/meta and bundled Web Workers are exercised.
-    command: 'npm run preview -- --port 4173 --host 127.0.0.1 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    // Serve the built Astro site so static pages and bundled Web Workers are exercised.
+    command: 'pnpm run preview',
+    url: 'http://127.0.0.1:4173/pt/',
     reuseExistingServer: !process.env.CI,
   },
 });
