@@ -22,6 +22,7 @@ const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID?.trim();
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' https://cloud.umami.is",
+  "worker-src 'self'",
   "connect-src 'self' https://gateway.umami.is",
   "img-src 'self' data: https://play.pokemonshowdown.com",
   "style-src 'self'",
