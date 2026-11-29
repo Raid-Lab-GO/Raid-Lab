@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortalHeader from '../../components/PortalHeader.astro';
+import PortalFooter from '../../components/PortalFooter.astro';
+import { ToolsWorkbench } from '../../components/tools/ToolsWorkbench';
+---
+
+<BaseLayout
+  title="Tools · Raid Lab"
+  description="PvP Stat Product Ranker, Pokémon GO Search String Generator, Stardust & XL Candy Power-Up Planner, and client-side IV Vision."
+  locale="en"
+  canonicalPath="/en/tools"
+  altPath="/pt/tools"
+>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="en" active="tools" altHref="/pt/tools" />
+    <main class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Tools</h1>
+      <ToolsWorkbench locale="en" client:load />
+    </main>
+    <PortalFooter locale="en" />
+  </div>
+</BaseLayout>

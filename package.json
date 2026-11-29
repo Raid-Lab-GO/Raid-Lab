@@ -8,10 +8,10 @@
   "homepage": "https://raid-lab.pages.dev/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Raid-Lab-GO/raid-lab.git"
+    "url": "git+https://github.com/hiagoyanes/raid-lab.git"
   },
   "bugs": {
-    "url": "https://github.com/Raid-Lab-GO/raid-lab/issues"
+    "url": "https://github.com/hiagoyanes/raid-lab/issues"
   },
   "packageManager": "pnpm@10.34.9",
   "type": "module",

@@ -24,7 +24,7 @@
 
 ## Repository and deploy
 
-- Primary monorepo: `Raid-Lab-GO/raid-lab` (Cloudflare Pages at `https://raid-lab.pages.dev/`).
+- Primary monorepo: `hiagoyanes/raid-lab` (Cloudflare Pages at `https://raid-lab.pages.dev/`).
 - Legacy GitHub Pages repo (`Raid-Lab-GO/raid-lab-go.github.io`) retains tag `v1.0.0` and serves as a redirector preserving `#s=` links once Cloudflare Pages is live.
 - Work goes through pull requests; never push directly to `main`.
 - Visits are counted with Umami Cloud (cookieless, aggregate).
