@@ -244,3 +244,22 @@ test('compares three Max Pokémon and recalculates damage for the selected turns
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(errors).toEqual([]);
 });
+
+test('opens the bilingual engineering case study from the footer', async ({ page }) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/pt/');
+  await page.getByRole('link', { name: 'Engenharia' }).click();
+  await expect(page).toHaveURL(/\/pt\/engineering\/$/);
+  await expect(page.getByRole('heading', { name: 'Por dentro do Raid Lab' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dos dados do jogo à simulação' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ler o modelo de dano' })).toHaveAttribute(
+    'href',
+    /docs\/dps-model\.md$/
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole('link', { name: 'Switch to English' }).click();
+  await expect(page).toHaveURL(/\/en\/engineering\/$/);
+  await expect(page.getByRole('heading', { name: 'Inside Raid Lab' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

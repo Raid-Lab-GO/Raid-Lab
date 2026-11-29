@@ -5,7 +5,8 @@
 - Phase 0 was merged in [PR #19](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/pull/19) at `665bd4d` and tagged `v1.0.0`. The audit confirmed the pure engine, coverage and lint, worker, second charged move import and Playwright CI.
 - Phase 1 was merged in [PR #2](https://github.com/hiagoyanes/raid-lab/pull/2) at `a86a5c9`. The current build preserves the bilingual routes, legacy hash links, localized moves, sitemap and deployment headers.
 - Phase 2 and its hardening ([PR #4](https://github.com/hiagoyanes/raid-lab/pull/4)) were merged in [PR #3](https://github.com/hiagoyanes/raid-lab/pull/3) at `a10a9a7`. The [merge candidate CI](https://github.com/hiagoyanes/raid-lab/actions/runs/46276740516) passed Playwright, the published Tools route returned HTTP 200, and a fresh local `pnpm run check` passed 157 tests with 97.64% line coverage.
-- Phase 3 is in progress on `feat/phase-3-live-events`. The first local slice adds bilingual event and raid rotation pages and an initial Max-phase damage comparison.
+- Phase 3 is implemented locally on `feat/phase-3-live-events` with bilingual Events and Max Lab. It awaits browser and scheduled refresh validation.
+- Phase 4 began on `feat/phase-4-engineering` with a bilingual engineering case study. The MDX guides and review-only newsletter workflow remain open.
 
 ## Deferred verification
 
@@ -25,3 +26,9 @@
 - `pnpm run check` on Node 22 exited 0 with 170 tests, 97.67% line coverage and 3,527 static pages. The production header gate passed. Static inspection confirmed both locales, the event script and three rendered Max Lab slots.
 - `node packages/data/scripts/build-events.mjs --offline` and `node packages/data/scripts/build-data.mjs --offline --dry-run` exited 0. An empty upstream feed was rejected with exit 1 and the committed event snapshot retained the same checksum.
 - `pnpm run test:e2e` exited 1 before Chromium because preview cannot bind loopback in the local sandbox. Playwright discovered five scenarios. The Phase 3 browser run and scheduled refresh are pending CI verification.
+
+## Phase 4 kickoff
+
+- The engineering case study adds two static pages and is linked from the bilingual portal footer. Its article copy is separate from the dictionaries consumed by client islands.
+- The Phase 3 solo scenario models Max meter, incoming damage, switching, guard and healing with explicit inputs. Source-based numerical tests cover these transitions.
+- A combined Node 22 `pnpm run check` exited 0 with 177 tests, 97.74% line coverage and 3,529 static pages. Browser execution is still blocked locally by the preview server bind.

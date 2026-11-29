@@ -395,6 +395,7 @@ export const PT_STRINGS = {
     navDex: 'Pokédex',
     navMoves: 'Ataques',
     navTypes: 'Tipos',
+    navEngineering: 'Engenharia',
     navTools: 'Ferramentas',
     switchLocaleAria: 'Switch to English',
     privacyPath: '/pt/privacidade',

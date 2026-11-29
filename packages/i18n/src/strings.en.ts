@@ -393,6 +393,7 @@ export const EN_STRINGS = {
     navDex: 'Pokédex',
     navMoves: 'Moves',
     navTypes: 'Types',
+    navEngineering: 'Engineering',
     navTools: 'Tools',
     switchLocaleAria: 'Mudar para Português',
     privacyPath: '/en/privacy',

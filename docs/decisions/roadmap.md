@@ -11,11 +11,12 @@ Snapshot updated on 2026-11-29 (aligned with `docs/PROJECT.md` and `docs/DECISIO
 
 ## In Progress
 
-- **Phase 3 (Live Events & Max Lab):** The local branch adds bilingual `/events` for a validated ScrapedDuck snapshot, a curated official event fallback and a raid rotation that expires after 48 hours. A daily workflow proposes snapshot updates as PRs. Bilingual `/max` compares up to three Pokémon's damage during a Max phase with curated battle presets.
-- **Still open:** Model meter gain, boss attacks, switching, guard and healing before treating Max Lab as a full fight simulator. Recheck boss parameters when events recur. Run browser tests on the Phase 3 branch before publication.
+- **Phase 3 (Live Events & Max Lab):** The local branch adds bilingual `/events` for a validated ScrapedDuck snapshot, a curated official event fallback and a raid rotation that expires after 48 hours. A daily workflow proposes snapshot updates as PRs. Bilingual `/max` compares Max phase damage and estimates a deterministic solo battle with three Pokémon, adjustable meter and boss cadence, switching, Max Guard and Max Spirit.
+- **Phase 3 validation pending:** Run browser tests and validate the scheduled refresh before publication. Recheck historical boss presets when encounters recur. The solo scenario uses explicit assumptions and does not model group battles.
+- **Phase 4 (Guides, Newsletter & Engineering Showcase):** Bilingual `/engineering` explains the architecture, simulation methodology, and verification path using the existing Astro renderer. Engine-backed MDX guides and the PR-reviewed digest workflow remain next.
 
 ## Upcoming Phases
-- **Phase 4 (MDX Guides, Newsletter & Engineering Showcase):** Engine-backed bilingual MDX raid/meta guides, PR-reviewed digest workflow (`Overlay A` offline assisted), and `/engineering` architecture case study.
+
 - **Phase 5 (Optional Accounts, Cloud Sync & Community Forum — escalates to `P2`):** Opt-in OAuth (Google/Discord), versioned cloud team sync, and moderated forum with server-side row-level authorization (`D6.02`) and full LGPD inventory (`D6.08`).
 
 ## Phase 3 Sources
