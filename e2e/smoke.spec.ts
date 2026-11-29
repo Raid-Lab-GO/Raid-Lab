@@ -1,5 +1,5 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import eventSnapshot from '../packages/data/snapshots/live-events.json';
 
 async function monitorRuntimeAndCspErrors(page: Page): Promise<string[]> {
   const errors: string[] = [];
@@ -211,6 +211,8 @@ test.describe('event schedule', () => {
   });
 
   test('hides the raid rotation at expiry while the page stays visible', async ({ page }) => {
+    const snapshotFile = new URL('../packages/data/snapshots/live-events.json', import.meta.url);
+    const eventSnapshot = JSON.parse(readFileSync(snapshotFile, 'utf8')) as { updatedAt: string };
     const expires = Date.parse(eventSnapshot.updatedAt) + 48 * 60 * 60 * 1000;
     await page.clock.install({ time: new Date(expires - 5_000) });
     await page.clock.pauseAt(new Date(expires - 1_000));
