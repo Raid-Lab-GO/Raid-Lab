@@ -2,7 +2,13 @@
 import React from 'react';
 import { BookmarkPlus, CheckCircle2, Info, Users } from 'lucide-react';
 import type { BattleConfig, CalculationResult } from '@raid-lab/engine/types';
-import { formatLocalizedEffectiveness, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import {
+  formatLocalizedEffectiveness,
+  localizeMoveName,
+  localizePokemonName,
+  TRANSLATIONS,
+  type Locale,
+} from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon } from '@raid-lab/ui';
 import { ShadowAuraIcon } from '@raid-lab/ui';
@@ -198,7 +204,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
                 {result.fastSTAB > 1 && ' · STAB'}
               </div>
               <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                {result.fastMove.name}{' '}
+                {localizeMoveName(result.fastMove.id, result.fastMove.name, locale)}{' '}
                 <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
                   ({result.fastDmg} {t.dmgShort})
                 </span>
@@ -215,7 +221,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({ result, config, loca
                 {result.chargedSTAB > 1 && ' · STAB'}
               </div>
               <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                {result.chargedMove.name}{' '}
+                {localizeMoveName(result.chargedMove.id, result.chargedMove.name, locale)}{' '}
                 <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
                   ({result.chargedDmg.toFixed(0)} {t.dmgShort})
                 </span>

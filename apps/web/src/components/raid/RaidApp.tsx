@@ -54,8 +54,8 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
   const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
   const [snapshots, setSnapshots] = useState<ComparisonSnapshot[]>(() =>
     loadSnapshots(DEFAULT_CONFIG).flatMap((snap) => {
-      const result = calculateRaidBattle(snap.config);
-      return result ? [{ ...snap, result }] : [];
+      const res = calculateRaidBattle(snap.config);
+      return res ? [{ ...snap, result: res }] : [];
     })
   );
   const [linkCopied, setLinkCopied] = useState(false);
@@ -64,20 +64,20 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
   const [justSavedToTeam, setJustSavedToTeam] = useState(false);
   const [locale, setLocale] = useState<Locale>(() => initialLocale ?? loadPrefs().locale ?? detectLocale());
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const stored = loadPrefs().darkMode;
-    if (typeof stored === 'boolean') return stored;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+    const saved = loadPrefs().darkMode;
+    return typeof saved === 'boolean'
+      ? saved
+      : typeof document !== 'undefined' &&
+          (document.documentElement.classList.contains('dark') ||
+            (window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false));
   });
 
   useEffect(() => {
     saveConfig(config, DEFAULT_CONFIG);
   }, [config]);
-
   useEffect(() => {
     savePrefs({ locale, darkMode });
   }, [locale, darkMode]);
-
   useEffect(() => {
     saveSnapshots(snapshots.map(({ id, label, config: c }) => ({ id, label, config: c })));
   }, [snapshots]);
@@ -97,11 +97,8 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
   useEffect(() => {
     saveSavedTeam(savedTeam);
   }, [savedTeam]);
-
   useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) root.classList.add('dark');
-    else root.classList.remove('dark');
+    document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
 
   useEffect(() => {
@@ -304,7 +301,10 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
       />
 
       {/* Main Content Viewport */}
-      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 pb-36 md:pb-6 sm:px-6 lg:px-8 space-y-6"
+      >
         {activeTab === 'simulator' && (
           <>
             {/* Attacker & Defender Split Glass Panels (elevated z-30 so dropdowns always float over ModifiersBar) */}
@@ -423,7 +423,7 @@ export default function RaidApp({ initialLocale, homeHref, localeSwitchHref, pri
                 href={privacyHref}
                 className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline"
               >
-                {locale === 'pt' ? 'Privacidade' : 'Privacy'}
+                {t.privacyLink}
               </a>
             </>
           )}

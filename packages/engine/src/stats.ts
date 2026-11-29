@@ -118,15 +118,24 @@ export function getCPM(level: number): number {
   return CPM_TABLE[snapped];
 }
 
+function clampIv(iv: number): number {
+  return Number.isFinite(iv) ? Math.min(15, Math.max(0, iv)) : 0;
+}
+
 /** Standard GO damage per hit: floor(0.5 * power * atk / def * multipliers) + 1. */
 export function computeDamage(power: number, atk: number, def: number, multiplier: number): number {
-  return Math.floor(0.5 * power * (atk / def) * multiplier) + 1;
+  const safePower = Number.isFinite(power) ? Math.max(0, power) : 0;
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  const safeDef = Number.isFinite(def) && def > 0 ? def : 1;
+  const safeMult = Number.isFinite(multiplier) ? Math.max(0, multiplier) : 0;
+  return Math.floor(0.5 * safePower * (safeAtk / safeDef) * safeMult) + 1;
 }
 
 export function computeCp(pokemon: Pokemon, level: number, atkIV: number, defIV: number, staIV: number): number {
   const cpm = getCPM(level);
-  const cp = Math.floor(
-    ((pokemon.atk + atkIV) * Math.sqrt(pokemon.def + defIV) * Math.sqrt(pokemon.sta + staIV) * cpm * cpm) / 10
-  );
+  const a = clampIv(atkIV);
+  const d = clampIv(defIV);
+  const s = clampIv(staIV);
+  const cp = Math.floor(((pokemon.atk + a) * Math.sqrt(pokemon.def + d) * Math.sqrt(pokemon.sta + s) * cpm * cpm) / 10);
   return Math.max(10, cp);
 }

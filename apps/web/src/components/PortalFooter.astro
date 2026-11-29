@@ -1,0 +1,38 @@
+---
+import { dataMeta } from '@raid-lab/data';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+
+interface Props {
+  locale: 'pt' | 'en';
+}
+
+const { locale } = Astro.props;
+const t = TRANSLATIONS[locale];
+const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocale, {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<footer class="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-4 sm:px-6 lg:px-8">
+  <div
+    class="flex flex-col gap-2 border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <p>{t.portal.footerNote(dataDate)}</p>
+    <div class="flex items-center gap-4 shrink-0">
+      <a href={t.portal.privacyPath} class="hover:text-slate-900 dark:hover:text-white transition-colors">
+        {t.portal.privacyLabel}
+      </a>
+      <a
+        href="https://github.com/hiagoyanes/raid-lab"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-slate-900 dark:hover:text-white transition-colors"
+      >
+        GitHub
+      </a>
+    </div>
+  </div>
+</footer>

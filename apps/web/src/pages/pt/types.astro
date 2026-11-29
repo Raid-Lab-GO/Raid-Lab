@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortalHeader from '../../components/PortalHeader.astro';
+import PortalFooter from '../../components/PortalFooter.astro';
+import { TypeChartTool } from '../../components/TypeChartTool';
+---
+
+<BaseLayout
+  title="Tabela de Tipos · Raid Lab"
+  description="Analisador interativo de fraquezas e resistências de tipos simples e duplos em Pokémon GO."
+  locale="pt"
+  canonicalPath="/pt/types"
+  altPath="/en/types"
+>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="pt" active="types" altHref="/en/types" />
+    <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Tabela de Tipos</h1>
+      <TypeChartTool locale="pt" client:load />
+    </main>
+    <PortalFooter locale="pt" />
+  </div>
+</BaseLayout>

@@ -10,7 +10,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   altPath="/en/privacy"
   noindex
 >
-  <main class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+  <main id="main-content" class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
     <article class="glass-panel p-7 sm:p-9 space-y-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
       <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Privacidade</h1>
       <p>O Raid Lab é gratuito, não exige cadastro e não usa cookies de rastreamento.</p>
@@ -20,15 +20,24 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         de estatísticas sem cookies, para contar visitas de forma agregada: página aberta, site de origem, país,
         navegador e tipo de aparelho. Não guardamos endereço IP nem criamos perfis individuais (LGPD, art. 7º, IX).
       </p>
-      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Dados locais</h2>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Dados locais e exclusão</h2>
       <p>
-        Configurações, times salvos e arquivos CSV importados do Poke Genie são processados exclusivamente no seu
-        navegador e jamais enviados a servidores externos.
+        Configurações, simulações salvas, times, arquivos CSV importados do Poke Genie e capturas de tela analisadas no
+        <strong>IV Vision</strong> são processados exclusivamente na memória e no <code>localStorage</code> do seu
+        navegador — jamais são enviados a servidores externos. Você pode apagar times e comparações diretamente nos
+        botões de limpeza do aplicativo ou limpando os dados do site no navegador.
       </p>
-      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Aviso</h2>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Suporte e aviso</h2>
       <p>
         Projeto de fã sem fins comerciais, sem vínculo com Niantic, Nintendo, Creatures, GAME FREAK ou The Pokémon
-        Company.
+        Company. Para relatar problemas, abra uma issue em{' '}
+        <a
+          href="https://github.com/hiagoyanes/raid-lab/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sky-600 dark:text-sky-400 underline">GitHub Issues</a
+        >{' '}
+        (sem anexar exportações pessoais ou credenciais).
       </p>
       <p class="pt-2">
         <a href="/pt/" class="font-semibold text-sky-600 dark:text-sky-400 hover:underline">← Voltar ao Raid Lab</a>

@@ -1,0 +1,43 @@
+---
+import { POKEMON_LIST, type Pokemon } from '@raid-lab/engine';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DexDetail from '../../../components/DexDetail.astro';
+
+export function getStaticPaths() {
+  return POKEMON_LIST.map((pokemon) => ({
+    params: { id: pokemon.id },
+    props: { pokemon },
+  }));
+}
+
+interface Props {
+  pokemon: Pokemon;
+}
+
+const { pokemon } = Astro.props;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Raid Lab', item: 'https://raid-lab.pages.dev/en/' },
+    { '@type': 'ListItem', position: 2, name: 'Pokédex', item: 'https://raid-lab.pages.dev/en/dex/' },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: pokemon.name,
+      item: `https://raid-lab.pages.dev/en/dex/${pokemon.id}/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${pokemon.name} · Pokédex · Raid Lab`}
+  description={`Base stats, 100% IV CP table, weaknesses, and movesets for ${pokemon.name} in Pokémon GO.`}
+  locale="en"
+  canonicalPath={`/en/dex/${pokemon.id}`}
+  altPath={`/pt/dex/${pokemon.id}`}
+  jsonLd={jsonLd}
+>
+  <DexDetail pokemon={pokemon} locale="en" />
+</BaseLayout>

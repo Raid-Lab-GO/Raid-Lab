@@ -1,6 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HubHome from '../../components/HubHome.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Raid Lab',
+  url: 'https://raid-lab.pages.dev/pt/',
+  inLanguage: 'pt-BR',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  description:
+    'Simulador de reides, Top Counters, Pokédex estática e ferramentas gratuitas sem anúncios para Pokémon GO.',
+};
 ---
 
 <BaseLayout
@@ -9,6 +22,7 @@ import HubHome from '../../components/HubHome.astro';
   locale="pt"
   canonicalPath="/pt/"
   altPath="/en/"
+  jsonLd={jsonLd}
 >
   <HubHome locale="pt" />
 </BaseLayout>

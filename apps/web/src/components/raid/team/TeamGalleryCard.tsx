@@ -1,6 +1,6 @@
 // Team tab, gallery view: one card per saved Pokémon with its moves and live result against the boss.
 import React from 'react';
-import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon, TypeInlineList } from '@raid-lab/ui';
 import { BestBuddyRibbonIcon, ShadowAuraIcon } from '@raid-lab/ui';
@@ -82,14 +82,14 @@ export const TeamGalleryCard: React.FC<TeamGalleryCardProps> = ({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100 truncate">
             <TypeIcon type={fastMove.type} size={15} locale={locale} />
-            <span className="truncate">{fastMove.name}</span>
+            <span className="truncate">{localizeMoveName(fastMove.id, fastMove.name, locale)}</span>
           </span>
           <span className="font-mono text-[10px] text-slate-400 shrink-0">{t.fastAttack}</span>
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white truncate">
             <TypeIcon type={chargedMove.type} size={15} locale={locale} />
-            <span className="truncate">{chargedMove.name}</span>
+            <span className="truncate">{localizeMoveName(chargedMove.id, chargedMove.name, locale)}</span>
           </span>
           <span className="font-mono text-[10px] text-slate-400 shrink-0">{t.chargedAttack}</span>
         </div>
@@ -97,7 +97,7 @@ export const TeamGalleryCard: React.FC<TeamGalleryCardProps> = ({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white truncate">
               <TypeIcon type={secondChargedMove.type} size={15} locale={locale} />
-              <span className="truncate">{secondChargedMove.name}</span>
+              <span className="truncate">{localizeMoveName(secondChargedMove.id, secondChargedMove.name, locale)}</span>
             </span>
             <span className="font-mono text-[10px] text-slate-400 shrink-0">{t.chargedAttack} 2</span>
           </div>

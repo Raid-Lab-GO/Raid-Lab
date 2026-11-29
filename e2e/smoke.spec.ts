@@ -1,40 +1,182 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-test('preserves legacy #s= simulation links when redirecting from root', async ({ page }) => {
-  await page.goto('/#s=eyJ3ZWF0aGVyIjoiY2xvdWR5In0');
-  await expect(page).toHaveURL(/\/(pt|en)\/raids#s=eyJ3ZWF0aGVyIjoiY2xvdWR5In0/);
-  await expect(page.locator('#results')).toBeVisible();
-});
-
-test('renders Home Hub and runs Raid Simulator + Top Counters Web Worker without errors', async ({ page }) => {
+async function monitorRuntimeAndCspErrors(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
   });
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      console.error(`CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`);
+    });
+  });
+  return errors;
+}
 
-  // Home Hub renders statically in PT-BR and links to /pt/raids.
-  await page.goto('/pt/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.locator('header a[href="/pt/raids"]').click();
-  await expect(page).toHaveURL(/\/pt\/raids/);
+test('preserves legacy #s= links and sanitizes hostile modifier payloads under production CSP (DEF-03 / NEW-01)', async ({
+  page,
+}) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
 
-  // Raid Simulator island mounts and renders DPS results.
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('RaidLab');
+  await page.goto('/#s=eyJ3ZWF0aGVyIjoiY2xvdWR5In0');
+  await expect(page).toHaveURL(/\/(pt|en)\/raids#s=eyJ3ZWF0aGVyIjoiY2xvdWR5In0/);
   await expect(page.locator('#results')).toBeVisible();
 
-  // Open Top Counters tab and verify the Web Worker produces ranked rows.
+  // Hostile negative partyPower (-10) must be sanitized to default rather than rendering negative DPS.
+  const raidResp = await page.goto('/pt/raids/#s=eyJwYXJ0eVBvd2VyIjotMTB9');
+  expect(raidResp?.headers()['content-security-policy']).toContain("script-src 'self'");
+  await expect(page.locator('#results')).toBeVisible();
+  const resultsText = (await page.locator('#results').textContent()) ?? '';
+  expect(resultsText).not.toContain('-306');
+  expect(resultsText).toContain('Cauda do Dragão');
+  expect(errors).toEqual([]);
+});
+
+test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulator, slider focus, and 2-step confirmation under CSP', async ({
+  page,
+}) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
+
+  const homeResp = await page.goto('/pt/');
+  expect(homeResp?.headers()['content-security-policy']).toContain("script-src 'self'");
+  expect(homeResp?.headers()['x-content-type-options']).toBe('nosniff');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  // WCAG 2.2 AA: First Tab focuses skip-to-content link with visible focus outline.
+  await page.keyboard.press('Tab');
+  const skipLink = page.locator('a[href="#main-content"]');
+  await expect(skipLink).toBeFocused();
+  await expect(page.locator('main#main-content')).toBeVisible();
+
+  // PortalHeader theme toggle switches html.dark, aria-pressed, and aria-label cleanly (DEF-11 / NEW-02).
+  const themeBtn = page.locator('[data-theme-toggle]');
+  const wasDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await expect(themeBtn).toHaveAttribute('aria-pressed', wasDark ? 'true' : 'false');
+  await themeBtn.click();
+  const isDarkAfter = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  expect(isDarkAfter).toBe(!wasDark);
+  await expect(themeBtn).toHaveAttribute('aria-pressed', isDarkAfter ? 'true' : 'false');
+  await expect(themeBtn).toHaveAttribute('aria-label', isDarkAfter ? 'Ativar modo claro' : 'Ativar modo escuro');
+
+  // Overlay E: Trailing-slash canonical, WebApplication JSON-LD, and filtered sitemap-0.xml.
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://raid-lab.pages.dev/pt/');
+  const homeLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(homeLdRaw).toBeTruthy();
+  expect(JSON.parse(homeLdRaw!)['@type']).toBe('WebApplication');
+
+  const sitemapRes = await page.request.get('/sitemap-0.xml');
+  expect(sitemapRes.status()).toBe(200);
+  const sitemapXml = await sitemapRes.text();
+  expect(sitemapXml).toContain('https://raid-lab.pages.dev/pt/raids/');
+  expect(sitemapXml).not.toContain('/privacidade/');
+  expect(sitemapXml).not.toContain('/privacy/');
+
+  await page.locator('header a[href="/pt/raids"]').click();
+  await expect(page).toHaveURL(/\/pt\/raids/);
+  await expect(page.locator('#results')).toContainText('Cauda do Dragão');
+
+  // WCAG 2.2 SC 2.4.7: Real keyboard Tab into range slider shows visible focus indicator (DEF-06).
+  const levelSlider = page.locator('#atk-level-slider');
+  await page.getByRole('button', { name: '51★' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(levelSlider).toBeFocused();
+  const sliderOutline = await levelSlider.evaluate((el) => window.getComputedStyle(el).outlineStyle);
+  expect(sliderOutline).not.toBe('none');
+
+  // Top Counters Web Worker tab under worker-src 'self'.
   const nav = page.getByRole('navigation', { name: 'Primary navigation' });
   await nav.getByRole('button').nth(1).click();
   const countersSection = page.locator('section[aria-busy]');
   await expect(countersSection).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 });
-  const rowCount = await page.locator('table tbody tr').count();
-  expect(rowCount).toBeGreaterThan(5);
+  expect(await page.locator('table tbody tr').count()).toBeGreaterThan(5);
 
-  // Language toggle switches to /en/raids cleanly.
+  // Compare tab: D2.04 two-step confirmation before destructive Clear All.
+  await nav.getByRole('button', { name: 'Comparar' }).click();
+  await page.getByRole('button', { name: 'Salvar Simulação Atual' }).first().click();
+  await expect(page.locator('table tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Limpar Tudo' }).click();
+  await expect(page.locator('table tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.locator('table tbody tr')).toHaveCount(0);
+
+  await nav.getByRole('button', { name: 'Simulador' }).click();
   await page.locator('header button', { hasText: 'PT' }).click();
   await expect(page).toHaveURL(/\/en\/raids/);
-  await expect(page.locator('#results')).toBeVisible();
+  await expect(page.locator('#results')).toContainText('Dragon Tail');
+
+  expect(errors).toEqual([]);
+});
+
+test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs, and 320px reflow across all routes under CSP', async ({
+  page,
+}) => {
+  const errors = await monitorRuntimeAndCspErrors(page);
+
+  // Pokédex index & D2.03 actionable empty-filter recovery state.
+  const dexResp = await page.goto('/pt/dex/');
+  expect(dexResp?.headers()['content-security-policy']).toContain("script-src 'self'");
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pokédex');
+  await page.getByRole('searchbox', { name: 'Buscar Pokémon' }).fill('zzzz-inexistente');
+  await expect(page.getByText('Nenhum Pokémon encontrado com esses filtros.')).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  expect(await page.locator('a[href^="/pt/dex/"]').count()).toBeGreaterThan(20);
+
+  // Static Zero-JS species page + trailing-slash canonical + BreadcrumbList JSON-LD (DEF-05).
+  await page.goto('/pt/dex/rayquaza_mega/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Rayquaza');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://raid-lab.pages.dev/pt/dex/rayquaza_mega/'
+  );
+  await expect(page.locator('a[href*="/pt/raids#s="]').first()).toBeVisible();
+  const dexLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(dexLdRaw!)['@type']).toBe('BreadcrumbList');
+
+  // Moves catalog & Type Chart.
+  await page.goto('/pt/moves/');
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await expect(page.locator('table tbody tr').count()).resolves.toBeGreaterThan(100);
+  await page.goto('/pt/types/');
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Tipo Primário' })).toBeVisible();
+
+  // Tools workbench: Lucky IV floor Rank #1 regression (DEF-02) + WAI-ARIA keyboard tabs + Power-Up input.
+  await page.goto('/pt/tools/');
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Sortudo (12)' }).click();
+  await expect(page.locator('#tool-panel-pvp')).not.toContainText('0/15/15');
+  await expect(page.locator('#tool-panel-pvp')).toContainText('/ 64');
+
+  const pvpTab = page.getByRole('tab', { name: 'Rank PvP' });
+  await pvpTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Strings de Busca' })).toBeFocused();
+  await expect(page.locator('code')).toContainText('3*&sombroso');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Custo de Nível' })).toBeFocused();
+  const targetInput = page.getByLabel('Nível Alvo');
+  await targetInput.fill('50');
+  await expect(targetInput).toHaveValue('50');
+  await expect(page.getByText('475.000')).toBeVisible();
+
+  // WCAG 2.2 SC 1.4.10 (D2.09 / DEF-10): 320 CSS px reflow across all 7 primary routes.
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of [
+    '/pt/',
+    '/pt/raids/',
+    '/pt/dex/',
+    '/pt/dex/rayquaza_mega/',
+    '/pt/moves/',
+    '/pt/types/',
+    '/pt/tools/',
+  ]) {
+    await page.goto(route);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `Expected no horizontal overflow at 320px on ${route}`).toBeLessThanOrEqual(0);
+  }
 
   expect(errors).toEqual([]);
 });

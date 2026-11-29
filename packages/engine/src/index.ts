@@ -11,3 +11,6 @@ export * from './raidBattle';
 export * from './rankings';
 export * from './bossScenarios';
 export * from './topCounterInputs';
+export * from './pvpRank';
+export * from './powerUp';
+export * from './searchStrings';

@@ -1,187 +1,78 @@
 ---
-import { dataMeta } from '@raid-lab/data';
-import { BrandPokeballIcon } from '@raid-lab/ui';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+import PortalFooter from './PortalFooter.astro';
+import PortalHeader from './PortalHeader.astro';
 
 interface Props {
   locale: 'pt' | 'en';
 }
 
 const { locale } = Astro.props;
-const isPt = locale === 'pt';
-const altHref = isPt ? '/en/' : '/pt/';
+const t = TRANSLATIONS[locale];
+const p = t.portal;
 const raidsHref = `/${locale}/raids`;
-const privacyHref = isPt ? '/pt/privacidade' : '/en/privacy';
+const dexHref = `/${locale}/dex`;
+const movesHref = `/${locale}/moves`;
+const typesHref = `/${locale}/types`;
+const toolsHref = `/${locale}/tools`;
 
-const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(isPt ? 'pt-BR' : 'en-US', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const modules = isPt
-  ? [
-      {
-        title: 'Simulador de Reides',
-        href: raidsHref,
-        status: 'No ar',
-        live: true,
-        accent: 'sky',
-        summary: 'DPS, TDO, Top Counters em Web Worker, importação do Poke Genie e comparador de ataques.',
-      },
-      {
-        title: 'Database Viva (/dex)',
-        status: 'Fase 2',
-        live: false,
-        accent: 'sky',
-        summary: 'Fichas instantâneas de espécies, ataques oficiais em PT-BR, PC 100% e strings de busca.',
-      },
-      {
-        title: 'IV Vision & Ferramentas',
-        status: 'Fase 2',
-        live: false,
-        accent: 'emerald',
-        summary: 'Leitura local de prints de IV no navegador, ranking de PvP e planejador de fortalecimento.',
-      },
-      {
-        title: 'Eventos & Chefes Atuais',
-        status: 'Fase 3',
-        live: false,
-        accent: 'amber',
-        summary: 'Calendário no seu fuso horário, ovos, pesquisas e chefes ativos ligados em 1 clique ao simulador.',
-      },
-      {
-        title: 'Max Lab (Dinamax & Gigamax)',
-        status: 'Fase 3',
-        live: false,
-        accent: 'rose',
-        summary: 'Ferramenta dedicada de Batalhas Max: Tanques 0,5 s, Curandeiros, Finalizadores e Esquadrão de 3.',
-      },
-      {
-        title: 'Guias Vivos & Comunidade',
-        status: 'Fases 4–5',
-        live: false,
-        accent: 'indigo',
-        summary: 'Artigos MDX conectados ao motor matemático, resumo semanal e discussões com cards interativos.',
-      },
-    ]
-  : [
-      {
-        title: 'Raid Simulator',
-        href: raidsHref,
-        status: 'Live',
-        live: true,
-        accent: 'sky',
-        summary: 'DPS, TDO, Web Worker Top Counters, Poke Genie import, and moveset rankings.',
-      },
-      {
-        title: 'Live Database (/dex)',
-        status: 'Phase 2',
-        live: false,
-        accent: 'sky',
-        summary: 'Instant static species pages, official moves, 100% IV CP tables, and search strings.',
-      },
-      {
-        title: 'IV Vision & Utilities',
-        status: 'Phase 2',
-        live: false,
-        accent: 'emerald',
-        summary: 'Client-side screenshot IV reader, PvP Stat Product ranker, and power-up planner.',
-      },
-      {
-        title: 'Events & Active Bosses',
-        status: 'Phase 3',
-        live: false,
-        accent: 'amber',
-        summary: 'Local-timezone schedule, egg pools, field research, and active bosses linked to the simulator.',
-      },
-      {
-        title: 'Max Lab (Dynamax & Gigantamax)',
-        status: 'Phase 3',
-        live: false,
-        accent: 'rose',
-        summary: 'Dedicated Max Battle planner: 0.5s Tanks, Healers, Max Attackers, and 3-Pokémon squads.',
-      },
-      {
-        title: 'Live Guides & Community',
-        status: 'Phases 4–5',
-        live: false,
-        accent: 'indigo',
-        summary: 'Engine-backed MDX meta guides, weekly digest, and discussions with live matchup embeds.',
-      },
-    ];
+const modules = [
+  { title: p.modRaidsTitle, href: raidsHref, status: p.statusLive, live: true, summary: p.modRaidsSummary },
+  { title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
+  { title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
+  { title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
+  { title: p.modEventsTitle, status: p.statusPhase3, live: false, summary: p.modEventsSummary },
+  { title: p.modGuidesTitle, status: p.statusPhases45, live: false, summary: p.modGuidesSummary },
+];
 ---
 
 <div class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8">
-    <div
-      class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-4 rounded-[20px] px-4 py-2.5 sm:px-5"
-    >
-      <a href={`/${locale}/`} class="flex items-center gap-2.5 min-w-0">
-        <BrandPokeballIcon size={28} className="shrink-0" />
-        <span class="truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">RaidLab</span>
-      </a>
+  <PortalHeader locale={locale} active="home" altHref={p.altHomeHref} />
 
-      <nav aria-label="Primary navigation" class="flex items-center gap-2">
-        <a
-          href={raidsHref}
-          class="rounded-[12px] bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition-colors"
-        >
-          {isPt ? 'Abrir Simulador' : 'Open Simulator'}
-        </a>
-        <a
-          href={altHref}
-          class="glass-control inline-flex h-9 min-w-[44px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100"
-          aria-label={isPt ? 'Switch to English' : 'Mudar para Português'}
-        >
-          {locale.toUpperCase()}
-        </a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+  <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
     <section class="glass-panel p-7 sm:p-10">
       <div class="max-w-2xl space-y-4">
         <span
           class="inline-flex items-center rounded-full bg-sky-500/12 border border-sky-500/25 px-3 py-1 font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300"
         >
-          {isPt ? 'Ecossistema Pokémon GO · Gratuito e sem anúncios' : 'Pokémon GO Ecosystem · Free & Ad-Free'}
+          {p.heroBadge}
         </span>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {
-            isPt
-              ? 'Ferramentas rápidas, dados verificados e matemática transparente para Pokémon GO.'
-              : 'Fast tools, verified game data, and transparent battle math for Pokémon GO.'
-          }
+          {p.heroTitle}
         </h1>
         <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          {
-            isPt
-              ? 'O Raid Lab nasceu como calculadora de DPS para reides e está evoluindo para um hub unificado com Database, Eventos, Max Lab e gestão local da sua coleção — tudo rápido no celular e sem anúncios.'
-              : 'Raid Lab started as a raid DPS calculator and is expanding into a unified hub with a Pokédex database, live events, Max Lab, and local collection tools — fast on mobile and ad-free.'
-          }
+          {p.heroLead}
         </p>
         <div class="pt-2 flex flex-wrap gap-3">
           <a
             href={raidsHref}
             class="inline-flex items-center gap-2 rounded-[16px] bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 transition-colors"
           >
-            {isPt ? 'Ir para o Simulador de Reides' : 'Launch Raid Simulator'}
+            {p.ctaRaids}
           </a>
           <a
-            href="https://github.com/Raid-Lab-GO/raid-lab"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={dexHref}
             class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
           >
-            GitHub
+            {p.ctaDex}
+          </a>
+          <a
+            href={typesHref}
+            class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+          >
+            {p.ctaTypes}
+          </a>
+          <a
+            href={toolsHref}
+            class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
+          >
+            {p.ctaTools}
           </a>
         </div>
       </div>
     </section>
 
-    <section aria-label={isPt ? 'Módulos da plataforma' : 'Platform modules'} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-label={p.modulesAria} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         modules.map((mod) =>
           mod.live && mod.href ? (
@@ -200,9 +91,7 @@ const modules = isPt
                 </div>
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mod.summary}</p>
               </div>
-              <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">
-                {isPt ? 'Abrir ferramenta →' : 'Open tool →'}
-              </span>
+              <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">{p.openTool}</span>
             </a>
           ) : (
             <article class="glass-panel p-6 flex flex-col justify-between gap-4 opacity-80">
@@ -222,30 +111,5 @@ const modules = isPt
     </section>
   </main>
 
-  <footer class="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-2 sm:px-6 lg:px-8">
-    <div
-      class="flex flex-col gap-2 border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <p>
-        {
-          isPt
-            ? `Dados do jogo atualizados em ${dataDate} · Projeto de fã sem fins comerciais, sem vínculo com Niantic ou The Pokémon Company.`
-            : `Game data updated ${dataDate} · Non-commercial fan project, not affiliated with Niantic or The Pokémon Company.`
-        }
-      </p>
-      <div class="flex items-center gap-4 shrink-0">
-        <a href={privacyHref} class="hover:text-slate-900 dark:hover:text-white transition-colors">
-          {isPt ? 'Privacidade' : 'Privacy'}
-        </a>
-        <a
-          href="https://github.com/Raid-Lab-GO/raid-lab"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-slate-900 dark:hover:text-white transition-colors"
-        >
-          GitHub
-        </a>
-      </div>
-    </div>
-  </footer>
+  <PortalFooter locale={locale} />
 </div>

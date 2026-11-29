@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortalHeader from '../../components/PortalHeader.astro';
+import PortalFooter from '../../components/PortalFooter.astro';
+import { ToolsWorkbench } from '../../components/tools/ToolsWorkbench';
+---
+
+<BaseLayout
+  title="Ferramentas · Raid Lab"
+  description="Rank PvP por Stat Product, Gerador de Strings de Busca em PT-BR, Calculadora de Poeira Estelar/Doces e IV Vision local no navegador."
+  locale="pt"
+  canonicalPath="/pt/tools"
+  altPath="/en/tools"
+>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="pt" active="tools" altHref="/en/tools" />
+    <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Ferramentas</h1>
+      <ToolsWorkbench locale="pt" client:load />
+    </main>
+    <PortalFooter locale="pt" />
+  </div>
+</BaseLayout>

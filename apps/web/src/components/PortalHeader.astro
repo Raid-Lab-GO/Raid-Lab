@@ -1,0 +1,106 @@
+---
+import { TRANSLATIONS } from '@raid-lab/i18n';
+import { BrandPokeballIcon } from '@raid-lab/ui';
+
+interface Props {
+  locale: 'pt' | 'en';
+  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools';
+  altHref: string;
+}
+
+const { locale, active, altHref } = Astro.props;
+const t = TRANSLATIONS[locale];
+
+const links = [
+  { id: 'raids', href: `/${locale}/raids`, label: t.portal.navRaids },
+  { id: 'dex', href: `/${locale}/dex`, label: t.portal.navDex },
+  { id: 'moves', href: `/${locale}/moves`, label: t.portal.navMoves },
+  { id: 'types', href: `/${locale}/types`, label: t.portal.navTypes },
+  { id: 'tools', href: `/${locale}/tools`, label: t.portal.navTools },
+] as const;
+---
+
+<header class="sticky top-0 z-50 px-3 pt-3 sm:px-6 lg:px-8">
+  <div
+    class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-2 sm:gap-5 rounded-[20px] px-3 py-2.5 sm:px-5"
+  >
+    <a
+      href={`/${locale}/`}
+      aria-label="RaidLab"
+      class="flex items-center gap-2.5 min-w-0 shrink-0 hover:opacity-90 transition-opacity"
+    >
+      <BrandPokeballIcon size={28} className="shrink-0" />
+      <span class="hidden min-[400px]:inline truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
+        RaidLab
+      </span>
+    </a>
+
+    <nav
+      aria-label="Primary navigation"
+      class="flex min-w-0 items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 overflow-x-auto apple-scroll"
+    >
+      {
+        links.map((item) => (
+          <a
+            href={item.href}
+            aria-current={active === item.id ? 'page' : undefined}
+            class={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+              active === item.id
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        data-label-dark={t.darkModeTooltip}
+        data-label-light={t.lightModeTooltip}
+        aria-label={t.darkModeTooltip}
+        title={t.darkModeTooltip}
+        class="glass-control inline-flex h-9 w-9 items-center justify-center text-slate-700 dark:text-slate-200"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="h-4 w-4 dark:hidden"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="hidden h-4 w-4 dark:block"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+
+      <a
+        href={altHref}
+        class="glass-control inline-flex h-9 min-w-[40px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100"
+        aria-label={t.portal.switchLocaleAria}
+      >
+        {locale.toUpperCase()}
+      </a>
+    </div>
+  </div>
+</header>

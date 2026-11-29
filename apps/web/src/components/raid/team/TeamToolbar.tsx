@@ -1,5 +1,5 @@
 // Team tab toolbar: search, sort, gallery/list switch and "clear team".
-import React from 'react';
+import React, { useState } from 'react';
 import { LayoutGrid, List, Search, X } from 'lucide-react';
 import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import type { TeamLayout, TeamSort } from '../../../state/teamViewPrefs';
@@ -34,6 +34,7 @@ export const TeamToolbar: React.FC<TeamToolbarProps> = ({
   onClearTeam,
 }) => {
   const t = TRANSLATIONS[locale];
+  const [confirmClear, setConfirmClear] = useState(false);
   const sorts = [
     { id: 'dps', label: t.teamSortDps },
     { id: 'cp', label: t.teamSortCp },
@@ -101,13 +102,35 @@ export const TeamToolbar: React.FC<TeamToolbarProps> = ({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={onClearTeam}
-          className="glass-control px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap"
-        >
-          {t.teamClearAll}
-        </button>
+        {confirmClear ? (
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClear(false);
+                onClearTeam();
+              }}
+              className="rounded-[12px] bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            >
+              {t.confirmClearTeam}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              className="glass-control px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap"
+            >
+              {t.cancelAction}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="glass-control px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          >
+            {t.teamClearAll}
+          </button>
+        )}
       </div>
     </div>
   );

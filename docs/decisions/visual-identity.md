@@ -1,13 +1,11 @@
 # Visual identity
 
-## Logo exploration discarded (2026-11-28)
+## Logo exploration discarded & `BrandPokeballIcon` retained (2026-11-28, updated 2026-11-29)
 
-**Decision:** the logo/mascot exploration (gauge, flask and hexagon directions, then a crystal mascot) was discarded by Hiago. Nothing was committed; the app keeps its current look.
+**Decision:** generic abstract logo explorations (gauge, flask, hexagon, crystal mascot, and geometric emblem replacements) were explicitly rejected by Hiago on 2026-11-28 and 2026-11-29 (*"reverta a etapa 3, nao quero um logo generico e mantenha a pokebola"*). Raid Lab retains `BrandPokeballIcon` (`@raid-lab/ui`) and `apps/web/public/favicon.svg` in its header and browser icon (`ADR-006`).
 
-**How to apply:** don't revive those directions unless Hiago asks. The palette in use: background #090c12 / #eef2f7, sky #38bdf8 / #0284c7, amber #fbbf24 accent; wordmark in Plus Jakarta Sans 800.
+**How to apply:** keep `BrandPokeballIcon` across `AppHeader.tsx` and `PortalHeader.astro`; do not replace it with generic geometric logos unless Hiago explicitly requests a new direction. Palette: background `#090c12` (dark) / `#eef2f7` (light), sky `#38bdf8` / `#0284c7`, amber `#fbbf24` accent; wordmark in `Plus Jakarta Sans` 800, numeric metrics in `JetBrains Mono` with `tabular-nums`.
 
-## Trademark constraint
+## Character & trademark boundaries
 
-**Decision:** no Pokémon characters, Poké Ball, or Niantic/Nintendo marks in Raid Lab's own branding (logo, favicon, link previews). Hiago asked for Porygon as the symbol; it was declined for this reason.
-
-**Note:** the header still uses `BrandPokeballIcon` (`AppHeader.tsx`); a future original mark should replace it.
+**Superseded note (2026-11-29):** an earlier 2026-11-28 note proposed replacing the Poké Ball header icon; Hiago superseded that note on 2026-11-29 by keeping `BrandPokeballIcon` for this non-commercial fan study project while keeping Pokémon character mascots (such as Porygon) and official Niantic/Nintendo wordmarks out of Raid Lab's own identity and maintaining the non-affiliation disclaimer in the footer and README.

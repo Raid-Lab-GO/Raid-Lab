@@ -33,6 +33,8 @@ describe('sanitizeConfig', () => {
 
   it('rejects unknown Pokémon and repairs unknown moves and enums', () => {
     expect(sanitizeConfig({ attackerId: 'missingno' }, defaults)).toBe(defaults);
+    expect(sanitizeConfig({ defenderId: 'constructor' }, defaults)).toBe(defaults);
+    expect(sanitizeConfig({ atkFastId: 'toString' }, defaults).atkFastId).toBe(defaults.atkFastId);
     const out = sanitizeConfig({ atkFastId: 'NOPE', weather: 'acid_rain', megaAllyBoost: 2, raidTier: '9' }, defaults);
     expect(out.atkFastId).toBe(defaults.atkFastId);
     expect(out.weather).toBe(defaults.weather);
@@ -40,10 +42,32 @@ describe('sanitizeConfig', () => {
     expect(out.raidTier).toBe(defaults.raidTier);
   });
 
-  it('clamps level and IVs', () => {
-    const out = sanitizeConfig({ atkLevel: 99, atkIV: 20, defIV: -3, staIV: 7.6 }, defaults);
+  it('clamps level and IVs, ignores non-finite numbers, and rejects hostile modifier/type values (DEF-03)', () => {
+    const out = sanitizeConfig(
+      {
+        atkLevel: 99,
+        atkIV: 20,
+        defIV: -3,
+        staIV: 7.6,
+        customHp: Number.NaN,
+        partyPower: -10,
+        friendship: 100_000,
+        dodgeBoss: -5,
+        adventureEffect: 'hacked',
+        defType1: 'NotAType',
+        defType2: 'AlsoNotAType',
+      },
+      defaults
+    );
     expect(out.atkLevel).toBe(51);
     expect([out.atkIV, out.defIV, out.staIV]).toEqual([15, 0, 8]);
+    expect(out.customHp).toBe(defaults.customHp);
+    expect(out.partyPower).toBe(defaults.partyPower);
+    expect(out.friendship).toBe(defaults.friendship);
+    expect(out.dodgeBoss).toBe(defaults.dodgeBoss);
+    expect(out.adventureEffect).toBe(defaults.adventureEffect);
+    expect(out.defType1).toBe('Rock');
+    expect(out.defType2).toBe('Dark');
   });
 });
 
@@ -59,9 +83,15 @@ describe('URL hash', () => {
     expect(configFromHash(hash, defaults)).toEqual(changed);
   });
 
-  it('ignores a missing or corrupt hash', () => {
+  it.each([0, 1_000_001])('preserves the effective HP of legacy custom raid links with HP %i', (customHp) => {
+    const hash = configToHash({ ...defaults, raidTier: 'custom', customHp }, defaults);
+    expect(configFromHash(hash, defaults)?.customHp).toBe(customHp || 25_000);
+  });
+
+  it('ignores a missing, corrupt, or oversized hash', () => {
     expect(configFromHash('', defaults)).toBeNull();
     expect(configFromHash('#s=%%%not-base64', defaults)).toBeNull();
+    expect(configFromHash(`#s=${'a'.repeat(5000)}`, defaults)).toBeNull();
   });
 });
 
@@ -127,6 +157,16 @@ describe('saved team', () => {
       { ...member, id: 'bad2', secondChargedMoveId: 123 } as unknown as typeof member,
     ]);
     expect(loadSavedTeam()).toEqual([member, dualMove]);
+  });
+
+  it('keeps previously supported team sizes and long nicknames', () => {
+    const team = Array.from({ length: 5001 }, (_, index) => ({
+      ...member,
+      id: String(index),
+      nickname: index === 0 ? 'a'.repeat(65) : undefined,
+    }));
+    saveSavedTeam(team);
+    expect(loadSavedTeam()).toEqual(team);
   });
 
   it('is empty when nothing or garbage is stored', () => {
