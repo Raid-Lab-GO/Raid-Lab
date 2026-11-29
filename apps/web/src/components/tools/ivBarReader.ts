@@ -92,17 +92,26 @@ export function readIvBarsFromImageData(
   return { atkIV, defIV, staIV, confidence };
 }
 
-/** Loads a local image File into an offscreen Canvas and runs the IV bar sampler. */
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+const MAX_CANVAS_DIMENSION = 2048;
+
+/** Loads a local image File into an offscreen Canvas (downscaling huge images safely) and runs the IV bar sampler. */
 export async function scanAppraisalScreenshot(file: File): Promise<IvVisionReading | null> {
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new RangeError('Image exceeds maximum allowed size');
+  }
   const bitmap = await createImageBitmap(file);
   try {
+    const scale = Math.min(1, MAX_CANVAS_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
-    ctx.drawImage(bitmap, 0, 0);
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const img = ctx.getImageData(0, 0, width, height);
     return readIvBarsFromImageData(img.data, img.width, img.height);
   } finally {
     bitmap.close();

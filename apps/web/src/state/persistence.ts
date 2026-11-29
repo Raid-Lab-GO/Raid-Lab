@@ -1,5 +1,12 @@
-import type { BattleConfig, SavedTeamPokemon } from '@raid-lab/engine/types';
-import { MEGA_ALLY_BOOSTS, MOVES_MAP, POKEMON_MAP, WEATHER_CONDITIONS } from '@raid-lab/engine';
+import type { AdventureEffect, BattleConfig, PokemonType, SavedTeamPokemon } from '@raid-lab/engine/types';
+import {
+  ALL_TYPES,
+  getRaidBossHp,
+  MEGA_ALLY_BOOSTS,
+  MOVES_MAP,
+  POKEMON_MAP,
+  WEATHER_CONDITIONS,
+} from '@raid-lab/engine';
 
 // Everything here is a per-browser convenience: any read can fail (private
 // mode, blocked storage) and the app must still start with defaults.
@@ -9,6 +16,11 @@ const PREFS_KEY = 'raidlab_prefs_v1';
 const SNAPSHOTS_KEY = 'raidlab_snapshots_v1';
 const TEAM_KEY = 'raidlab_saved_team_v1';
 const HASH_PARAM = 's';
+const MAX_HASH_LENGTH = 4096;
+const ALLOWED_FRIENDSHIP = [1, 1.03, 1.05, 1.07, 1.1, 1.12] as const;
+const ALLOWED_PARTY_POWER = [1, 4 / 3, 1.5, 2] as const;
+const ALLOWED_ADVENTURE: readonly AdventureEffect[] = ['none', 'blade', 'bash'];
+const ALLOWED_DODGE = [1, 0.25] as const;
 
 export interface Prefs {
   locale?: 'pt' | 'en';
@@ -47,18 +59,32 @@ export function sanitizeConfig(input: unknown, defaults: BattleConfig): BattleCo
   const src = input as Record<string, unknown>;
   const out: BattleConfig = { ...defaults };
   for (const key of Object.keys(defaults) as (keyof BattleConfig)[]) {
+    if (!Object.prototype.hasOwnProperty.call(src, key)) continue;
     const value = src[key];
     if (value === undefined || typeof value !== typeof defaults[key]) continue;
+    if (typeof value === 'number' && !Number.isFinite(value)) continue;
     (out as unknown as Record<string, unknown>)[key] = value;
   }
-  if (!POKEMON_MAP[out.attackerId] || !POKEMON_MAP[out.defenderId]) return defaults;
+  if (!Object.hasOwn(POKEMON_MAP, out.attackerId) || !Object.hasOwn(POKEMON_MAP, out.defenderId)) return defaults;
   for (const k of ['atkFastId', 'atkChargedId', 'defFastId', 'defChargedId'] as const) {
-    if (!MOVES_MAP[out[k]]) out[k] = defaults[k];
+    if (!Object.hasOwn(MOVES_MAP, out[k])) out[k] = defaults[k];
+  }
+  const defender = POKEMON_MAP[out.defenderId];
+  if (!ALL_TYPES.includes(out.defType1)) out.defType1 = defender.types[0] ?? defaults.defType1;
+  if (out.defType2 !== '' && (!ALL_TYPES.includes(out.defType2 as PokemonType) || out.defType2 === out.defType1)) {
+    out.defType2 = defender.types[1] && defender.types[1] !== out.defType1 ? defender.types[1] : '';
   }
   if (!WEATHER_CONDITIONS.includes(out.weather)) out.weather = defaults.weather;
   if (!(MEGA_ALLY_BOOSTS as readonly number[]).includes(out.megaAllyBoost)) out.megaAllyBoost = defaults.megaAllyBoost;
+  const matchedFriendship = ALLOWED_FRIENDSHIP.find((v) => Math.abs(v - out.friendship) < 1e-6);
+  out.friendship = matchedFriendship ?? defaults.friendship;
+  const matchedParty = ALLOWED_PARTY_POWER.find((v) => Math.abs(v - out.partyPower) < 1e-6);
+  out.partyPower = matchedParty ?? defaults.partyPower;
+  if (!ALLOWED_ADVENTURE.includes(out.adventureEffect)) out.adventureEffect = defaults.adventureEffect;
+  if (!(ALLOWED_DODGE as readonly number[]).includes(out.dodgeBoss)) out.dodgeBoss = defaults.dodgeBoss;
   if (!['1', '3', '4', '5', '6', '7', 'custom'].includes(out.raidTier)) out.raidTier = defaults.raidTier;
-  out.atkLevel = Math.min(51, Math.max(1, out.atkLevel));
+  out.customHp = getRaidBossHp('custom', out.customHp);
+  out.atkLevel = Math.round(Math.min(51, Math.max(1, out.atkLevel)) * 2) / 2;
   for (const k of ['atkIV', 'defIV', 'staIV'] as const) out[k] = Math.min(15, Math.max(0, Math.round(out[k])));
   return out;
 }
@@ -86,9 +112,10 @@ export function configToHash(config: BattleConfig, defaults: BattleConfig): stri
 }
 
 export function configFromHash(hash: string, defaults: BattleConfig): BattleConfig | null {
+  if (hash.length > MAX_HASH_LENGTH) return null;
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const raw = params.get(HASH_PARAM);
-  if (!raw) return null;
+  if (!raw || raw.length > MAX_HASH_LENGTH) return null;
   try {
     return sanitizeConfig(JSON.parse(fromBase64Url(raw)), defaults);
   } catch {
@@ -143,7 +170,11 @@ export function saveSnapshots(snapshots: StoredSnapshot[]): void {
   writeJson(SNAPSHOTS_KEY, snapshots);
 }
 
-/** Saved team members, dropping entries that don't have the expected shape. */
+function isIv(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 15;
+}
+
+/** Saved team members, dropping entries that do not have the expected shape. */
 export function loadSavedTeam(): SavedTeamPokemon[] {
   const raw = readJson<unknown>(TEAM_KEY);
   if (!Array.isArray(raw)) return [];
@@ -151,11 +182,25 @@ export function loadSavedTeam(): SavedTeamPokemon[] {
     (item): item is SavedTeamPokemon =>
       Boolean(item) &&
       typeof item.id === 'string' &&
+      (item.nickname === undefined || typeof item.nickname === 'string') &&
       typeof item.pokemonId === 'string' &&
+      Object.hasOwn(POKEMON_MAP, item.pokemonId) &&
       typeof item.level === 'number' &&
+      item.level >= 1 &&
+      item.level <= 51 &&
+      Number.isInteger(item.level * 2) &&
+      isIv(item.atkIV) &&
+      isIv(item.defIV) &&
+      isIv(item.staIV) &&
       typeof item.fastMoveId === 'string' &&
+      Object.hasOwn(MOVES_MAP, item.fastMoveId) &&
       typeof item.chargedMoveId === 'string' &&
-      (item.secondChargedMoveId === undefined || typeof item.secondChargedMoveId === 'string')
+      Object.hasOwn(MOVES_MAP, item.chargedMoveId) &&
+      (item.secondChargedMoveId === undefined ||
+        (typeof item.secondChargedMoveId === 'string' && Object.hasOwn(MOVES_MAP, item.secondChargedMoveId))) &&
+      typeof item.isShadow === 'boolean' &&
+      typeof item.createdAt === 'number' &&
+      Number.isFinite(item.createdAt)
   );
 }
 

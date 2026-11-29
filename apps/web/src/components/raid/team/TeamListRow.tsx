@@ -1,6 +1,6 @@
 // Team tab, list view: one compact row per saved Pokémon, so a large imported team is easy to scan.
 import React from 'react';
-import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon } from '@raid-lab/ui';
 import { ShadowAuraIcon } from '@raid-lab/ui';
@@ -54,19 +54,21 @@ export const TeamListRow: React.FC<TeamListRowProps> = ({ entry, locale, onLoad,
         <div className="min-w-0 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-600 dark:text-slate-300">
           <span className="inline-flex min-w-0 items-center gap-1">
             <TypeIcon type={fastMove.type} size={13} locale={locale} />
-            <span className="truncate">{fastMove.name}</span>
+            <span className="truncate">{localizeMoveName(fastMove.id, fastMove.name, locale)}</span>
           </span>
           <span className="text-slate-400">/</span>
           <span className="inline-flex min-w-0 items-center gap-1">
             <TypeIcon type={chargedMove.type} size={13} locale={locale} />
-            <span className="truncate font-medium">{chargedMove.name}</span>
+            <span className="truncate font-medium">{localizeMoveName(chargedMove.id, chargedMove.name, locale)}</span>
           </span>
           {secondChargedMove && (
             <>
               <span className="text-slate-400">+</span>
               <span className="inline-flex min-w-0 items-center gap-1">
                 <TypeIcon type={secondChargedMove.type} size={13} locale={locale} />
-                <span className="truncate font-medium">{secondChargedMove.name}</span>
+                <span className="truncate font-medium">
+                  {localizeMoveName(secondChargedMove.id, secondChargedMove.name, locale)}
+                </span>
               </span>
             </>
           )}

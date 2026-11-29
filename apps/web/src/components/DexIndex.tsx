@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { PokemonType } from '@raid-lab/engine/types';
 import { ALL_TYPES } from '@raid-lab/engine';
-import { TYPE_NAMES, type Locale } from '@raid-lab/i18n';
+import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon, TypeInlineList } from '@raid-lab/ui';
 
 export interface DexIndexItem {
@@ -30,7 +30,7 @@ const normalize = (s: string) =>
     .toLowerCase();
 
 export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
-  const isPt = locale === 'pt';
+  const t = TRANSLATIONS[locale];
   const [query, setQuery] = useState('');
   const [selectedType, setSelectedType] = useState<PokemonType | ''>('');
   const [includeUnreleased, setIncludeUnreleased] = useState(false);
@@ -47,25 +47,24 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
       .slice(0, 60);
   }, [items, query, selectedType, includeUnreleased]);
 
-  const numberLocale = isPt ? 'pt-BR' : 'en-US';
-
   return (
-    <section className="glass-panel p-6 sm:p-7 space-y-5">
+    <section className="glass-panel p-4 sm:p-7 space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={isPt ? 'Buscar Pokémon (PT ou EN)...' : 'Search Pokémon...'}
+            aria-label={t.dex.searchLabel}
+            placeholder={t.dex.searchPlaceholder}
             className="glass-control w-full py-2 pl-9 pr-8 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label={isPt ? 'Limpar busca' : 'Clear search'}
+              aria-label={t.clearSearch}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
             >
               <X size={14} />
@@ -80,28 +79,30 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
             onChange={(e) => setIncludeUnreleased(e.target.checked)}
             className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
           />
-          <span>{isPt ? 'Incluir não lançados' : 'Include unreleased'}</span>
+          <span>{t.dex.includeUnreleased}</span>
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.dex.filterByType}>
         <button
           type="button"
+          aria-pressed={selectedType === ''}
           onClick={() => setSelectedType('')}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
             selectedType === ''
               ? 'bg-sky-600 text-white'
               : 'glass-control text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10'
           }`}
         >
-          {isPt ? 'Todos' : 'All'}
+          {t.all}
         </button>
         {ALL_TYPES.map((tp) => (
           <button
             key={tp}
             type="button"
+            aria-pressed={selectedType === tp}
             onClick={() => setSelectedType(selectedType === tp ? '' : tp)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               selectedType === tp
                 ? 'bg-sky-600 text-white'
                 : 'glass-control text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10'
@@ -112,32 +113,48 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((p) => (
-          <a
-            key={p.id}
-            href={`/${locale}/dex/${p.id}`}
-            className="rounded-[18px] border border-slate-900/[0.08] dark:border-white/[0.09] bg-white/50 dark:bg-white/[0.03] hover:bg-white/80 dark:hover:bg-white/[0.06] p-3.5 flex items-center gap-3 transition-colors"
+      {filtered.length === 0 ? (
+        <div className="py-12 text-center space-y-3">
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{t.dex.emptyFiltered}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setSelectedType('');
+            }}
+            className="glass-control px-4 py-2 text-xs font-semibold text-sky-600 dark:text-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
-            <PokemonIcon
-              pokemonId={p.id}
-              name={p.name}
-              primaryType={p.types[0]}
-              size={48}
-              isShadow={p.id.endsWith('_shadow')}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-bold text-slate-900 dark:text-white">{p.name}</div>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <TypeInlineList types={p.types} iconSize={13} locale={locale} showText={false} />
-                <span className="font-mono text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                  {isPt ? 'PC' : 'CP'} {p.maxCp.toLocaleString(numberLocale)}
-                </span>
+            {t.clearFilters}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((p) => (
+            <a
+              key={p.id}
+              href={`/${locale}/dex/${p.id}`}
+              className="min-w-0 rounded-[18px] border border-slate-900/[0.08] dark:border-white/[0.09] bg-white/50 dark:bg-white/[0.03] hover:bg-white/80 dark:hover:bg-white/[0.06] p-3.5 flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              <PokemonIcon
+                pokemonId={p.id}
+                name={p.name}
+                primaryType={p.types[0]}
+                size={48}
+                isShadow={p.id.endsWith('_shadow')}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-bold text-slate-900 dark:text-white">{p.name}</div>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <TypeInlineList types={p.types} iconSize={13} locale={locale} showText={false} />
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                    {t.cp} {p.maxCp.toLocaleString(t.numberLocale)}
+                  </span>
+                </div>
               </div>
-            </div>
-          </a>
-        ))}
-      </div>
+            </a>
+          ))}
+        </div>
+      )}
     </section>
   );
 };

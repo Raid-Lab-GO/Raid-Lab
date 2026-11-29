@@ -2,7 +2,7 @@
 
 Why Raid Lab is the way it is: the choices, constraints and preferences that the code alone doesn't explain. Every AI agent working here (Claude Code, Antigravity/Gemini, Codex) reads these before changing what they cover, and so can people.
 
-This folder is the project's long-term memory that travels with the repository. Session memory (what an agent did last time, open handoffs) lives in [ai-memory](../ai-memory.md) on the developer's machine, not here.
+This folder holds detailed topic notes referenced by the canonical ADR index in [../DECISIONS.md](../DECISIONS.md) and the project charter in [../PROJECT.md](../PROJECT.md). Current verified milestone state and open technical debts live in [../PROGRESS.md](../PROGRESS.md), while cross-agent session memory lives in [ai-memory](../ai-memory.md) on the developer's machine.
 
 | File | Covers |
 | --- | --- |

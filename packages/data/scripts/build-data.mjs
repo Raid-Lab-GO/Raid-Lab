@@ -19,7 +19,7 @@
 // Anything the script could not take directly from the game master is listed
 // in src/data/data-notes.json (see `notes` below), so guesses are visible.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -33,6 +33,7 @@ import {
   loadSource,
   trimI18nPt,
   writeSnapshots,
+  writeValidatedJsonAtomic,
 } from './data-sources.mjs';
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,6 +42,19 @@ const DATA_DIR = join(PKG_ROOT, 'src');
 const SNAPSHOT_DIR = join(PKG_ROOT, 'snapshots');
 
 const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(`Usage: node packages/data/scripts/build-data.mjs [options]
+
+Options:
+  --offline             Rebuild strictly from committed packages/data/snapshots/
+  --dry-run             Run full ETL and Write-Audit contract checks without writing files
+  --gm <path>           Read Game Master JSON from a local file
+  --pvpoke <path>       Read PvPoke gamemaster JSON from a local file
+  --i18n-pt <path>      Read pt-BR APK localization JSON from a local file
+  -h, --help            Show this help message and exit`);
+  process.exit(0);
+}
 const argValue = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
@@ -76,17 +90,8 @@ async function loadInputs() {
       check: checkI18nPt,
       snapshotPath: snapshot(SNAPSHOT_FILES.i18nPt),
       warn: warnFallback,
-    }).catch((err) => {
-      warnFallback(`pt-BR localization skipped (${err.message})`);
-      return { value: {}, from: 'none', downloaded: false };
     }),
   ]);
-  // Keep the last good download in the repo, so the data survives a source going away.
-  writeSnapshots(SNAPSHOT_DIR, {
-    gameMaster: gm.downloaded ? gm.value : null,
-    pvpoke: pvpoke.downloaded ? pvpoke.value : null,
-    i18nPt: i18nPt.downloaded ? i18nPt.value : null,
-  });
   // Repo-relative paths in data-notes.json, so the file doesn't change with the checkout location.
   for (const input of [gm, pvpoke, i18nPt]) input.from = input.from.replace(ROOT + '/', '');
   return { gm, pvpoke, i18nPt };
@@ -214,8 +219,15 @@ async function main() {
   const pvpoke = inputs.pvpoke.value;
   const i18nPtMap = trimI18nPt(inputs.i18nPt.value);
 
+  const anyDownloaded = inputs.gm.downloaded || inputs.pvpoke.downloaded || inputs.i18nPt.downloaded;
+  const existingMeta = readExistingObject('data-meta.json');
+  const generatedAt =
+    !anyDownloaded && typeof existingMeta?.generatedAt === 'string'
+      ? existingMeta.generatedAt
+      : new Date().toISOString();
+
   const notes = {
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     sources: {
       gameMaster: inputs.gm.from,
       released: inputs.pvpoke.from,
@@ -602,19 +614,35 @@ async function main() {
   notes.movesFromPvpoke = [...new Map(notes.movesFromPvpoke.map((n) => [n.id, n])).values()];
   notes.formChangeMoves = [...new Map(notes.formChangeMoves.map((n) => [n.id, n])).values()];
   const sortedMovesPt = Object.fromEntries(Object.entries(movesPt).sort(([a], [b]) => a.localeCompare(b)));
-  writeJsonLines(join(DATA_DIR, 'moves.json'), movesList);
-  writeFileSync(join(DATA_DIR, 'moves-pt.json'), JSON.stringify(sortedMovesPt, null, 2) + '\n');
-  writeJsonLines(join(DATA_DIR, 'pokemon.json'), pokemonList);
-  writeFileSync(join(DATA_DIR, 'data-notes.json'), JSON.stringify(notes, null, 2) + '\n');
-  // Tiny file the app imports to show how fresh the data is (data-notes.json is too big to bundle).
-  writeFileSync(join(DATA_DIR, 'data-meta.json'), JSON.stringify({ generatedAt: notes.generatedAt }) + '\n');
+  const missingRefs = new Set(pokemonList.flatMap((p) => [...p.quick, ...p.charged]).filter((m) => !moves.has(m)));
+
+  // Write-Audit-Publish data quality circuit breakers (Overlay F.2 & Section I.4.3):
+  // abort before touching any output file if structural invariants fail.
+  auditGeneratedData({ pokemonList, movesList, missingRefs, sortedMovesPt });
+
+  if (!dryRun) {
+    // Only save new fallbacks after their inputs pass the generated-data audit.
+    writeSnapshots(SNAPSHOT_DIR, {
+      gameMaster: inputs.gm.downloaded ? inputs.gm.value : null,
+      pvpoke: inputs.pvpoke.downloaded ? inputs.pvpoke.value : null,
+      i18nPt: inputs.i18nPt.downloaded ? inputs.i18nPt.value : null,
+    });
+    writeAtomicJsonLines(join(DATA_DIR, 'moves.json'), movesList);
+    writeValidatedJsonAtomic(join(DATA_DIR, 'moves-pt.json'), JSON.stringify(sortedMovesPt, null, 2) + '\n');
+    writeAtomicJsonLines(join(DATA_DIR, 'pokemon.json'), pokemonList);
+    writeValidatedJsonAtomic(join(DATA_DIR, 'data-notes.json'), JSON.stringify(notes, null, 2) + '\n');
+    // Tiny file the app imports to show how fresh the data is (data-notes.json is too big to bundle).
+    writeValidatedJsonAtomic(
+      join(DATA_DIR, 'data-meta.json'),
+      JSON.stringify({ generatedAt: notes.generatedAt }) + '\n'
+    );
+  }
 
   const oldIds = new Set(oldPokemon.map((p) => p.id));
   const newIds = new Set(pokemonList.map((p) => p.id));
   const oldMoveIds = new Set(oldMoves.map((m) => m.id));
-  const missingRefs = new Set(pokemonList.flatMap((p) => [...p.quick, ...p.charged]).filter((m) => !moves.has(m)));
-  console.log(`moves:   ${movesList.length} (was ${oldMoves.length})`);
-  console.log(`pokémon: ${pokemonList.length} (was ${oldPokemon.length})`);
+  console.log(`moves:   ${movesList.length} (was ${oldMoves.length})${dryRun ? ' [dry-run]' : ''}`);
+  console.log(`pokémon: ${pokemonList.length} (was ${oldPokemon.length})${dryRun ? ' [dry-run]' : ''}`);
   console.log(`added pokémon:   ${[...newIds].filter((i) => !oldIds.has(i)).join(', ') || '-'}`);
   console.log(`removed pokémon: ${[...oldIds].filter((i) => !newIds.has(i)).join(', ') || '-'}`);
   console.log(
@@ -632,6 +660,35 @@ async function main() {
   );
 }
 
+function auditGeneratedData({ pokemonList, movesList, missingRefs, sortedMovesPt }) {
+  if (pokemonList.length < 1000 || movesList.length < 300) {
+    throw new Error(
+      `Data contract failed: implausible counts (${pokemonList.length} Pokémon, ${movesList.length} moves)`
+    );
+  }
+  const ptCount = Object.keys(sortedMovesPt ?? {}).length;
+  if (ptCount < 300) {
+    throw new Error(`Data contract failed: implausible pt-BR move count (${ptCount} localized moves)`);
+  }
+  if (missingRefs.size > 0) {
+    throw new Error(`Data contract failed: dangling move references (${[...missingRefs].join(', ')})`);
+  }
+  const seenPokemon = new Set();
+  for (const p of pokemonList) {
+    if (seenPokemon.has(p.id)) throw new Error(`Data contract failed: duplicate Pokémon id "${p.id}"`);
+    seenPokemon.add(p.id);
+    if (!(p.atk > 0 && p.def > 0 && p.sta > 0) || !Array.isArray(p.types) || p.types.length === 0) {
+      throw new Error(`Data contract failed: invalid base stats or types on "${p.id}"`);
+    }
+  }
+  const seenMoves = new Set();
+  for (const m of movesList) {
+    if (seenMoves.has(m.id)) throw new Error(`Data contract failed: duplicate move id "${m.id}"`);
+    seenMoves.add(m.id);
+    if (!(m.duration > 0)) throw new Error(`Data contract failed: non-positive duration on move "${m.id}"`);
+  }
+}
+
 function readExisting(file) {
   try {
     return JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
@@ -640,9 +697,18 @@ function readExisting(file) {
   }
 }
 
+function readExistingObject(file) {
+  try {
+    const parsed = JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 // One entry per line: valid JSON, and refreshes show up as readable diffs.
-function writeJsonLines(path, list) {
-  writeFileSync(path, '[\n' + list.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n');
+function writeAtomicJsonLines(targetPath, list) {
+  writeValidatedJsonAtomic(targetPath, '[\n' + list.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n');
 }
 
 main().catch((err) => {

@@ -119,12 +119,12 @@ export function buildSearchString(options: SearchStringOptions): string {
 
   if (minCp != null || maxCp != null) {
     const cpKey = locale === 'pt' ? 'pc' : 'cp';
-    const lo = minCp != null && minCp > 0 ? Math.floor(minCp) : '';
-    const hi = maxCp != null && maxCp > 0 ? Math.floor(maxCp) : '';
+    const lo = minCp != null && Number.isFinite(minCp) && minCp > 0 ? Math.floor(minCp) : '';
+    const hi = maxCp != null && Number.isFinite(maxCp) && maxCp > 0 ? Math.floor(maxCp) : '';
     if (lo !== '' || hi !== '') parts.push(`${cpKey}${lo}-${hi}`);
   }
 
-  if (ageDays != null && ageDays >= 0) {
+  if (ageDays != null && Number.isFinite(ageDays) && ageDays >= 0) {
     const ageKey = locale === 'pt' ? 'idade' : 'age';
     parts.push(`${ageKey}0-${Math.floor(ageDays)}`);
   }

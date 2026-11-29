@@ -5,8 +5,8 @@ Raid Lab is developed with several AI agents (Claude Code, Google Antigravity wi
 | What | Where | Who keeps it |
 | --- | --- | --- |
 | Rules for agents | [AGENTS.md](../AGENTS.md) (read by Claude Code through `CLAUDE.md` and by Gemini/Antigravity through `GEMINI.md`) | the repo |
-| Decisions, preferences and constraints | [docs/decisions/](decisions/README.md) | the repo, reviewed in PRs |
-| Session memory: what was done, what failed, open handoffs | [ai-memory](https://github.com/akitaonrails/ai-memory) on the developer's machine | ai-memory, automatically |
+| Charter, integration status, ADRs & topic notes | [PROJECT.md](PROJECT.md), [PROGRESS.md](PROGRESS.md), [DECISIONS.md](DECISIONS.md) & [docs/decisions/](decisions/README.md) | the repo, reviewed in PRs |
+| Session memory: raw observations & cross-CLI handoffs | [ai-memory](https://github.com/akitaonrails/ai-memory) on the developer's machine | ai-memory, automatically |
 
 The repo is the source of truth for decisions. ai-memory remembers sessions and hands work from one agent to the next (quit Claude Code, open Antigravity, and it picks up where the last one stopped). It never writes to the repository.
 
@@ -43,7 +43,7 @@ ai-memory bootstrap
 
 ## The marker file
 
-[`.ai-memory.toml`](../.ai-memory.toml) at the repo root puts Raid Lab in its own `raid-lab` workspace, turns on the session-start brief, and keeps out of capture: `docs/decisions/` (the repo owns it), generated data and icons, build output, `.env` files and CSV files (Poke Genie exports are personal data). It holds no URL or token.
+[`.ai-memory.toml`](../.ai-memory.toml) at the repo root puts Raid Lab in its own `raid-lab` workspace, turns on the session-start brief, and keeps out of capture: `docs/PROJECT.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, and `docs/decisions/**` (the repo owns them), generated data and icons, build output, `.env` files, and CSV files (Poke Genie exports are personal data). It holds no URL or token.
 
 ## When a decision changes
 

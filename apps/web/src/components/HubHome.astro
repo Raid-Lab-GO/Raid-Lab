@@ -1,4 +1,5 @@
 ---
+import { TRANSLATIONS } from '@raid-lab/i18n';
 import PortalFooter from './PortalFooter.astro';
 import PortalHeader from './PortalHeader.astro';
 
@@ -7,156 +8,71 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const isPt = locale === 'pt';
-const altHref = isPt ? '/en/' : '/pt/';
+const t = TRANSLATIONS[locale];
+const p = t.portal;
 const raidsHref = `/${locale}/raids`;
 const dexHref = `/${locale}/dex`;
 const movesHref = `/${locale}/moves`;
 const typesHref = `/${locale}/types`;
 const toolsHref = `/${locale}/tools`;
 
-const modules = isPt
-  ? [
-      {
-        title: 'Simulador de Reides',
-        href: raidsHref,
-        status: 'No ar',
-        live: true,
-        summary: 'DPS, TDO, Top Counters em Web Worker, importação do Poke Genie e comparador de ataques.',
-      },
-      {
-        title: 'Database Viva (/dex)',
-        href: dexHref,
-        status: 'No ar',
-        live: true,
-        summary: '1.754 fichas estáticas instantâneas, PC 100%, fraquezas, ataques oficiais em PT-BR e simulação em 1 clique.',
-      },
-      {
-        title: 'IV Vision & Ferramentas',
-        href: toolsHref,
-        status: 'No ar',
-        live: true,
-        summary: 'Rank PvP por Stat Product, Strings de Busca em PT-BR, Custo de Poeira/Doces GG e leitor local de prints.',
-      },
-      {
-        title: 'Ataques & Tabela de Tipos',
-        href: movesHref,
-        status: 'No ar',
-        live: true,
-        summary: 'Catálogo completo de Ataques Ágeis e Carregados em PT-BR/EN e analisador de tipos duplos.',
-      },
-      {
-        title: 'Eventos & Max Lab',
-        status: 'Fase 3',
-        live: false,
-        summary: 'Calendário no fuso local, chefes ativos e ferramenta dedicada para Batalhas Dinamax e Gigamax.',
-      },
-      {
-        title: 'Guias Vivos & Comunidade',
-        status: 'Fases 4–5',
-        live: false,
-        summary: 'Artigos MDX conectados ao motor matemático, resumo semanal e discussões com cards interativos.',
-      },
-    ]
-  : [
-      {
-        title: 'Raid Simulator',
-        href: raidsHref,
-        status: 'Live',
-        live: true,
-        summary: 'DPS, TDO, Web Worker Top Counters, Poke Genie import, and moveset rankings.',
-      },
-      {
-        title: 'Live Database (/dex)',
-        href: dexHref,
-        status: 'Live',
-        live: true,
-        summary: '1,754 instant static species pages, 100% IV CP tables, weaknesses, movesets, and 1-click raid links.',
-      },
-      {
-        title: 'IV Vision & Tools',
-        href: toolsHref,
-        status: 'Live',
-        live: true,
-        summary: 'PvP Stat Product Ranker, official Search Strings, Stardust/XL Candy calculator, and local screenshot IV reader.',
-      },
-      {
-        title: 'Moves & Type Chart',
-        href: movesHref,
-        status: 'Live',
-        live: true,
-        summary: 'Full Fast & Charged move catalog and interactive single/dual-type effectiveness analyzer.',
-      },
-      {
-        title: 'Events & Max Lab',
-        status: 'Phase 3',
-        live: false,
-        summary: 'Local-timezone event schedule, active bosses, and dedicated Dynamax/Gigantamax planner.',
-      },
-      {
-        title: 'Live Guides & Community',
-        status: 'Phases 4–5',
-        live: false,
-        summary: 'Engine-backed MDX meta guides, weekly digest, and discussions with live matchup embeds.',
-      },
-    ];
+const modules = [
+  { title: p.modRaidsTitle, href: raidsHref, status: p.statusLive, live: true, summary: p.modRaidsSummary },
+  { title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
+  { title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
+  { title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
+  { title: p.modEventsTitle, status: p.statusPhase3, live: false, summary: p.modEventsSummary },
+  { title: p.modGuidesTitle, status: p.statusPhases45, live: false, summary: p.modGuidesSummary },
+];
 ---
 
 <div class="min-h-screen flex flex-col">
-  <PortalHeader locale={locale} active="home" altHref={altHref} />
+  <PortalHeader locale={locale} active="home" altHref={p.altHomeHref} />
 
-  <main class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+  <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-8">
     <section class="glass-panel p-7 sm:p-10">
       <div class="max-w-2xl space-y-4">
         <span
           class="inline-flex items-center rounded-full bg-sky-500/12 border border-sky-500/25 px-3 py-1 font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300"
         >
-          {isPt ? 'Ecossistema Pokémon GO · Gratuito e sem anúncios' : 'Pokémon GO Ecosystem · Free & Ad-Free'}
+          {p.heroBadge}
         </span>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {
-            isPt
-              ? 'Ferramentas rápidas, dados verificados e matemática transparente para Pokémon GO.'
-              : 'Fast tools, verified game data, and transparent battle math for Pokémon GO.'
-          }
+          {p.heroTitle}
         </h1>
         <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          {
-            isPt
-              ? 'Simulador de Reides, Pokédex estática com 1.754 fichas, catálogo de ataques em PT-BR oficial, tabela de tipos, Rank PvP, strings de busca e IV Vision local — tudo rápido no celular e sem anúncios.'
-              : 'Raid Simulator, 1,754 static Pokédex pages, full move catalog, interactive type chart, PvP Ranker, search strings, and local IV Vision — fast on mobile and ad-free.'
-          }
+          {p.heroLead}
         </p>
         <div class="pt-2 flex flex-wrap gap-3">
           <a
             href={raidsHref}
             class="inline-flex items-center gap-2 rounded-[16px] bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 transition-colors"
           >
-            {isPt ? 'Simulador de Reides' : 'Raid Simulator'}
+            {p.ctaRaids}
           </a>
           <a
             href={dexHref}
             class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
           >
-            Pokédex
+            {p.ctaDex}
           </a>
           <a
             href={typesHref}
             class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
           >
-            {isPt ? 'Tabela de Tipos' : 'Type Chart'}
+            {p.ctaTypes}
           </a>
           <a
             href={toolsHref}
             class="glass-control inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10"
           >
-            {isPt ? 'Ferramentas' : 'Tools'}
+            {p.ctaTools}
           </a>
         </div>
       </div>
     </section>
 
-    <section aria-label={isPt ? 'Módulos da plataforma' : 'Platform modules'} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-label={p.modulesAria} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         modules.map((mod) =>
           mod.live && mod.href ? (
@@ -175,9 +91,7 @@ const modules = isPt
                 </div>
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">{mod.summary}</p>
               </div>
-              <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">
-                {isPt ? 'Abrir ferramenta →' : 'Open tool →'}
-              </span>
+              <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">{p.openTool}</span>
             </a>
           ) : (
             <article class="glass-panel p-6 flex flex-col justify-between gap-4 opacity-80">

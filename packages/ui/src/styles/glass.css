@@ -10,6 +10,7 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -174,6 +175,29 @@ input[type='range'].apple-slider::-moz-range-thumb {
   border: 1px solid rgba(15, 23, 42, 0.14);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
   cursor: pointer;
+}
+
+input[type='range'].apple-slider:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35);
+}
+
+input[type='range'].apple-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px rgba(2, 132, 199, 0.65),
+    0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+input[type='range'].apple-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px rgba(2, 132, 199, 0.65),
+    0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 /* Clean custom scrollbars inside dropdown lists */

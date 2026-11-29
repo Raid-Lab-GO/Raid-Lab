@@ -1,6 +1,6 @@
 # Battle model: verified vs estimated
 
-The full model is in [docs/dps-model.md](../dps-model.md) and in the app's "Como calculamos" tab (`src/i18n/method.ts`); update both when a constant changes.
+The full model is in [docs/dps-model.md](../dps-model.md) and in the app's "Como calculamos" tab (`packages/i18n/src/method.ts`); update both when a constant changes.
 
 ## Verified in the game master
 

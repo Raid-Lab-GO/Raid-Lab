@@ -3,12 +3,11 @@
 # token. Without ai-memory installed, nothing reads this file.
 
 # Keep Raid Lab's sessions in their own workspace. The project name comes from
-# the git remote (Raid-Lab-GO/raid-lab-go.github.io).
+# the git remote (hiagoyanes/raid-lab).
 workspace = "raid-lab"
 
-# The repo was renamed on 2026-11-28 (hiagoyanes/Raid-Lab); keep its old
-# memory reachable under the new name.
-aliases = ["Raid-Lab"]
+# Preserve historical session memory from previous repo names/remotes.
+aliases = ["Raid-Lab", "raid-lab-go-raid-lab-go.github.io"]
 
 # Start each session with the project's pinned/_rules pages and recent page
 # titles, so a new agent (Claude Code, Antigravity) doesn't re-explore.
@@ -17,8 +16,11 @@ inject_on_session_start = "true"
 
 [capture]
 ignore_paths = [
-  # The repo owns these decision records; a captured copy would go stale
+  # The repo owns these canonical records; a captured copy would go stale
   # (ai-memory docs/usage.md, "Repo-native decision records").
+  "docs/PROJECT.md",
+  "docs/PROGRESS.md",
+  "docs/DECISIONS.md",
   "docs/decisions/**",
   # Generated data: large and rebuilt by scripts, nothing to remember.
   "packages/data/snapshots/**",

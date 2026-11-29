@@ -3,7 +3,7 @@ import React from 'react';
 import { ArrowRight, BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import type { Move, Pokemon, TopCounterEntry, TopCounterSort } from '@raid-lab/engine/types';
 import { isEliteMove } from '@raid-lab/engine';
-import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon, TypeInlineList } from '@raid-lab/ui';
 import { LegacyBadge } from '@raid-lab/ui';
@@ -53,7 +53,7 @@ function CounterMoveLine({
   return (
     <div className="flex items-center gap-1.5">
       <TypeIcon type={move.type} size={15} locale={locale} />
-      <span className={nameClassName}>{move.name}</span>
+      <span className={nameClassName}>{localizeMoveName(move.id, move.name, locale)}</span>
       {isEliteMove(pokemon, move.id) && <LegacyBadge locale={locale} />}
       {stab > 1 && <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>}
       <EffectivenessTag eff={eff} />

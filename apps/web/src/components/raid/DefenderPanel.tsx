@@ -121,61 +121,47 @@ export const DefenderPanel: React.FC<DefenderPanelProps> = ({
           )}
         </div>
 
-        {/* Collapsible Defensive Type Selectors */}
+        {/* Collapsible Defensive Type Selectors (GlassSelect per ui-conventions.md) */}
         {typeEditorOpen && (
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
-            <label className="glass-control relative flex items-center gap-2.5 px-3 py-2 focus-within:ring-2 focus-within:ring-sky-500">
-              <TypeIcon type={config.defType1} size={20} locale={locale} />
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t.type1}</div>
-                <select
-                  value={config.defType1}
-                  onChange={(e) => onChange({ defType1: e.target.value as PokemonType })}
-                  className="w-full cursor-pointer bg-transparent text-sm font-semibold text-slate-900 dark:text-white focus:outline-none"
-                >
-                  {ALL_TYPES.map((type) => (
-                    <option
-                      key={type}
-                      value={type}
-                      className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white"
-                    >
-                      {TYPE_NAMES[locale][type]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div className="space-y-1">
+              <FieldLabel label={t.type1} />
+              <GlassSelect
+                value={config.defType1}
+                ariaLabel={t.type1}
+                onChange={(defType1) => onChange({ defType1 })}
+                options={ALL_TYPES.map((tp) => ({
+                  value: tp,
+                  label: TYPE_NAMES[locale][tp],
+                  icon: <TypeIcon type={tp} size={18} locale={locale} />,
+                }))}
+              />
+            </div>
 
-            <label className="glass-control relative flex items-center gap-2.5 px-3 py-2 focus-within:ring-2 focus-within:ring-sky-500">
-              {config.defType2 ? (
-                <TypeIcon type={config.defType2} size={20} locale={locale} />
-              ) : (
-                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-400/60 text-[10px] text-slate-400">
-                  —
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{t.type2}</div>
-                <select
-                  value={config.defType2}
-                  onChange={(e) => onChange({ defType2: e.target.value as PokemonType | '' })}
-                  className="w-full cursor-pointer bg-transparent text-sm font-semibold text-slate-900 dark:text-white focus:outline-none"
-                >
-                  <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                    {t.none}
-                  </option>
-                  {ALL_TYPES.map((type) => (
-                    <option
-                      key={type}
-                      value={type}
-                      className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white"
-                    >
-                      {TYPE_NAMES[locale][type]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </label>
+            <div className="space-y-1">
+              <FieldLabel label={t.type2} />
+              <GlassSelect
+                value={config.defType2}
+                ariaLabel={t.type2}
+                onChange={(defType2) => onChange({ defType2 })}
+                options={[
+                  {
+                    value: '' as PokemonType | '',
+                    label: t.none,
+                    icon: (
+                      <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border border-dashed border-slate-400/60 text-[10px] text-slate-400">
+                        —
+                      </span>
+                    ),
+                  },
+                  ...ALL_TYPES.map((tp) => ({
+                    value: tp as PokemonType | '',
+                    label: TYPE_NAMES[locale][tp],
+                    icon: <TypeIcon type={tp} size={18} locale={locale} />,
+                  })),
+                ]}
+              />
+            </div>
           </div>
         )}
       </div>

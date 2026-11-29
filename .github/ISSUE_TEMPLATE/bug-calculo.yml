@@ -1,20 +1,24 @@
 name: Resultado errado / Wrong result
-description: Um DPS, TDO ou tempo de raid parece errado. / A DPS, TDO or raid time looks wrong.
+description: Um DPS, TDO, PC ou custo parece errado. / A DPS, TDO, CP or cost looks wrong.
 labels: [bug, calculo]
 body:
+  - type: markdown
+    attributes:
+      value: >
+        **Privacidade:** Não cole arquivos CSV completos do Poke Genie, capturas pessoais com apelidos/notas privadas nem tokens/credenciais em issues públicas. Compartilhe apenas o link `#s=` da simulação ou os dados do Pokémon/chefe abaixo.
   - type: input
     id: attacker
     attributes:
       label: Atacante / Attacker
-      description: Pokémon, nível, IVs, golpe rápido e carregado.
-      placeholder: Mega Rayquaza, nv 40, 15/15/15, Dragon Tail / Dragon Ascent
+      description: Pokémon, nível, IVs, Ataque Ágil e Ataque Carregado.
+      placeholder: Mega Rayquaza, nv 40, 15/15/15, Cauda do Dragão / Ascensão do Dragão
     validations:
       required: true
   - type: input
     id: boss
     attributes:
-      label: Chefe da raid / Raid boss
-      placeholder: Giratina (Origin), tier 5, clima ensolarado
+      label: Chefe da reide / Raid boss
+      placeholder: Giratina (Origin), Nível 5, clima ventoso
     validations:
       required: true
   - type: input
@@ -28,14 +32,14 @@ body:
     id: expected
     attributes:
       label: O que você esperava e a fonte / What you expected and the source
-      placeholder: DPS 23,4 segundo o Pokebattler (link)
+      placeholder: DPS 23,4 segundo Game Master / Pokebattler (link)
     validations:
       required: true
   - type: input
     id: link
     attributes:
       label: Link da simulação / Simulation link
-      description: Use o botão de link do site, se houver.
+      description: Use o botão de compartilhar link (#s=) do simulador, se aplicável.
   - type: textarea
     id: notes
     attributes:

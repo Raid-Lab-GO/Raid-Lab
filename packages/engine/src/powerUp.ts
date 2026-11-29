@@ -64,9 +64,10 @@ const VARIANT_MULTIPLIERS: Record<PowerUpVariant, { dust: number; candy: number 
 
 /** Cost of a single +0.5 level power-up starting at `startLevel`. */
 export function getPowerUpStepCost(startLevel: number, variant: PowerUpVariant = 'normal'): PowerUpStepCost {
-  const startHalf = Math.round(startLevel * 2);
+  const safeLevel = Number.isFinite(startLevel) ? startLevel : 1;
+  const startHalf = Math.max(2, Math.min(99, Math.round(safeLevel * 2)));
   const bracket = BRACKETS.find((b) => startHalf <= b.maxStartHalf) ?? BRACKETS[BRACKETS.length - 1];
-  const mult = VARIANT_MULTIPLIERS[variant];
+  const mult = VARIANT_MULTIPLIERS[variant] ?? VARIANT_MULTIPLIERS.normal;
   return {
     stardust: Math.ceil(bracket.stardust * mult.dust),
     candy: Math.ceil(bracket.candy * mult.candy),
@@ -80,8 +81,10 @@ export function calculatePowerUpCost(
   toLevel: number,
   variant: PowerUpVariant = 'normal'
 ): PowerUpTotal {
-  const fromHalf = Math.max(2, Math.min(100, Math.round(fromLevel * 2)));
-  const toHalf = Math.max(fromHalf, Math.min(100, Math.round(toLevel * 2)));
+  const safeFrom = Number.isFinite(fromLevel) ? fromLevel : 1;
+  const safeTo = Number.isFinite(toLevel) ? toLevel : safeFrom;
+  const fromHalf = Math.max(2, Math.min(100, Math.round(safeFrom * 2)));
+  const toHalf = Math.max(fromHalf, Math.min(100, Math.round(safeTo * 2)));
 
   let stardust = 0;
   let candy = 0;

@@ -17,6 +17,20 @@ interface Props {
 
 const { pokemon } = Astro.props;
 const displayName = localizePokemonName(pokemon.name, 'pt');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Raid Lab', item: 'https://raid-lab.pages.dev/pt/' },
+    { '@type': 'ListItem', position: 2, name: 'Pokédex', item: 'https://raid-lab.pages.dev/pt/dex/' },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: displayName,
+      item: `https://raid-lab.pages.dev/pt/dex/${pokemon.id}/`,
+    },
+  ],
+};
 ---
 
 <BaseLayout
@@ -25,6 +39,7 @@ const displayName = localizePokemonName(pokemon.name, 'pt');
   locale="pt"
   canonicalPath={`/pt/dex/${pokemon.id}`}
   altPath={`/en/dex/${pokemon.id}`}
+  jsonLd={jsonLd}
 >
   <DexDetail pokemon={pokemon} locale="pt" />
 </BaseLayout>

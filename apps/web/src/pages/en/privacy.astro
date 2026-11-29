@@ -10,7 +10,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   altPath="/pt/privacidade"
   noindex
 >
-  <main class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+  <main id="main-content" class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
     <article class="glass-panel p-7 sm:p-9 space-y-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
       <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Privacy</h1>
       <p>Raid Lab is free, requires no account, and uses no tracking cookies.</p>
@@ -20,14 +20,24 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         analytics service, to count visits in aggregate (page, referrer, country, browser, device). No IP addresses are
         stored and no individual user profiles are created.
       </p>
-      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Local data</h2>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Local data &amp; deletion</h2>
       <p>
-        Settings, saved teams, and Poke Genie CSV imports are parsed locally in your browser and never uploaded.
+        Settings, pinned comparisons, saved teams, Poke Genie CSV imports, and <strong>IV Vision</strong> appraisal
+        screenshots are processed strictly in your browser memory and <code>localStorage</code> and never uploaded. You
+        can remove saved teams/comparisons at any time using the in-app clear controls or by clearing site data in your
+        browser.
       </p>
-      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Disclaimer</h2>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white pt-2">Support &amp; disclaimer</h2>
       <p>
         Unofficial non-commercial fan project, not affiliated with Niantic, Nintendo, Creatures, GAME FREAK, or The
-        Pokémon Company.
+        Pokémon Company. Report bugs via{' '}
+        <a
+          href="https://github.com/hiagoyanes/raid-lab/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sky-600 dark:text-sky-400 underline">GitHub Issues</a
+        >{' '}
+        without attaching personal CSV exports or credentials.
       </p>
       <p class="pt-2">
         <a href="/en/" class="font-semibold text-sky-600 dark:text-sky-400 hover:underline">← Back to Raid Lab</a>

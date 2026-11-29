@@ -1,8 +1,8 @@
 // Compare tab: results pinned from the simulator, side by side.
-import React from 'react';
+import React, { useState } from 'react';
 import { BookmarkPlus, Layers, Trash2 } from 'lucide-react';
 import type { ComparisonSnapshot } from '@raid-lab/engine/types';
-import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { getRaidTierLabel, localizeMoveName, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon } from '@raid-lab/ui';
 
@@ -24,6 +24,7 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
   onLoadSnapshot,
 }) => {
   const t = TRANSLATIONS[locale];
+  const [confirmClear, setConfirmClear] = useState(false);
   const bestDps = snapshots.reduce((max, s) => Math.max(max, s.result.dps), 0) || 1;
 
   return (
@@ -45,15 +46,36 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
             <BookmarkPlus size={15} />
             <span>{t.saveCurrent}</span>
           </button>
-          {snapshots.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearAll}
-              className="glass-control px-3.5 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap"
-            >
-              {t.clearAll}
-            </button>
-          )}
+          {snapshots.length > 0 &&
+            (confirmClear ? (
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmClear(false);
+                    onClearAll();
+                  }}
+                  className="rounded-[14px] bg-rose-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  {t.confirmAction}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="glass-control px-3 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap"
+                >
+                  {t.cancelAction}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="glass-control px-3.5 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                {t.clearAll}
+              </button>
+            ))}
         </div>
       </div>
 
@@ -109,7 +131,7 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                           <div className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                             {t.lvShort} {snap.config.atkLevel} · {snap.config.atkIV}/{snap.config.defIV}/
                             {snap.config.staIV}
-                            {snap.config.atkShadow ? (locale === 'pt' ? ' · Sombroso' : ' · Shadow') : ''}
+                            {snap.config.atkShadow ? ` · ${t.teamShadowTag}` : ''}
                           </div>
                         </div>
                       </div>
@@ -118,11 +140,11 @@ export const ComparePanel: React.FC<ComparePanelProps> = ({
                       <div className="flex flex-col gap-1 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100">
                           <TypeIcon type={snap.result.fastMove.type} size={14} locale={locale} />
-                          {snap.result.fastMove.name}
+                          {localizeMoveName(snap.result.fastMove.id, snap.result.fastMove.name, locale)}
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100">
                           <TypeIcon type={snap.result.chargedMove.type} size={14} locale={locale} />
-                          {snap.result.chargedMove.name}
+                          {localizeMoveName(snap.result.chargedMove.id, snap.result.chargedMove.name, locale)}
                         </span>
                       </div>
                     </td>
