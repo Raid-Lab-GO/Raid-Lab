@@ -207,6 +207,8 @@ export interface SavedTeamPokemon {
   staIV: number;
   fastMoveId: string;
   chargedMoveId: string;
+  /** Optional second charged move unlocked on the Pokémon (e.g. from Poke Genie's Charge Move 2). */
+  secondChargedMoveId?: string;
   isShadow: boolean;
   createdAt: number;
 }

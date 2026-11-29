@@ -27,7 +27,7 @@ export const TeamGalleryCard: React.FC<TeamGalleryCardProps> = ({
   onDelete,
 }) => {
   const t = TRANSLATIONS[locale];
-  const { member, pokemon, pokemonName, fastMove, chargedMove, cp, battleRes, isActive } = entry;
+  const { member, pokemon, pokemonName, fastMove, chargedMove, secondChargedMove, cp, battleRes, isActive } = entry;
 
   return (
     <article
@@ -93,6 +93,15 @@ export const TeamGalleryCard: React.FC<TeamGalleryCardProps> = ({
           </span>
           <span className="font-mono text-[10px] text-slate-400 shrink-0">{t.chargedAttack}</span>
         </div>
+        {secondChargedMove && (
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white truncate">
+              <TypeIcon type={secondChargedMove.type} size={15} locale={locale} />
+              <span className="truncate">{secondChargedMove.name}</span>
+            </span>
+            <span className="font-mono text-[10px] text-slate-400 shrink-0">{t.chargedAttack} 2</span>
+          </div>
+        )}
       </div>
 
       {battleRes && (

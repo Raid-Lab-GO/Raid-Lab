@@ -123,7 +123,21 @@ describe('importPokeGenieCsv', () => {
 
   it('uses the second charged move when the first is empty', () => {
     const csv = pokeGenieCsv([{ name: 'Machamp', fast: 'Counter', charged2: 'Close Combat' }]);
-    expect(importPokeGenieCsv(csv, [], NOW).members[0].chargedMoveId).toBe('CLOSE_COMBAT');
+    const member = importPokeGenieCsv(csv, [], NOW).members[0];
+    expect(member.chargedMoveId).toBe('CLOSE_COMBAT');
+    expect(member.secondChargedMoveId).toBeUndefined();
+  });
+
+  it('stores Charge Move 2 when both charged moves are present', () => {
+    const csv = pokeGenieCsv([
+      { name: 'Machamp', fast: 'Counter', charged: 'Dynamic Punch', charged2: 'Rock Slide' },
+      { name: 'Machamp', fast: 'Counter', charged: 'Dynamic Punch', charged2: 'Banana Beam' },
+    ]);
+    const result = importPokeGenieCsv(csv, [], NOW);
+    expect(result.members).toHaveLength(1);
+    expect(result.members[0].chargedMoveId).toBe('DYNAMIC_PUNCH');
+    expect(result.members[0].secondChargedMoveId).toBe('ROCK_SLIDE');
+    expect(result.skipped).toEqual([{ row: 3, name: 'Machamp', reason: 'unknownMove', detail: 'Banana Beam' }]);
   });
 
   it('imports Shadow Pokémon as their shadow entry, and Purified as normal', () => {
@@ -175,6 +189,7 @@ describe('teamMemberKey', () => {
     const renamed: SavedTeamPokemon = { ...base, id: 'b', nickname: 'Champ', createdAt: 2 };
     expect(teamMemberKey(base)).toBe(teamMemberKey(renamed));
     expect(teamMemberKey(base)).not.toBe(teamMemberKey({ ...base, isShadow: true }));
+    expect(teamMemberKey(base)).not.toBe(teamMemberKey({ ...base, secondChargedMoveId: 'ROCK_SLIDE' }));
   });
 });
 

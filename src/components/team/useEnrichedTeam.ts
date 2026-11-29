@@ -20,12 +20,18 @@ export interface EnrichedTeamMember {
   pokemonName: string;
   fastMove: Move;
   chargedMove: Move;
+  secondChargedMove: Move | null;
+  /** Charged move that deals higher DPS against the current boss. */
+  bestChargedMoveId: string;
   cp: number;
   battleRes: CalculationResult | null;
   isActive: boolean;
 }
 
 function isLoadedInSimulator(config: BattleConfig, member: SavedTeamPokemon): boolean {
+  const matchesCharged =
+    config.atkChargedId === member.chargedMoveId ||
+    (Boolean(member.secondChargedMoveId) && config.atkChargedId === member.secondChargedMoveId);
   return (
     config.attackerId === member.pokemonId &&
     config.atkLevel === member.level &&
@@ -33,31 +39,40 @@ function isLoadedInSimulator(config: BattleConfig, member: SavedTeamPokemon): bo
     config.defIV === member.defIV &&
     config.staIV === member.staIV &&
     config.atkFastId === member.fastMoveId &&
-    config.atkChargedId === member.chargedMoveId &&
+    matchesCharged &&
     config.atkShadow === member.isShadow
   );
 }
 
 function enrichMember(member: SavedTeamPokemon, config: BattleConfig, locale: Locale): EnrichedTeamMember {
   const pokemon = POKEMON_MAP[member.pokemonId] || POKEMON_LIST[0];
+  const secondChargedMove = member.secondChargedMoveId ? (MOVES_MAP[member.secondChargedMoveId] ?? null) : null;
+  const baseSim = {
+    ...config,
+    attackerId: member.pokemonId,
+    atkLevel: member.level,
+    atkIV: member.atkIV,
+    defIV: member.defIV,
+    staIV: member.staIV,
+    atkFastId: member.fastMoveId,
+    atkShadow: member.isShadow,
+  };
+  const primaryRes = calculateRaidBattle({ ...baseSim, atkChargedId: member.chargedMoveId });
+  const secondaryRes = secondChargedMove
+    ? calculateRaidBattle({ ...baseSim, atkChargedId: secondChargedMove.id })
+    : null;
+  const useSecondary = Boolean(secondaryRes && (!primaryRes || secondaryRes.dps > primaryRes.dps));
+
   return {
     member,
     pokemon,
     pokemonName: localizePokemonName(pokemon.name, locale),
     fastMove: MOVES_MAP[member.fastMoveId] || FAST_MOVES[0],
     chargedMove: MOVES_MAP[member.chargedMoveId] || CHARGED_MOVES[0],
+    secondChargedMove,
+    bestChargedMoveId: useSecondary && secondChargedMove ? secondChargedMove.id : member.chargedMoveId,
     cp: computeCp(pokemon, member.level, member.atkIV, member.defIV, member.staIV),
-    battleRes: calculateRaidBattle({
-      ...config,
-      attackerId: member.pokemonId,
-      atkLevel: member.level,
-      atkIV: member.atkIV,
-      defIV: member.defIV,
-      staIV: member.staIV,
-      atkFastId: member.fastMoveId,
-      atkChargedId: member.chargedMoveId,
-      atkShadow: member.isShadow,
-    }),
+    battleRes: useSecondary ? secondaryRes : primaryRes,
     isActive: isLoadedInSimulator(config, member),
   };
 }
@@ -72,6 +87,7 @@ function matchesSearch(entry: EnrichedTeamMember, query: string): boolean {
     entry.member.nickname ?? '',
     entry.fastMove.name,
     entry.chargedMove.name,
+    entry.secondChargedMove?.name ?? '',
   ];
   return haystack.some((text) => normalizeSearch(text).includes(query));
 }

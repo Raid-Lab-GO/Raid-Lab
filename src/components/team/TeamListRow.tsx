@@ -17,7 +17,7 @@ interface TeamListRowProps {
 
 export const TeamListRow: React.FC<TeamListRowProps> = ({ entry, locale, onLoad, onDelete }) => {
   const t = TRANSLATIONS[locale];
-  const { member, pokemon, pokemonName, fastMove, chargedMove, cp, battleRes, isActive } = entry;
+  const { member, pokemon, pokemonName, fastMove, chargedMove, secondChargedMove, cp, battleRes, isActive } = entry;
 
   return (
     <li
@@ -61,6 +61,15 @@ export const TeamListRow: React.FC<TeamListRowProps> = ({ entry, locale, onLoad,
             <TypeIcon type={chargedMove.type} size={13} locale={locale} />
             <span className="truncate font-medium">{chargedMove.name}</span>
           </span>
+          {secondChargedMove && (
+            <>
+              <span className="text-slate-400">+</span>
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <TypeIcon type={secondChargedMove.type} size={13} locale={locale} />
+                <span className="truncate font-medium">{secondChargedMove.name}</span>
+              </span>
+            </>
+          )}
         </div>
       </div>
 

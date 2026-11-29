@@ -154,7 +154,8 @@ export function loadSavedTeam(): SavedTeamPokemon[] {
       typeof item.pokemonId === 'string' &&
       typeof item.level === 'number' &&
       typeof item.fastMoveId === 'string' &&
-      typeof item.chargedMoveId === 'string'
+      typeof item.chargedMoveId === 'string' &&
+      (item.secondChargedMoveId === undefined || typeof item.secondChargedMoveId === 'string')
   );
 }
 
