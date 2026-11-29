@@ -1,0 +1,24 @@
+---
+import { MOVES_LIST } from '@raid-lab/engine';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortalHeader from '../../components/PortalHeader.astro';
+import PortalFooter from '../../components/PortalFooter.astro';
+import { MovesIndex } from '../../components/MovesIndex';
+---
+
+<BaseLayout
+  title="Moves · Raid Lab"
+  description="Complete list of Pokémon GO Fast and Charged moves with power, energy, duration, and PvE DPS."
+  locale="en"
+  canonicalPath="/en/moves"
+  altPath="/pt/moves"
+>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="en" active="moves" altHref="/pt/moves" />
+    <main class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Moves</h1>
+      <MovesIndex moves={MOVES_LIST} locale="en" client:load />
+    </main>
+    <PortalFooter locale="en" />
+  </div>
+</BaseLayout>

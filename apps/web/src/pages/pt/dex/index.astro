@@ -1,0 +1,39 @@
+---
+import { computeCp, POKEMON_LIST } from '@raid-lab/engine';
+import { localizePokemonName } from '@raid-lab/i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PortalHeader from '../../../components/PortalHeader.astro';
+import PortalFooter from '../../../components/PortalFooter.astro';
+import { DexIndex, type DexIndexItem } from '../../../components/DexIndex';
+
+const items: DexIndexItem[] = POKEMON_LIST.map((p) => ({
+  id: p.id,
+  name: localizePokemonName(p.name, 'pt'),
+  englishName: p.name,
+  types: p.types,
+  atk: p.atk,
+  def: p.def,
+  sta: p.sta,
+  maxCp: computeCp(p, 50, 15, 15, 15),
+  released: p.released,
+})).sort((a, b) => b.maxCp - a.maxCp);
+---
+
+<BaseLayout
+  title="Pokédex · Raid Lab"
+  description="Database completa de Pokémon GO em português: atributos base, PC máximo, fraquezas, resistências e ataques oficiais."
+  locale="pt"
+  canonicalPath="/pt/dex"
+  altPath="/en/dex"
+>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader locale="pt" active="dex" altHref="/en/dex" />
+    <main class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+      <div class="space-y-1">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Pokédex</h1>
+      </div>
+      <DexIndex items={items} locale="pt" client:load />
+    </main>
+    <PortalFooter locale="pt" />
+  </div>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import { POKEMON_LIST, type Pokemon } from '@raid-lab/engine';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DexDetail from '../../../components/DexDetail.astro';
+
+export function getStaticPaths() {
+  return POKEMON_LIST.map((pokemon) => ({
+    params: { id: pokemon.id },
+    props: { pokemon },
+  }));
+}
+
+interface Props {
+  pokemon: Pokemon;
+}
+
+const { pokemon } = Astro.props;
+---
+
+<BaseLayout
+  title={`${pokemon.name} · Pokédex · Raid Lab`}
+  description={`Base stats, 100% IV CP table, weaknesses, and movesets for ${pokemon.name} in Pokémon GO.`}
+  locale="en"
+  canonicalPath={`/en/dex/${pokemon.id}`}
+  altPath={`/pt/dex/${pokemon.id}`}
+>
+  <DexDetail pokemon={pokemon} locale="en" />
+</BaseLayout>

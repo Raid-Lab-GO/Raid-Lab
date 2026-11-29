@@ -1,0 +1,60 @@
+---
+import { BrandPokeballIcon } from '@raid-lab/ui';
+
+interface Props {
+  locale: 'pt' | 'en';
+  active: 'home' | 'raids' | 'dex' | 'moves' | 'types' | 'tools';
+  altHref: string;
+}
+
+const { locale, active, altHref } = Astro.props;
+const isPt = locale === 'pt';
+
+const links = [
+  { id: 'raids', href: `/${locale}/raids`, label: isPt ? 'Reides' : 'Raids' },
+  { id: 'dex', href: `/${locale}/dex`, label: 'Pokédex' },
+  { id: 'moves', href: `/${locale}/moves`, label: isPt ? 'Ataques' : 'Moves' },
+  { id: 'types', href: `/${locale}/types`, label: isPt ? 'Tipos' : 'Types' },
+  { id: 'tools', href: `/${locale}/tools`, label: isPt ? 'Ferramentas' : 'Tools' },
+] as const;
+---
+
+<header class="sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-8">
+  <div
+    class="glass-bar mx-auto flex max-w-[1360px] items-center justify-between gap-3 sm:gap-6 rounded-[20px] px-4 py-2.5 sm:px-5"
+  >
+    <a href={`/${locale}/`} class="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity">
+      <BrandPokeballIcon size={28} className="shrink-0" />
+      <span class="truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">RaidLab</span>
+    </a>
+
+    <nav
+      aria-label="Primary navigation"
+      class="flex items-center gap-1 rounded-[16px] bg-slate-900/[0.06] dark:bg-white/[0.07] p-1 overflow-x-auto apple-scroll"
+    >
+      {
+        links.map((item) => (
+          <a
+            href={item.href}
+            aria-current={active === item.id ? 'page' : undefined}
+            class={`rounded-[12px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+              active === item.id
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <a
+      href={altHref}
+      class="glass-control inline-flex h-9 min-w-[44px] shrink-0 items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100"
+      aria-label={isPt ? 'Switch to English' : 'Mudar para Português'}
+    >
+      {locale.toUpperCase()}
+    </a>
+  </div>
+</header>

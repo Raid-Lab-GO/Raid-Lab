@@ -1,0 +1,30 @@
+---
+import { POKEMON_LIST, type Pokemon } from '@raid-lab/engine';
+import { localizePokemonName } from '@raid-lab/i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DexDetail from '../../../components/DexDetail.astro';
+
+export function getStaticPaths() {
+  return POKEMON_LIST.map((pokemon) => ({
+    params: { id: pokemon.id },
+    props: { pokemon },
+  }));
+}
+
+interface Props {
+  pokemon: Pokemon;
+}
+
+const { pokemon } = Astro.props;
+const displayName = localizePokemonName(pokemon.name, 'pt');
+---
+
+<BaseLayout
+  title={`${displayName} · Pokédex · Raid Lab`}
+  description={`Atributos base, tabela de PC 100%, fraquezas e melhores ataques de ${displayName} em Pokémon GO.`}
+  locale="pt"
+  canonicalPath={`/pt/dex/${pokemon.id}`}
+  altPath={`/en/dex/${pokemon.id}`}
+>
+  <DexDetail pokemon={pokemon} locale="pt" />
+</BaseLayout>

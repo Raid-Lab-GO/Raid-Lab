@@ -1,0 +1,44 @@
+---
+import { dataMeta } from '@raid-lab/data';
+
+interface Props {
+  locale: 'pt' | 'en';
+}
+
+const { locale } = Astro.props;
+const isPt = locale === 'pt';
+const privacyHref = isPt ? '/pt/privacidade' : '/en/privacy';
+const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(isPt ? 'pt-BR' : 'en-US', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<footer class="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-4 sm:px-6 lg:px-8">
+  <div
+    class="flex flex-col gap-2 border-t border-slate-900/[0.07] dark:border-white/[0.08] pt-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <p>
+      {
+        isPt
+          ? `Dados do jogo atualizados em ${dataDate} · Projeto de fã sem fins comerciais, sem vínculo com Niantic ou The Pokémon Company.`
+          : `Game data updated ${dataDate} · Non-commercial fan project, not affiliated with Niantic or The Pokémon Company.`
+      }
+    </p>
+    <div class="flex items-center gap-4 shrink-0">
+      <a href={privacyHref} class="hover:text-slate-900 dark:hover:text-white transition-colors">
+        {isPt ? 'Privacidade' : 'Privacy'}
+      </a>
+      <a
+        href="https://github.com/hiagoyanes/raid-lab"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-slate-900 dark:hover:text-white transition-colors"
+      >
+        GitHub
+      </a>
+    </div>
+  </div>
+</footer>
