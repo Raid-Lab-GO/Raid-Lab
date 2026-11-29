@@ -144,9 +144,21 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 
   const board = document.querySelector<HTMLElement>('[data-event-board]');
   if (board) {
-    updateEventBoard(board, new Date());
+    const expiry = Number(board.dataset.raidExpiry);
+    let expiryTimer: number | undefined;
+    const refresh = () => {
+      window.clearTimeout(expiryTimer);
+      const now = new Date();
+      updateEventBoard(board, now);
+      const remaining = expiry - now.valueOf();
+      if (remaining > 0) {
+        expiryTimer = window.setTimeout(refresh, Math.min(remaining, 2_147_483_647));
+      }
+    };
+
+    refresh();
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) updateEventBoard(board, new Date());
+      if (!document.hidden) refresh();
     });
   }
 </script>

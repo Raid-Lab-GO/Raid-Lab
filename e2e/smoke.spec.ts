@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import eventSnapshot from '../packages/data/snapshots/live-events.json';
 
 async function monitorRuntimeAndCspErrors(page: Page): Promise<string[]> {
   const errors: string[] = [];
@@ -207,6 +208,19 @@ test.describe('event schedule', () => {
     await expect(page).toHaveURL(/\/en\/events\/$/);
     await expect(page.getByRole('heading', { name: 'Events and raids' })).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test('hides the raid rotation at expiry while the page stays visible', async ({ page }) => {
+    const expires = Date.parse(eventSnapshot.updatedAt) + 48 * 60 * 60 * 1000;
+    await page.clock.install({ time: new Date(expires - 5_000) });
+    await page.clock.pauseAt(new Date(expires - 1_000));
+    await page.goto('/pt/events/');
+
+    await expect(page.locator('[data-raid-list]')).toBeVisible();
+    await expect(page.locator('[data-raid-stale]')).toBeHidden();
+    await page.clock.fastForward(1_000);
+    await expect(page.locator('[data-raid-list]')).toBeHidden();
+    await expect(page.locator('[data-raid-stale]')).toBeVisible();
   });
 });
 
