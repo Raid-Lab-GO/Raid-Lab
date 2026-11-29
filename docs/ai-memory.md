@@ -37,13 +37,13 @@ ai-memory bootstrap
 
 ## Daily use
 
-- Start an agent through `ai-memory run` to carry the session across tools, for example `ai-memory run antigravity` or `ai-memory run claude`. Starting them directly still works; you only lose the automatic resume.
+- From the repository root, run `ai-memory run antigravity`, `ai-memory run codex` or `ai-memory run claude` for managed resume. Launching a wired agent directly from that same root also routes its session to Raid Lab. Start a new scoped session if the current session opened in a parent directory. Shell commands run in the repo do not change the scope of an already-running agent session.
 - Antigravity has no "conversation ended" event. Run `ai-memory finalize-session --agent antigravity-cli` when you finish, or start it with `ai-memory run antigravity`, which does it on exit.
-- Ask any agent "What do you remember about this project?" to check it's connected.
+- Run `ai-memory doctor` from the repository root to verify that the resolved scope is `raid-lab/hiagoyanes-raid-lab` and inspect capture coverage. For static memory clients, pass both names explicitly.
 
 ## The marker file
 
-[`.ai-memory.toml`](../.ai-memory.toml) at the repo root puts Raid Lab in its own `raid-lab` workspace, turns on the session-start brief, and keeps out of capture: `docs/PROJECT.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, and `docs/decisions/**` (the repo owns them), generated data and icons, build output, `.env` files, and CSV files (Poke Genie exports are personal data). It holds no URL or token.
+[`.ai-memory.toml`](../.ai-memory.toml) at the repo root declares workspace `raid-lab` and project `hiagoyanes-raid-lab`, turns on the session-start brief, and keeps out of capture: `docs/PROJECT.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, and `docs/decisions/**` (the repo owns them), generated data and icons, build output, `.env` files, and CSV files (Poke Genie exports are personal data). It holds no URL or token.
 
 ## When a decision changes
 

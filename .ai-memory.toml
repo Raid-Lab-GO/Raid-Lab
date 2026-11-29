@@ -2,9 +2,9 @@
 # Read by the ai-memory hooks on the developer's machine; it carries no URL or
 # token. Without ai-memory installed, nothing reads this file.
 
-# Keep Raid Lab's sessions in their own workspace. The project name comes from
-# the git remote (hiagoyanes/raid-lab).
+# Route sessions opened at this checkout into Raid Lab's own scope.
 workspace = "raid-lab"
+project = "hiagoyanes-raid-lab"
 
 # Preserve historical session memory from previous repo names/remotes.
 aliases = ["Raid-Lab", "raid-lab-go-raid-lab-go.github.io"]
