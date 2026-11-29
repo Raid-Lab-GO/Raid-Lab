@@ -3,7 +3,7 @@
   "sources": {
     "gameMaster": "file: packages/data/snapshots/game-master.json",
     "released": "file: packages/data/snapshots/pvpoke.json",
-    "i18nPt": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Texts/Latest%20APK/JSON/i18n_brazilianportuguese.json"
+    "i18nPt": "file: packages/data/snapshots/i18n-pt.json"
   },
   "derivedMoves": [
     {

@@ -2,7 +2,7 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, Trophy } from 'lucide-react';
 import type { MovesetRankEntry, Pokemon } from '@raid-lab/engine/types';
-import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon } from '@raid-lab/ui';
 import { isEliteMove } from '@raid-lab/engine';
@@ -87,7 +87,9 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.fastMove.type} size={18} locale={locale} />
-                        <span className="font-semibold text-slate-900 dark:text-white">{item.fastMove.name}</span>
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {localizeMoveName(item.fastMove.id, item.fastMove.name, locale)}
+                        </span>
                         {isEliteMove(attacker, item.fastMove.id) && <LegacyBadge locale={locale} />}
                         {item.fastSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>
@@ -97,7 +99,9 @@ export const MovesetRankingPanel: React.FC<MovesetRankingPanelProps> = ({
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2">
                         <TypeIcon type={item.chargedMove.type} size={18} locale={locale} />
-                        <span className="font-semibold text-slate-900 dark:text-white">{item.chargedMove.name}</span>
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {localizeMoveName(item.chargedMove.id, item.chargedMove.name, locale)}
+                        </span>
                         {isEliteMove(attacker, item.chargedMove.id) && <LegacyBadge locale={locale} />}
                         {item.chargedSTAB > 1 && (
                           <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">STAB</span>

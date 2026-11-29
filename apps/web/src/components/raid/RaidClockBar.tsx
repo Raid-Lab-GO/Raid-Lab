@@ -1,7 +1,7 @@
 // Bar comparing the solo time to win with the raid timer, for the best, average and worst boss moveset.
 import React from 'react';
 import type { BossScenario, CalculationResult } from '@raid-lab/engine/types';
-import { TRANSLATIONS, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
 import { FieldLabel } from '@raid-lab/ui';
 
 interface RaidClockBarProps {
@@ -86,7 +86,8 @@ export const RaidClockBar: React.FC<RaidClockBarProps> = ({ result, locale }) =>
               </div>
               {m.scenario && (
                 <div className="truncate text-slate-500 dark:text-slate-400">
-                  {m.scenario.fast.name} · {m.scenario.charged.name}
+                  {localizeMoveName(m.scenario.fast.id, m.scenario.fast.name, locale)} ·{' '}
+                  {localizeMoveName(m.scenario.charged.id, m.scenario.charged.name, locale)}
                 </div>
               )}
               {!m.scenario && scenarios && (

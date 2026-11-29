@@ -2,7 +2,14 @@
 import React from 'react';
 import type { BattleConfig, Move, Pokemon, PokemonType } from '@raid-lab/engine/types';
 import { getDefensiveWeaknesses, getRaidBossHp } from '@raid-lab/engine';
-import { getRaidTierLabel, localizePokemonName, TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
+import {
+  getRaidTierLabel,
+  localizeMoveName,
+  localizePokemonName,
+  TRANSLATIONS,
+  TYPE_NAMES,
+  type Locale,
+} from '@raid-lab/i18n';
 import { PokemonIcon } from '@raid-lab/ui';
 import { TypeIcon, TypeInlineList } from '@raid-lab/ui';
 import { ShadowAuraIcon } from '@raid-lab/ui';
@@ -73,12 +80,12 @@ export const TopCountersBossHeader: React.FC<TopCountersBossHeaderProps> = ({
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <TypeIcon type={defFast.type} size={13} locale={locale} />
-                {defFast.name}
+                {localizeMoveName(defFast.id, defFast.name, locale)}
               </span>
               <span>/</span>
               <span className="inline-flex items-center gap-1">
                 <TypeIcon type={defCharged.type} size={13} locale={locale} />
-                {defCharged.name}
+                {localizeMoveName(defCharged.id, defCharged.name, locale)}
               </span>
             </div>
           </div>

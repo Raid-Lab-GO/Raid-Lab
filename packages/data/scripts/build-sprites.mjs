@@ -3,13 +3,25 @@
 // Pokémon in src/data/pokemon.json, taken from the game's own icons
 // (PokeMiners/pogo_assets, "Images/Pokemon - 256x256/Addressable Assets").
 //
-// Run with `npm run sprites` (needs internet). It uses sharp to resize, which is
-// not a project dependency so CI stays light: `npm i --no-save sharp` first.
+// Run with `pnpm run sprites` (needs internet). It uses sharp to resize, which is
+// not a permanent dependency so CI stays light (`pnpm add -D sharp` locally first).
 // Pokémon the asset set doesn't cover keep the Pokémon Showdown fallback in
-// src/data/localSprites.ts; they're listed in the script's output.
+// packages/data/src/localSprites.ts; they're listed in the script's output.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const FETCH_TIMEOUT_MS = 30_000;
+const cliArgs = process.argv.slice(2);
+const dryRun = cliArgs.includes('--dry-run');
+if (cliArgs.includes('--help') || cliArgs.includes('-h')) {
+  console.log(`Usage: node packages/data/scripts/build-sprites.mjs [options]
+
+Options:
+  --dry-run      Resolve sprite mapping against PokeMiners tree without writing files
+  -h, --help     Show this help message and exit`);
+  process.exit(0);
+}
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = path.resolve(pkgRoot, '..', '..');
@@ -36,7 +48,10 @@ const FORM_OVERRIDES = {
 };
 
 async function getJson(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'raid-lab-build' } });
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'raid-lab-build' },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
@@ -101,12 +116,14 @@ async function mapLimit(items, limit, fn) {
 }
 
 async function main() {
-  let sharp;
-  try {
-    sharp = (await import('sharp')).default;
-  } catch {
-    console.error('sharp is not installed. Run `npm i --no-save sharp`, then `npm run sprites` again.');
-    process.exit(1);
+  let sharp = null;
+  if (!dryRun) {
+    try {
+      sharp = (await import('sharp')).default;
+    } catch {
+      console.error('sharp is not installed. Install sharp locally first, then rerun `pnpm run sprites`.');
+      process.exit(1);
+    }
   }
 
   const pokemon = JSON.parse(await fs.readFile(POKEMON_FILE, 'utf8'));
@@ -124,24 +141,55 @@ async function main() {
     else missing.push(p.id);
   }
 
-  await fs.rm(OUT_DIR, { recursive: true, force: true });
-  await fs.mkdir(OUT_DIR, { recursive: true });
   const files = [...new Set(Object.values(map))];
-  const base = `https://raw.githubusercontent.com/${REPO}/master/${ASSET_DIR.map(encodeURIComponent).join('/')}`;
-  let done = 0;
-  await mapLimit(files, CONCURRENCY, async (webp) => {
-    const src = webp.replace(/\.webp$/, '.icon.png');
-    const res = await fetch(`${base}/${encodeURIComponent(src)}`);
-    if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
-    const png = Buffer.from(await res.arrayBuffer());
-    const out = await sharp(png).resize(SIZE, SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
-    await out.webp({ quality: 82, alphaQuality: 90 }).toFile(path.join(OUT_DIR, webp));
-    if (++done % 200 === 0) console.log(`${done}/${files.length} icons`);
-  });
+  if (!dryRun) {
+    const stageDir = `${OUT_DIR}.tmp-${process.pid}`;
+    const backupDir = `${OUT_DIR}.bak-${process.pid}`;
+    const tmpMap = `${MAP_FILE}.tmp-${process.pid}`;
+    await fs.rm(stageDir, { recursive: true, force: true });
+    await fs.mkdir(stageDir, { recursive: true });
+    try {
+      const base = `https://raw.githubusercontent.com/${REPO}/master/${ASSET_DIR.map(encodeURIComponent).join('/')}`;
+      let done = 0;
+      await mapLimit(files, CONCURRENCY, async (webp) => {
+        const src = webp.replace(/\.webp$/, '.icon.png');
+        const res = await fetch(`${base}/${encodeURIComponent(src)}`, {
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
+        const png = Buffer.from(await res.arrayBuffer());
+        const out = await sharp(png).resize(SIZE, SIZE, {
+          fit: 'contain',
+          background: { r: 0, g: 0, b: 0, alpha: 0 },
+        });
+        await out.webp({ quality: 82, alphaQuality: 90 }).toFile(path.join(stageDir, webp));
+        if (++done % 200 === 0) console.log(`${done}/${files.length} icons`);
+      });
 
-  const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
-  await fs.writeFile(MAP_FILE, `${JSON.stringify(sorted, null, 0).replace(/,"/g, ',\n"')}\n`);
-  console.log(`${files.length} icons for ${Object.keys(map).length} Pokémon; ${missing.length} without a game icon:`);
+      const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
+      const serialized = `${JSON.stringify(sorted, null, 0).replace(/,"/g, ',\n"')}\n`;
+      await fs.writeFile(tmpMap, serialized);
+      JSON.parse(await fs.readFile(tmpMap, 'utf8'));
+
+      // Atomic directory & map swap: existing OUT_DIR stays intact until every fetch/encode succeeded.
+      await fs.rm(backupDir, { recursive: true, force: true });
+      const hadExisting = await fs
+        .stat(OUT_DIR)
+        .then(() => true)
+        .catch(() => false);
+      if (hadExisting) await fs.rename(OUT_DIR, backupDir);
+      await fs.rename(stageDir, OUT_DIR);
+      await fs.rename(tmpMap, MAP_FILE);
+      if (hadExisting) await fs.rm(backupDir, { recursive: true, force: true });
+    } catch (err) {
+      await fs.rm(stageDir, { recursive: true, force: true }).catch(() => {});
+      await fs.rm(tmpMap, { force: true }).catch(() => {});
+      throw err;
+    }
+  }
+  console.log(
+    `${files.length} icons for ${Object.keys(map).length} Pokémon${dryRun ? ' [dry-run]' : ''}; ${missing.length} without a game icon:`
+  );
   console.log(missing.join(', '));
 }
 

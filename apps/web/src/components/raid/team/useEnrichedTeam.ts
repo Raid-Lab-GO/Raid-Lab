@@ -11,7 +11,7 @@ import {
   POKEMON_LIST,
   POKEMON_MAP,
 } from '@raid-lab/engine';
-import { localizePokemonName, type Locale } from '@raid-lab/i18n';
+import { localizeMoveName, localizePokemonName, type Locale } from '@raid-lab/i18n';
 import type { TeamSort } from '../../../state/teamViewPrefs';
 
 export interface EnrichedTeamMember {
@@ -86,8 +86,11 @@ function matchesSearch(entry: EnrichedTeamMember, query: string): boolean {
     entry.pokemon.name,
     entry.member.nickname ?? '',
     entry.fastMove.name,
+    localizeMoveName(entry.fastMove.id, entry.fastMove.name, 'pt'),
     entry.chargedMove.name,
+    localizeMoveName(entry.chargedMove.id, entry.chargedMove.name, 'pt'),
     entry.secondChargedMove?.name ?? '',
+    entry.secondChargedMove ? localizeMoveName(entry.secondChargedMove.id, entry.secondChargedMove.name, 'pt') : '',
   ];
   return haystack.some((text) => normalizeSearch(text).includes(query));
 }

@@ -8,7 +8,7 @@ import {
   type Pokemon,
   type PokemonType,
 } from '@raid-lab/engine';
-import { localizeMoveName, localizePokemonName, TYPE_NAMES } from '@raid-lab/i18n';
+import { localizeMoveName, localizePokemonName, TRANSLATIONS, TYPE_NAMES } from '@raid-lab/i18n';
 import { TYPE_META } from '@raid-lab/ui';
 import PortalFooter from './PortalFooter.astro';
 import PortalHeader from './PortalHeader.astro';
@@ -19,19 +19,21 @@ interface Props {
 }
 
 const { pokemon, locale } = Astro.props;
-const isPt = locale === 'pt';
+const t = TRANSLATIONS[locale];
+const d = t.dexDetail;
+const altLocale = locale === 'pt' ? 'en' : 'pt';
 const displayName = localizePokemonName(pokemon.name, locale);
 const spriteUrl = getPokemonSpriteUrls(pokemon.id)[0] ?? '';
 const eliteSet = new Set(pokemon.elite ?? []);
 
 const cpLevels = [
-  { lv: 15, label: isPt ? 'Pesquisa (Nv. 15)' : 'Research (Lv. 15)' },
-  { lv: 20, label: isPt ? 'Reide / Ovo (Nv. 20)' : 'Raid / Egg (Lv. 20)' },
-  { lv: 25, label: isPt ? 'Reide Clima (Nv. 25)' : 'Weather Raid (Lv. 25)' },
-  { lv: 30, label: isPt ? 'Selvagem Máx (Nv. 30)' : 'Wild Max (Lv. 30)' },
-  { lv: 35, label: isPt ? 'Selvagem Clima (Nv. 35)' : 'Weather Wild (Lv. 35)' },
-  { lv: 40, label: isPt ? 'Nível 40' : 'Level 40' },
-  { lv: 50, label: isPt ? 'Nível 50' : 'Level 50' },
+  { lv: 15, label: d.cpLv15 },
+  { lv: 20, label: d.cpLv20 },
+  { lv: 25, label: d.cpLv25 },
+  { lv: 30, label: d.cpLv30 },
+  { lv: 35, label: d.cpLv35 },
+  { lv: 40, label: d.cpLv40 },
+  { lv: 50, label: d.cpLv50 },
 ].map((row) => ({
   ...row,
   cp100: computeCp(pokemon, row.lv, 15, 15, 15),
@@ -59,52 +61,56 @@ function encodeSimHash(payload: Record<string, unknown>): string {
   return `#s=${b64}`;
 }
 
+const defaultFastId = fastMoves[0]?.id ?? 'TACKLE';
+const defaultChargedId = chargedMoves[0]?.id ?? 'STRUGGLE';
+
 const simAttackerHref = `/${locale}/raids${encodeSimHash({
   attackerId: pokemon.id,
-  atkFastId: fastMoves[0]?.id,
-  atkChargedId: chargedMoves[0]?.id,
+  atkFastId: defaultFastId,
+  atkChargedId: defaultChargedId,
   atkShadow: pokemon.id.endsWith('_shadow'),
 })}`;
 const simBossHref = `/${locale}/raids${encodeSimHash({
   defenderId: pokemon.id,
   defType1: pokemon.types[0],
   defType2: pokemon.types[1] ?? '',
-  defFastId: fastMoves[0]?.id,
-  defChargedId: chargedMoves[0]?.id,
+  defFastId: defaultFastId,
+  defChargedId: defaultChargedId,
   bossShadow: pokemon.id.endsWith('_shadow'),
 })}`;
-const numberLocale = isPt ? 'pt-BR' : 'en-US';
 ---
 
 <div class="min-h-screen flex flex-col">
-  <PortalHeader locale={locale} active="dex" altHref={`/${isPt ? 'en' : 'pt'}/dex/${pokemon.id}`} />
+  <PortalHeader locale={locale} active="dex" altHref={`/${altLocale}/dex/${pokemon.id}`} />
 
-  <main class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
-    <nav class="text-xs font-medium text-slate-500 dark:text-slate-400">
-      <a href={`/${locale}/dex`} class="hover:text-sky-600 dark:hover:text-sky-400">← Pokédex</a>
+  <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+    <nav aria-label="Breadcrumb" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+      <a href={`/${locale}/dex`} class="hover:text-sky-600 dark:hover:text-sky-400">← {t.portal.navDex}</a>
     </nav>
 
     {/* Hero Card */}
-    <section class="glass-panel p-6 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-      <div class="flex items-center gap-5">
+    <section class="glass-panel p-5 sm:p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div class="flex min-w-0 items-center gap-4 sm:gap-5">
         <div class="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 flex items-center justify-center">
           <img
             src={spriteUrl}
             alt={displayName}
             width="96"
             height="96"
+            fetchpriority="high"
+            decoding="async"
             class="h-full w-full object-contain drop-shadow-md"
           />
         </div>
-        <div class="space-y-2">
+        <div class="min-w-0 space-y-2">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight break-words text-slate-900 dark:text-white">
               {displayName}
             </h1>
             {
               !pokemon.released && (
                 <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                  {isPt ? 'Não lançado' : 'Unreleased'}
+                  {t.unreleased}
                 </span>
               )
             }
@@ -129,29 +135,27 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
           href={simAttackerHref}
           class="rounded-[14px] bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-700 transition-colors"
         >
-          {isPt ? 'Simular como Atacante' : 'Simulate as Attacker'}
+          {d.simAttacker}
         </a>
         <a
           href={simBossHref}
           class="glass-control px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/10"
         >
-          {isPt ? 'Simular como Chefe' : 'Simulate as Boss'}
+          {d.simBoss}
         </a>
       </div>
     </section>
 
     {/* Base Stats + 100% CP Table */}
     <div class="grid gap-6 md:grid-cols-2">
-      <section class="glass-panel p-6 space-y-4">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">
-          {isPt ? 'Atributos Base' : 'Base Stats'}
-        </h2>
+      <section class="glass-panel min-w-0 p-6 space-y-4">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.baseStatsTitle}</h2>
         <div class="space-y-3">
           {
             [
-              { label: isPt ? 'Ataque' : 'Attack', val: pokemon.atk, color: 'bg-sky-500' },
-              { label: isPt ? 'Defesa' : 'Defense', val: pokemon.def, color: 'bg-indigo-500' },
-              { label: isPt ? 'PS (Stamina)' : 'Stamina (HP)', val: pokemon.sta, color: 'bg-emerald-500' },
+              { label: d.statAttack, val: pokemon.atk, color: 'bg-sky-500' },
+              { label: d.statDefense, val: pokemon.def, color: 'bg-indigo-500' },
+              { label: d.statStamina, val: pokemon.sta, color: 'bg-emerald-500' },
             ].map((stat) => (
               <div class="space-y-1">
                 <div class="flex justify-between text-xs font-semibold">
@@ -170,15 +174,13 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
         </div>
       </section>
 
-      <section class="glass-panel p-6 space-y-4">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">
-          {isPt ? 'Tabela de PC Máximo (100% IV)' : 'Max CP Table (100% IV)'}
-        </h2>
+      <section class="glass-panel min-w-0 p-6 space-y-4">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.maxCpTitle}</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs">
             <thead>
               <tr class="border-b border-slate-900/[0.07] dark:border-white/[0.08] text-left text-slate-500 dark:text-slate-400">
-                <th class="py-1.5 font-semibold">{isPt ? 'Contexto' : 'Context'}</th>
+                <th class="py-1.5 font-semibold">{d.contextCol}</th>
                 <th class="py-1.5 text-right font-semibold">10/10/10</th>
                 <th class="py-1.5 text-right font-semibold">15/15/15</th>
               </tr>
@@ -189,10 +191,10 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
                   <tr>
                     <td class="py-1.5 font-sans text-slate-700 dark:text-slate-200">{row.label}</td>
                     <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">
-                      {row.cp10.toLocaleString(numberLocale)}
+                      {row.cp10.toLocaleString(t.numberLocale)}
                     </td>
                     <td class="py-1.5 text-right font-bold text-slate-900 dark:text-white">
-                      {row.cp100.toLocaleString(numberLocale)}
+                      {row.cp100.toLocaleString(t.numberLocale)}
                     </td>
                   </tr>
                 ))
@@ -205,16 +207,14 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
 
     {/* Defensive Matchups */}
     <section class="glass-panel p-6 space-y-4">
-      <h2 class="text-base font-bold text-slate-900 dark:text-white">
-        {isPt ? 'Fraquezas e Resistências' : 'Weaknesses & Resistances'}
-      </h2>
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.matchupsTitle}</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         {
           [
-            { title: isPt ? 'Fraqueza Dupla (2.56×)' : 'Double Weak (2.56×)', items: doubleWeak },
-            { title: isPt ? 'Fraqueza (1.6×)' : 'Weak (1.6×)', items: singleWeak },
-            { title: isPt ? 'Resiste (0.625×)' : 'Resists (0.625×)', items: singleResist },
-            { title: isPt ? 'Resiste Duplo (0.39×)' : 'Double Resists (0.39×)', items: doubleResist },
+            { title: d.doubleWeak, items: doubleWeak },
+            { title: d.singleWeak, items: singleWeak },
+            { title: d.singleResist, items: singleResist },
+            { title: d.doubleResist, items: doubleResist },
           ]
             .filter((group) => group.items.length > 0)
             .map((group) => (
@@ -240,10 +240,10 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
     <div class="grid gap-6 md:grid-cols-2">
       {
         [
-          { title: isPt ? 'Ataques Ágeis' : 'Fast Attacks', list: fastMoves },
-          { title: isPt ? 'Ataques Carregados' : 'Charged Attacks', list: chargedMoves },
+          { title: d.fastMovesTitle, list: fastMoves },
+          { title: d.chargedMovesTitle, list: chargedMoves },
         ].map((group) => (
-          <section class="glass-panel p-6 space-y-3">
+          <section class="glass-panel min-w-0 p-6 space-y-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">{group.title}</h2>
             <ul class="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06] text-xs">
               {group.list.map((move) => {
@@ -259,7 +259,7 @@ const numberLocale = isPt ? 'pt-BR' : 'en-US';
                       </span>
                       {isElite && (
                         <span class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                          {isPt ? 'Legado' : 'Legacy'}
+                          {d.legacyBadge}
                         </span>
                       )}
                     </div>

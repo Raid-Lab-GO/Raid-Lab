@@ -12,8 +12,10 @@
 // entry per line. That keeps them around 5 MB instead of 20 MB, and a weekly
 // refresh is a readable diff that git stores compactly.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+const DEFAULT_FETCH_TIMEOUT_MS = 30_000;
 
 export const GAME_MASTER_SOURCES = [
   // Updated within hours of a game update.
@@ -119,8 +121,11 @@ export function serializeSnapshot(value) {
   return '{\n' + lines.join(',\n') + '\n}\n';
 }
 
-async function downloadJson(url, fetchImpl) {
-  const res = await fetchImpl(url, { headers: { 'User-Agent': 'raid-lab-build' } });
+async function downloadJson(url, fetchImpl, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
+  const res = await fetchImpl(url, {
+    headers: { 'User-Agent': 'raid-lab-build' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
   return res.json();
 }
@@ -137,6 +142,7 @@ export async function loadSource({
   check,
   snapshotPath,
   fetchImpl = fetch,
+  timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
   warn = console.warn,
 }) {
   if (file) {
@@ -147,7 +153,7 @@ export async function loadSource({
   const failures = [];
   for (const source of sources) {
     try {
-      const value = await downloadJson(source.url, fetchImpl);
+      const value = await downloadJson(source.url, fetchImpl, timeoutMs);
       check(value);
       if (failures.length) warn(`${label}: using fallback ${source.name} (${failures.join('; ')})`);
       return { value, from: source.url, downloaded: true };
@@ -160,12 +166,35 @@ export async function loadSource({
   }
   warn(`${label}: every source failed, using the committed snapshot (${failures.join('; ')})`);
   const value = JSON.parse(readFileSync(snapshotPath, 'utf8'));
+  check(value);
   return { value, from: `snapshot: ${snapshotPath}`, downloaded: false };
 }
 
-/** Rewrites snapshots from freshly downloaded inputs. */
+export function writeValidatedJsonAtomic(targetPath, content) {
+  const tmpPath = `${targetPath}.tmp-${process.pid}`;
+  try {
+    writeFileSync(tmpPath, content);
+    JSON.parse(readFileSync(tmpPath, 'utf8'));
+    renameSync(tmpPath, targetPath);
+  } catch (err) {
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      // Ignore cleanup failure if temp file was never created.
+    }
+    throw err;
+  }
+}
+
+/** Rewrites snapshots atomically after verifying JSON readability (Section I.4.3). */
 export function writeSnapshots(dir, { gameMaster, pvpoke, i18nPt }) {
-  if (gameMaster) writeFileSync(join(dir, SNAPSHOT_FILES.gameMaster), serializeSnapshot(trimGameMaster(gameMaster)));
-  if (pvpoke) writeFileSync(join(dir, SNAPSHOT_FILES.pvpoke), serializeSnapshot(trimPvpoke(pvpoke)));
-  if (i18nPt) writeFileSync(join(dir, SNAPSHOT_FILES.i18nPt), JSON.stringify(trimI18nPt(i18nPt), null, 2) + '\n');
+  if (gameMaster) {
+    writeValidatedJsonAtomic(join(dir, SNAPSHOT_FILES.gameMaster), serializeSnapshot(trimGameMaster(gameMaster)));
+  }
+  if (pvpoke) {
+    writeValidatedJsonAtomic(join(dir, SNAPSHOT_FILES.pvpoke), serializeSnapshot(trimPvpoke(pvpoke)));
+  }
+  if (i18nPt) {
+    writeValidatedJsonAtomic(join(dir, SNAPSHOT_FILES.i18nPt), JSON.stringify(trimI18nPt(i18nPt), null, 2) + '\n');
+  }
 }

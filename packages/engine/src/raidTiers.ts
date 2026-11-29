@@ -23,7 +23,10 @@ export const RAID_TIERS: Record<Exclude<RaidTier, 'custom'>, RaidTierInfo> = {
 
 export function getRaidTierInfo(tier: RaidTier, customHp: number): RaidTierInfo {
   if (tier === 'custom') {
-    return { hp: Math.max(100, customHp || 25000), cpm: 0.79, timer: 300 };
+    if (!Number.isFinite(customHp) || customHp === 0) {
+      return { hp: 25000, cpm: 0.79, timer: 300 };
+    }
+    return { hp: Math.max(100, Math.round(customHp)), cpm: 0.79, timer: 300 };
   }
   return RAID_TIERS[tier] ?? RAID_TIERS['5'];
 }

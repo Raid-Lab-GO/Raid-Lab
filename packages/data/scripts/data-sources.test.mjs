@@ -35,10 +35,12 @@ class FakeFetch {
   constructor(responses) {
     this.responses = responses;
     this.requested = [];
+    this.signals = [];
     this.fetch = this.fetch.bind(this);
   }
-  async fetch(url) {
+  async fetch(url, init = {}) {
     this.requested.push(url);
+    this.signals.push(init.signal);
     const answer = this.responses[url];
     if (answer instanceof Error) throw answer;
     if (typeof answer === 'number') return { ok: false, status: answer, json: async () => null };
@@ -65,6 +67,7 @@ describe('loadSource', () => {
     expect(result.from).toBe(sources[0].url);
     expect(result.downloaded).toBe(true);
     expect(fake.requested).toEqual([sources[0].url]);
+    expect(fake.signals[0]).toBeInstanceOf(AbortSignal);
     expect(warnings).toEqual([]);
   });
 

@@ -15,7 +15,7 @@ import { MovesIndex } from '../../components/MovesIndex';
 >
   <div class="min-h-screen flex flex-col">
     <PortalHeader locale="en" active="moves" altHref="/pt/moves" />
-    <main class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
+    <main id="main-content" class="mx-auto w-full max-w-[1360px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Moves</h1>
       <MovesIndex moves={MOVES_LIST} locale="en" client:load />
     </main>

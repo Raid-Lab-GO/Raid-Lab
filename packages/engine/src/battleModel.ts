@@ -86,11 +86,14 @@ export function soloTimeline(
   dps: number,
   tdo: number
 ): { pokemonUsed: number; faints: number; fightTime: number; overhead: number; total: number } {
-  const pokemonUsed = Math.max(1, Math.ceil(hp / Math.max(tdo, 1)));
+  const safeHp = Number.isFinite(hp) && hp > 0 ? hp : 1;
+  const safeDps = Number.isFinite(dps) && dps > 0.01 ? dps : 0.01;
+  const safeTdo = Number.isFinite(tdo) && tdo > 1 ? tdo : 1;
+  const pokemonUsed = Math.max(1, Math.ceil(safeHp / safeTdo));
   const faints = pokemonUsed - 1;
   const relobbies = Math.floor(faints / BATTLE.partySize);
   const overhead = (faints - relobbies) * BATTLE.swapSeconds + relobbies * BATTLE.relobbySeconds;
-  const fightTime = hp / Math.max(dps, 0.01);
+  const fightTime = safeHp / safeDps;
   return { pokemonUsed, faints, fightTime, overhead, total: fightTime + overhead };
 }
 
@@ -201,13 +204,15 @@ export function attackerContext(
   defMult: number
 ): AttackerContext {
   const cpm = getCPM(level);
-  let atkStat = (pokemon.atk + ivs[0]) * cpm;
-  let defStat = (pokemon.def + ivs[1]) * cpm * defMult;
+  const clampIv = (v: number) => (Number.isFinite(v) ? Math.min(15, Math.max(0, v)) : 0);
+  const safeDefMult = Number.isFinite(defMult) && defMult > 0 ? defMult : 1;
+  let atkStat = (pokemon.atk + clampIv(ivs[0])) * cpm;
+  let defStat = (pokemon.def + clampIv(ivs[1])) * cpm * safeDefMult;
   if (shadow) {
     atkStat *= BATTLE.shadowAtkMult;
     defStat *= BATTLE.shadowDefMult;
   }
-  const hp = Math.max(10, Math.floor((pokemon.sta + ivs[2]) * cpm));
+  const hp = Math.max(10, Math.floor((pokemon.sta + clampIv(ivs[2])) * cpm));
   return { pokemon, atkStat, defStat, hp };
 }
 
@@ -216,15 +221,18 @@ export function matchupContext(config: BattleConfig, defender: Pokemon): Matchup
   const defTypes: PokemonType[] = [config.defType1];
   if (config.defType2 && config.defType2 !== config.defType1) defTypes.push(config.defType2);
   const adventureAtkMult = config.adventureEffect === 'blade' ? 1.1 : 1;
+  const safeFriendship = Number.isFinite(config.friendship) ? Math.min(1.5, Math.max(1, config.friendship)) : 1;
+  const safeMegaAlly = Number.isFinite(config.megaAllyBoost) ? Math.min(1.5, Math.max(1, config.megaAllyBoost)) : 1;
+  const safePartyPower = Number.isFinite(config.partyPower) ? Math.min(2, Math.max(1, config.partyPower)) : 1;
   return {
     bossAtk: (defender.atk + 15) * tier.cpm * (config.bossShadow ? BATTLE.shadowAtkMult : 1),
     bossDef: (defender.def + 15) * tier.cpm,
     defTypes,
     weather: config.weather,
-    dodging: config.dodgeBoss < 1,
-    sharedAtkMult: config.friendship * adventureAtkMult,
-    megaAllyBoost: config.megaAllyBoost,
-    partyPower: config.partyPower || 1,
+    dodging: Number.isFinite(config.dodgeBoss) && config.dodgeBoss > 0 && config.dodgeBoss < 1,
+    sharedAtkMult: safeFriendship * adventureAtkMult,
+    megaAllyBoost: safeMegaAlly,
+    partyPower: safePartyPower,
   };
 }
 

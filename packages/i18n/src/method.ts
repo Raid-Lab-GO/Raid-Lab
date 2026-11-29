@@ -6,7 +6,7 @@ export interface MethodSection {
   formula?: string;
 }
 
-// "How we calculate" page. Numbers here must match src/engine/ (battleModel.ts, raidTiers.ts, modifiers.ts).
+// "How we calculate" page. Numbers here must match packages/engine/src/ (battleModel.ts, raidTiers.ts, modifiers.ts).
 export const METHOD: Record<Locale, { title: string; intro: string; sections: MethodSection[]; sourcesTitle: string }> =
   {
     pt: {
@@ -26,7 +26,7 @@ export const METHOD: Record<Locale, { title: string; intro: string; sections: Me
         {
           title: 'Energia e DPS',
           paragraphs: [
-            'O atacante ganha energia com os ataques rápidos e com o dano recebido (0,5 de energia por PS perdido). A energia que sobra passa para o próximo carregado, então o DPS é uma média contínua, sem ciclos inteiros.',
+            'O atacante ganha energia com os Ataques Ágeis e com o dano recebido (0,5 de energia por PS perdido). A energia que sobra passa para o próximo carregado, então o DPS é uma média contínua, sem ciclos inteiros.',
             'Se você escolher esquivar, cada carregado do chefe causa 75% menos dano, mas custa 0,5s sem atacar.',
             'Poder de Grupo é tratado como a fração dos carregados que saem dobrados. "Todos" é o teto otimista; a taxa real depende do tamanho do grupo e não é pública.',
           ],
