@@ -5,8 +5,8 @@
 - Phase 0 was merged in [PR #19](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/pull/19) at `665bd4d` and tagged `v1.0.0`. The audit confirmed the pure engine, coverage and lint, worker, second charged move import and Playwright CI.
 - Phase 1 was merged in [PR #2](https://github.com/hiagoyanes/raid-lab/pull/2) at `a86a5c9`. The current build preserves the bilingual routes, legacy hash links, localized moves, sitemap and deployment headers.
 - Phase 2 and its hardening ([PR #4](https://github.com/hiagoyanes/raid-lab/pull/4)) were merged in [PR #3](https://github.com/hiagoyanes/raid-lab/pull/3) at `a10a9a7`. The [merge candidate CI](https://github.com/hiagoyanes/raid-lab/actions/runs/46276740516) passed Playwright, the published Tools route returned HTTP 200, and a fresh local `pnpm run check` passed 157 tests with 97.64% line coverage.
-- Phase 3 is implemented locally on `feat/phase-3-live-events` with bilingual Events and Max Lab. It awaits browser and scheduled refresh validation.
-- Phase 4 adds the bilingual engineering case study and engine-backed MDX guides on `feat/phase-4-engineering`. The weekly digest generator is validated locally. Its first GitHub Actions run remains open.
+- Phase 3 was merged in [PR #5](https://github.com/hiagoyanes/raid-lab/pull/5) at `1bb639b`. [CI](https://github.com/hiagoyanes/raid-lab/actions/runs/46311624431) passed Playwright, including the expiry regression for an open tab. The event refresh still awaits its first GitHub Actions run.
+- Phase 4 adds the bilingual engineering case study and engine-backed MDX guides. The weekly digest generator is validated locally. Its first GitHub Actions run remains open.
 
 ## Deferred verification
 
