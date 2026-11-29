@@ -118,9 +118,15 @@ describe('saved team', () => {
     createdAt: 0,
   };
 
-  it('round-trips valid members and drops malformed ones', () => {
-    saveSavedTeam([member, { ...member, id: 'bad', level: 'forty' } as unknown as typeof member]);
-    expect(loadSavedTeam()).toEqual([member]);
+  it('round-trips valid members (with optional second charged move) and drops malformed ones', () => {
+    const dualMove = { ...member, id: 'm2', secondChargedMoveId: 'ROCK_SLIDE' };
+    saveSavedTeam([
+      member,
+      dualMove,
+      { ...member, id: 'bad', level: 'forty' } as unknown as typeof member,
+      { ...member, id: 'bad2', secondChargedMoveId: 123 } as unknown as typeof member,
+    ]);
+    expect(loadSavedTeam()).toEqual([member, dualMove]);
   });
 
   it('is empty when nothing or garbage is stored', () => {

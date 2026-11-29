@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 // Kept apart from vite.config.ts so the AI Studio build config stays untouched.
 export default defineConfig({
   test: {
+    exclude: ['e2e/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       // Business logic only: the engine and the saved-settings code. UI

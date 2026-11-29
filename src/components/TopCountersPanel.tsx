@@ -1,5 +1,5 @@
-// Top Counters tab: ranks every Pokémon against the boss (deferred, since it is the heaviest computation) with saved filters and search.
-import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
+// Top Counters tab: ranks every Pokémon against the boss in a Web Worker with saved filters and search.
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, X } from 'lucide-react';
 import type {
   BattleConfig,
@@ -10,9 +10,10 @@ import type {
   TopCounterFilters,
   TopCounterSort,
 } from '../types/pokemon';
-import { rankTopCounters, topCountersInputKey } from '../engine';
+import { topCountersInputKey } from '../engine';
 import { COUNTER_LEVELS, loadTopCountersPrefs, saveTopCountersPrefs } from '../state/topCountersPrefs';
 import { searchTopCounters } from './topCounters/counterSearch';
+import { useTopCountersWorker } from './topCounters/useTopCountersWorker';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '../i18n/translations';
 import { MegaHelixIcon, ShadowAuraIcon } from './icons/GameIcons';
 import { TopCountersBossHeader } from './topCounters/BossHeader';
@@ -105,26 +106,17 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
 
   useEffect(() => saveTopCountersPrefs({ filters, sortBy, counterLevel }), [filters, sortBy, counterLevel]);
 
-  // Ranking every Pokémon is the slowest step in the app. Re-run it only when
-  // something it reads changes (not the simulator's attacker), and let React
-  // keep the screen responsive while it catches up.
+  // Ranking every Pokémon is the slowest step in the app. Re-run it in a Web
+  // Worker only when something it reads changes (not the simulator's attacker).
   const inputKey = topCountersInputKey(config);
   const [rankingInput, setRankingInput] = useState({ key: inputKey, config });
   if (rankingInput.key !== inputKey) setRankingInput({ key: inputKey, config });
-  const deferredInput = useDeferredValue(rankingInput);
-  const deferredFilters = useDeferredValue(filters);
-  const deferredSort = useDeferredValue(sortBy);
-  const deferredLevel = useDeferredValue(counterLevel);
-  const isUpdating =
-    deferredInput !== rankingInput ||
-    deferredFilters !== filters ||
-    deferredSort !== sortBy ||
-    deferredLevel !== counterLevel;
 
-  const allCounters = useMemo(
-    () => rankTopCounters(deferredInput.config, deferredFilters, deferredSort, deferredLevel, Infinity),
-    [deferredInput, deferredFilters, deferredSort, deferredLevel]
-  );
+  const {
+    entries: allCounters,
+    sortBy: resolvedSort,
+    isUpdating,
+  } = useTopCountersWorker(rankingInput.config, filters, sortBy, counterLevel);
 
   const displayedCounters = useMemo(
     () => searchTopCounters(allCounters, searchQuery, (name) => localizePokemonName(name, locale), 30),
@@ -132,9 +124,9 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
   );
 
   const bestScore = allCounters[0]
-    ? deferredSort === 'dps'
+    ? resolvedSort === 'dps'
       ? allCounters[0].dps
-      : deferredSort === 'tdo'
+      : resolvedSort === 'tdo'
         ? allCounters[0].tdo
         : allCounters[0].er
     : 1;
@@ -309,7 +301,7 @@ export const TopCountersPanel: React.FC<TopCountersPanelProps> = ({
                       key={entry.pokemon.id}
                       entry={entry}
                       rank={rank}
-                      sortBy={deferredSort}
+                      sortBy={resolvedSort}
                       bestScore={bestScore}
                       isCurrentAttacker={
                         entry.pokemon.id === config.attackerId &&

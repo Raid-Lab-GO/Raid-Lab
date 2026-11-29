@@ -14,4 +14,4 @@
 
 - Code: `src/state/csv.ts`, `pokeGenieMatch.ts`, `pokeGenieImport.ts`; UI in `src/components/team/`. If a species, form or move fails to match, extend `pokeGenieMatch.ts` and add a test.
 - Hiago's real export is private: never commit it. Tests use made-up rows under the real header.
-- Not done yet: keeping `Charge Move 2` (only the first charged move is stored).
+- Both `Charge Move` and `Charge Move 2` are imported and stored (`secondChargedMoveId` on `SavedTeamPokemon`). The Team tab evaluates both charged moves against the current boss and loads the higher-DPS move when sending the Pokémon to the simulator.

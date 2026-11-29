@@ -68,9 +68,11 @@ function readRow(record: PokeGenieRecord): RowOutcome {
   const ivs = [record['Atk IV'], record['Def IV'], record['Sta IV']].map(readIv);
   if (ivs.some((iv) => iv === null)) return { reason: 'missingIvs' };
   const fastName = record['Quick Move'];
-  // The first charged move is the one the game shows first; the second, if
-  // unlocked, is only used when the first is empty.
-  const chargedName = record['Charge Move'] || record['Charge Move 2'] || '';
+  const primaryChargedName = record['Charge Move'] || '';
+  const secondaryChargedName = record['Charge Move 2'] || '';
+  // If the first slot is empty, promote Charge Move 2 to the primary slot.
+  const chargedName = primaryChargedName || secondaryChargedName;
+  const extraChargedName = primaryChargedName && secondaryChargedName ? secondaryChargedName : '';
   // Poke Genie only knows the moves of Pokémon scanned from their detail screen.
   if (!fastName && !chargedName) return { reason: 'missingMoves' };
   if (!fastName) return { reason: 'missingFastMove' };
@@ -84,6 +86,12 @@ function readRow(record: PokeGenieRecord): RowOutcome {
   if (!fast) return { reason: 'unknownMove', detail: fastName };
   const charged = resolvePokeGenieMove(chargedName, 'charged', species.pokemon);
   if (!charged) return { reason: 'unknownMove', detail: chargedName };
+  let secondChargedMoveId: string | undefined;
+  if (extraChargedName) {
+    const secondCharged = resolvePokeGenieMove(extraChargedName, 'charged', species.pokemon);
+    if (!secondCharged) return { reason: 'unknownMove', detail: extraChargedName };
+    if (secondCharged.id !== charged.id) secondChargedMoveId = secondCharged.id;
+  }
 
   const [atkIV, defIV, staIV] = ivs as number[];
   return {
@@ -95,6 +103,7 @@ function readRow(record: PokeGenieRecord): RowOutcome {
       staIV,
       fastMoveId: fast.id,
       chargedMoveId: charged.id,
+      ...(secondChargedMoveId ? { secondChargedMoveId } : {}),
       isShadow: species.isShadow,
     },
   };
@@ -110,6 +119,7 @@ export function teamMemberKey(member: Omit<SavedTeamPokemon, 'id' | 'createdAt'>
     member.staIV,
     member.fastMoveId,
     member.chargedMoveId,
+    member.secondChargedMoveId ?? '',
     member.isShadow,
   ].join('|');
 }

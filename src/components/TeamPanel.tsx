@@ -118,7 +118,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
                 key={entry.member.id}
                 entry={entry}
                 locale={locale}
-                onLoad={() => onLoadTeamMember(entry.member)}
+                onLoad={() => onLoadTeamMember({ ...entry.member, chargedMoveId: entry.bestChargedMoveId })}
                 onDelete={() => onDeleteTeamMember(entry.member.id)}
               />
             ))}
@@ -132,7 +132,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
                 defenderName={defenderName}
                 tierShort={tierShort}
                 locale={locale}
-                onLoad={() => onLoadTeamMember(entry.member)}
+                onLoad={() => onLoadTeamMember({ ...entry.member, chargedMoveId: entry.bestChargedMoveId })}
                 onDelete={() => onDeleteTeamMember(entry.member.id)}
               />
             ))}
