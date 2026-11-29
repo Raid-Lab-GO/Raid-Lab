@@ -1,0 +1,37 @@
+/** Floating timestamps are compared against the visitor's wall clock represented as UTC. */
+export function eventStatus(start: string | undefined, end: string | undefined, clock: number) {
+  const timestamp = (value: string) => Date.parse(value.endsWith('Z') ? value : value + 'Z');
+  if (end && clock >= timestamp(end)) return 'ended';
+  if (start && clock < timestamp(start)) return 'upcoming';
+  return start && end ? 'current' : 'unconfirmed';
+}
+
+export function updateEventBoard(board: HTMLElement, now: Date): void {
+  const locale = board.dataset.locale;
+  const local = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const floating = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+  const wallClock = now.valueOf() - now.getTimezoneOffset() * 60_000;
+  const instant = now.valueOf();
+  let shown = 0;
+
+  for (const row of board.querySelectorAll<HTMLElement>('[data-event-start]')) {
+    const { eventStart, eventEnd } = row.dataset;
+    const worldwide = Boolean((eventStart || eventEnd)?.endsWith('Z'));
+    const status = eventStatus(eventStart, eventEnd, worldwide ? instant : wallClock);
+
+    row.hidden = status === 'ended';
+    if (!row.hidden) shown++;
+    row.querySelector('[data-event-current]')?.toggleAttribute('hidden', status !== 'current');
+    row.querySelector('[data-event-upcoming]')?.toggleAttribute('hidden', status !== 'upcoming');
+
+    for (const clock of row.querySelectorAll<HTMLTimeElement>('time[datetime]')) {
+      const value = worldwide ? clock.dateTime : clock.dateTime + 'Z';
+      clock.textContent = (worldwide ? local : floating).format(new Date(value));
+    }
+  }
+
+  board.querySelector('[data-empty-schedule]')?.toggleAttribute('hidden', shown > 0);
+  const stale = instant >= Number(board.dataset.raidExpiry);
+  board.querySelector('[data-raid-list]')?.toggleAttribute('hidden', stale);
+  board.querySelector('[data-raid-stale]')?.toggleAttribute('hidden', !stale);
+}

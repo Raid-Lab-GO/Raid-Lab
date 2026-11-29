@@ -21,7 +21,8 @@ const modules = [
   { title: p.modDexTitle, href: dexHref, status: p.statusLive, live: true, summary: p.modDexSummary },
   { title: p.modToolsTitle, href: toolsHref, status: p.statusLive, live: true, summary: p.modToolsSummary },
   { title: p.modMovesTitle, href: movesHref, status: p.statusLive, live: true, summary: p.modMovesSummary },
-  { title: p.modEventsTitle, status: p.statusPhase3, live: false, summary: p.modEventsSummary },
+  { title: p.modEventsTitle, href: `/${locale}/events`, status: p.statusLive, live: true, summary: p.modEventsSummary },
+  { title: t.maxLab.title, href: `/${locale}/max`, status: p.statusLive, live: true, summary: t.maxLab.description },
   { title: p.modGuidesTitle, status: p.statusPhases45, live: false, summary: p.modGuidesSummary },
 ];
 ---

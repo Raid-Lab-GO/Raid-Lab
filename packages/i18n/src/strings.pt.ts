@@ -1,3 +1,4 @@
+import { eventsStringsPT } from './events/strings.pt';
 // Portuguese (pt-BR) UI strings. Use the game's own pt-BR terms (see AGENTS.md).
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -412,7 +413,6 @@ export const PT_STRINGS = {
     modulesAria: 'Módulos da plataforma',
     openTool: 'Abrir ferramenta →',
     statusLive: 'No ar',
-    statusPhase3: 'Fase 3',
     statusPhases45: 'Fases 4–5',
     modRaidsTitle: 'Simulador de Reides',
     modRaidsSummary: 'DPS, TDO, Top Counters em Web Worker, importação do Poke Genie e comparador de ataques.',
@@ -424,11 +424,12 @@ export const PT_STRINGS = {
       'Rank PvP por Stat Product, Strings de Busca em PT-BR, Custo de Poeira/Doces GG e leitor local de prints.',
     modMovesTitle: 'Ataques & Tabela de Tipos',
     modMovesSummary: 'Catálogo completo de Ataques Ágeis e Carregados em PT-BR/EN e analisador de tipos duplos.',
-    modEventsTitle: 'Eventos & Max Lab',
-    modEventsSummary: 'Calendário no fuso local, chefes ativos e ferramenta dedicada para Batalhas Dinamax e Gigamax.',
+    modEventsTitle: 'Eventos e reides',
+    modEventsSummary: 'Confira a agenda de Pokémon GO e a rotação de chefes de reide.',
     modGuidesTitle: 'Guias Vivos & Comunidade',
     modGuidesSummary: 'Artigos MDX conectados ao motor matemático, resumo semanal e discussões com cards interativos.',
   },
+  ...eventsStringsPT,
   dexDetail: {
     cpLv15: 'Pesquisa (Nv. 15)',
     cpLv20: 'Reide / Ovo (Nv. 20)',

@@ -1,3 +1,4 @@
+import { eventsStringsEN } from './events/strings.en';
 // English UI strings. Keep the keys in step with strings.pt.ts.
 import type { WeatherCondition } from '@raid-lab/engine/types';
 
@@ -410,7 +411,6 @@ export const EN_STRINGS = {
     modulesAria: 'Platform modules',
     openTool: 'Open tool →',
     statusLive: 'Live',
-    statusPhase3: 'Phase 3',
     statusPhases45: 'Phases 4–5',
     modRaidsTitle: 'Raid Simulator',
     modRaidsSummary: 'DPS, TDO, Web Worker Top Counters, Poke Genie import, and moveset rankings.',
@@ -422,11 +422,12 @@ export const EN_STRINGS = {
       'PvP Stat Product Ranker, official Search Strings, Stardust/XL Candy calculator, and local screenshot IV reader.',
     modMovesTitle: 'Moves & Type Chart',
     modMovesSummary: 'Full Fast & Charged move catalog and interactive single/dual-type effectiveness analyzer.',
-    modEventsTitle: 'Events & Max Lab',
-    modEventsSummary: 'Local-timezone event schedule, active bosses, and dedicated Dynamax/Gigantamax planner.',
+    modEventsTitle: 'Events and raids',
+    modEventsSummary: 'See the Pokémon GO event schedule and the current raid boss rotation.',
     modGuidesTitle: 'Live Guides & Community',
     modGuidesSummary: 'Engine-backed MDX meta guides, weekly digest, and discussions with live matchup embeds.',
   },
+  ...eventsStringsEN,
   dexDetail: {
     cpLv15: 'Research (Lv. 15)',
     cpLv20: 'Raid / Egg (Lv. 20)',

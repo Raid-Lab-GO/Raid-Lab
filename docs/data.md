@@ -46,3 +46,10 @@ pnpm run sprites           # or: node packages/data/scripts/build-sprites.mjs --
 ```
 
 Icons come from [PokeMiners/pogo_assets](https://github.com/PokeMiners/pogo_assets) (`Images/Pokemon - 256x256/Addressable Assets`), resized to `96×96` WebP. Species without an addressable icon yet fall back to Pokémon Showdown in `packages/data/src/localSprites.ts`.
+
+
+## Events and raid rotation
+
+`node packages/data/scripts/build-events.mjs` fetches the [ScrapedDuck feeds](https://github.com/bigfoott/ScrapedDuck/tree/data) from GitHub with a jsDelivr mirror. It validates both feeds before replacing the compact `packages/data/snapshots/live-events.json` file. If either feed fails validation and all mirrors fail, the refresh exits and the committed snapshot remains available. `--offline` validates that snapshot without writing. Use `--dry-run` to validate a new pair of feeds or `--events <file> --raids <file>` to import downloaded JSON.
+
+The schedule preserves timezone-less event times as local wall times and timestamps ending in `Z` as worldwide instants. It combines the snapshot with curated official event metadata. The raid rotation expires after 48 hours and points to [Leek Duck](https://leekduck.com/raid-bosses/) for the current lineup. The daily refresh opens a review PR.

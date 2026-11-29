@@ -1,0 +1,82 @@
+---
+import { MOVES_MAP, POKEMON_MAP, type PokemonType } from '@raid-lab/engine';
+import { MAX_METHOD_SOURCE, TRANSLATIONS, localizeMoveName, localizePokemonName } from '@raid-lab/i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortalFooter from '../PortalFooter.astro';
+import PortalHeader from '../PortalHeader.astro';
+import { MaxPlanner, type PlannerBoss, type PlannerPokemon } from './MaxPlanner';
+
+interface Props {
+  locale: 'pt' | 'en';
+}
+
+const { locale } = Astro.props;
+const t = TRANSLATIONS[locale].maxLab;
+const path = `/${locale}/max/`;
+const altPath = locale === 'pt' ? '/en/max/' : '/pt/max/';
+
+// Community-measured encounters from MocTalox/Max-Battle-Tests. These are
+// historical presets; the game can change HP and effective CPM on a rerun.
+const profiles = [
+  { id: 'inteleon', kind: 'gigantamax', hp: 100_000, defenseCpm: 0.9 },
+  { id: 'gengar', kind: 'gigantamax', hp: 80_000, defenseCpm: 0.85 },
+  { id: 'articuno', kind: 'dynamax', hp: 17_500, defenseCpm: 0.7 },
+] as const;
+const bosses: PlannerBoss[] = profiles.map(({ id, kind, hp, defenseCpm }) => {
+  const pokemon = POKEMON_MAP[id];
+  return {
+    id,
+    label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
+    hp,
+    defenseCpm,
+    baseDefense: pokemon.def,
+    types: pokemon.types,
+  };
+});
+
+// Gigantamax signature move types are fixed. Dynamax move types follow the
+// selected Fast Attack. These curated species do not have Hidden Power.
+const species = [
+  { id: 'rillaboom', signature: 'Grass' },
+  { id: 'venusaur' },
+  { id: 'charizard', signature: 'Fire' },
+  { id: 'inteleon', signature: 'Water' },
+  { id: 'blastoise', signature: 'Water' },
+  { id: 'gengar', signature: 'Ghost' },
+] satisfies Array<{ id: string; signature?: PokemonType }>;
+const roster: PlannerPokemon[] = species.map(({ id, signature }) => {
+  const pokemon = POKEMON_MAP[id];
+  const kind = signature ? 'gigantamax' : 'dynamax';
+  return {
+    id,
+    label: `${localizePokemonName(pokemon.name, locale)} ${t[kind]}`,
+    atk: pokemon.atk,
+    types: pokemon.types,
+    kind,
+    moves: signature
+      ? [{ id: 'signature', label: '', type: signature }]
+      : pokemon.quick.map((moveId) => ({
+          id: moveId,
+          label: localizeMoveName(MOVES_MAP[moveId].id, MOVES_MAP[moveId].name, locale),
+          type: MOVES_MAP[moveId].type as PokemonType,
+        })),
+  };
+});
+---
+
+<BaseLayout title={`${t.title} · Raid Lab`} description={t.description} {locale} canonicalPath={path} {altPath}>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader {locale} active="max" altHref={altPath} />
+    <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{t.title}</h1>
+      <MaxPlanner {locale} {bosses} {roster} client:load />
+      <p class="mt-5 text-xs text-slate-600 dark:text-slate-300">
+        {t.bossNotes}{' '}
+        <a class="underline underline-offset-4" href={MAX_METHOD_SOURCE}>
+          {t.source}
+        </a>
+      </p>
+    </main>
+    <PortalFooter {locale} />
+  </div>
+</BaseLayout>

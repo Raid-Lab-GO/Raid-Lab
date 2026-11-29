@@ -85,3 +85,14 @@ From the game master's `BATTLE_SETTINGS` unless noted:
 - **Energy cap:** the steady-state model spends energy as it comes in, so it never banks energy past 100. The one case where the cap matters, damage taken alone filling the bar faster than charged moves can be thrown, is handled in `attackerRates` by discarding the surplus. Real fights can still overflow for a moment while a charged move animates; that loss isn't modeled.
 - **No fight start delay, latency or animation time** beyond the move's own duration. Moves have `damageWindowStart` and `damageWindowEnd` in `moves.json`, but nothing uses them yet.
 - **No Max moves, no Mega signature moves** (`VM_MOVE_*`), and Hidden Power uses the Normal-type entry's numbers for every type.
+
+
+## Max Lab
+
+Max Lab estimates damage in a single Max phase. It applies the same per-hit damage formula to the attacker at the selected level with 15 Attack IV and the boss at 15 Defense IV with its measured effective defense CPM. The estimate models one active Pokémon at a time. It includes STAB and type effectiveness. A Dynamax Pokémon derives the Max Attack type from its Fast Attack; a Gigantamax Pokémon uses its fixed signature type.
+
+The community-measured power for levels 1/2/3 is 250/300/350 (Dynamax) and 350/400/450 (Gigantamax). A full Max phase offers three turns. Damage is reported for the chosen number of offensive turns. The boss HP share is capped at 100%. Boss presets are historical measurements, as HP and effective defense can change across releases.
+
+The tool omits non-Max time, meter gain, incoming damage, shielding, healing, adventure effects and external boosts. It estimates the damage of a phase, while a full battle would need those mechanics to estimate time, survival and outcome.
+
+Sources: [Max Attack power measurements](https://www.reddit.com/r/TheSilphRoad/comments/1gfjczs/), [boss measurements](https://github.com/MocTalox/Max-Battle-Tests#max-battles-boss-stats-values), and [official Max Battle rules](https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1214-max-battles-and-catching-max-pokemon/).

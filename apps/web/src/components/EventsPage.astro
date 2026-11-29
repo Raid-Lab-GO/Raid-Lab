@@ -1,0 +1,152 @@
+---
+import snapshot from '@raid-lab/data/live-events.json';
+import { TRANSLATIONS } from '@raid-lab/i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortalHeader from './PortalHeader.astro';
+import PortalFooter from './PortalFooter.astro';
+
+interface Props {
+  locale: 'pt' | 'en';
+}
+
+const { locale } = Astro.props;
+const t = TRANSLATIONS[locale];
+const e = t.events;
+const expiry = Date.parse(snapshot.updatedAt) + 48 * 60 * 60 * 1000;
+const stale = Date.now() >= expiry;
+const publishedOn = new Date(snapshot.updatedAt);
+const curatedId = 'gigantamax-inteleon-max-battle-day-2026';
+const curated = {
+  id: curatedId,
+  name: e.curatedName,
+  url: `https://pokemongo.com/${locale === 'pt' ? 'pt-BR/' : ''}news/${curatedId}`,
+  start: '2026-12-05T14:00:00.000',
+  end: '2026-12-05T17:00:00.000',
+};
+const events = [...snapshot.events.filter((event) => event.id !== curated.id), curated].sort((a, b) =>
+  (a.start ?? '9999').localeCompare(b.start ?? '9999')
+);
+
+const dateFormat = new Intl.DateTimeFormat(t.numberLocale, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'UTC',
+});
+const defaultTime = (value: string) => {
+  const worldwide = value.endsWith('Z');
+  const formatted = dateFormat.format(new Date(worldwide ? value : value + 'Z'));
+  return formatted + (worldwide ? ' UTC' : '');
+};
+const timeKind = (value: string | null) => {
+  if (!value) return e.unknown;
+  return value.endsWith('Z') ? e.global : e.local;
+};
+const tierName = (tier: string) => {
+  if (tier === 'Mega Raids') return e.mega;
+  if (tier === 'Super Mega Raids') return e.superMega;
+  if (tier === 'Shadow Raids') return e.shadow;
+  const stars = /^(\d+)-Star Raids$/.exec(tier)?.[1];
+  return stars ? e.stars(stars) : tier;
+};
+const raids = Map.groupBy(snapshot.raids, (raid) => raid.tier);
+const path = `/${locale}/events/`;
+const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
+---
+
+<BaseLayout title={`${e.title} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath}>
+  <div class="min-h-screen flex flex-col">
+    <PortalHeader {locale} active="events" altHref={altPath} />
+    <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{e.title}</h1>
+
+      <div
+        class="mt-6 grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        data-event-board
+        data-locale={t.numberLocale}
+        data-raid-expiry={expiry}
+      >
+        <section class="glass-panel min-w-0 p-4 sm:p-6" aria-labelledby="event-schedule-heading">
+          <h2 id="event-schedule-heading" class="text-lg font-bold">{e.schedule}</h2>
+          <p class="mt-4 text-sm" data-empty-schedule hidden>{e.empty}</p>
+          <ul class="mt-2 divide-y divide-slate-500/20">
+            {
+              events.map((event) => (
+                <li class="py-3" data-event-start={event.start ?? ''} data-event-end={event.end ?? ''}>
+                  <a href={event.url} class="break-words text-sm font-semibold underline decoration-sky-500/50 underline-offset-4">
+                    {event.name}
+                  </a>
+                  <span data-event-current hidden class="ml-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    {e.ongoing}
+                  </span>
+                  <span data-event-upcoming hidden class="ml-2 text-xs text-slate-600 dark:text-slate-300">
+                    {e.upcoming}
+                  </span>
+                  <p class="mt-1 flex flex-wrap gap-x-2 text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                    {event.start && (
+                      <span>{e.starts} <time datetime={event.start}>{defaultTime(event.start)}</time></span>
+                    )}
+                    {event.end && <span>{e.ends} <time datetime={event.end}>{defaultTime(event.end)}</time></span>}
+                    <span>
+                      {timeKind(event.start ?? event.end)}
+                    </span>
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-4 text-xs">
+            <a class="underline underline-offset-4" href={`https://pokemongo.com/${locale === 'pt' ? 'pt-BR/' : ''}news`}>
+              {e.official}
+            </a>
+          </p>
+        </section>
+
+        <section class="glass-panel min-w-0 p-4 sm:p-6" aria-labelledby="raid-rotation-heading">
+          <h2 id="raid-rotation-heading" class="text-lg font-bold">{e.raidRotation}</h2>
+          <p class="mt-1 text-xs tabular-nums text-slate-600 dark:text-slate-300">
+            {e.publishedAt} <time datetime={snapshot.updatedAt}>{dateFormat.format(publishedOn)} UTC</time>
+          </p>
+          <p class="mt-4 text-sm" data-raid-stale hidden={!stale}>{e.stale}</p>
+          <div data-raid-list hidden={stale}>
+            {
+              [...raids].map(([tier, bosses]) => (
+                <div class="mt-4 border-t border-slate-500/20 pt-3">
+                  <h3 class="text-sm font-bold">{tierName(tier)}</h3>
+                  <ul class="mt-2 space-y-2 text-sm">
+                    {bosses.map((boss) => (
+                      <li class="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span>{boss.name}</span>
+                        {boss.shiny && <span class="text-xs text-slate-600 dark:text-slate-300">{e.shiny}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-4 text-xs">
+            <a class="underline underline-offset-4" href="https://leekduck.com/raid-bosses/">{e.upstream}</a>
+          </p>
+        </section>
+      </div>
+
+      <p class="mt-5 text-xs text-slate-600 dark:text-slate-300">
+        <a class="underline underline-offset-4" href="https://leekduck.com/">Leek Duck</a>
+        · <a class="underline underline-offset-4" href="https://github.com/bigfoott/ScrapedDuck">ScrapedDuck</a>
+      </p>
+    </main>
+    <PortalFooter {locale} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { updateEventBoard } from './events/updateEventBoard';
+
+  const board = document.querySelector<HTMLElement>('[data-event-board]');
+  if (board) {
+    updateEventBoard(board, new Date());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateEventBoard(board, new Date());
+    });
+  }
+</script>
