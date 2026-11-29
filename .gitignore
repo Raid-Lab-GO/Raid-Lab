@@ -2,10 +2,12 @@ node_modules/
 build/
 dist/
 .astro/
+.tmp/
 coverage/
 playwright-report/
 test-results/
 .DS_Store
 *.log
 .env*
+!.env.example
 .ai-jail*

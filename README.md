@@ -1,150 +1,95 @@
 # Raid Lab
 
-[![CI](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/ci.yml)
-[![Deploy](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Raid-Lab-GO/raid-lab-go.github.io/actions/workflows/deploy.yml)
+[![CI](https://github.com/hiagoyanes/raid-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/hiagoyanes/raid-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
-**[Open the app: raid-lab-go.github.io](https://raid-lab-go.github.io/)** · [Leia em português](README.pt-BR.md)
+**[Open Raid Lab: raid-lab.pages.dev](https://raid-lab.pages.dev/)** · [Leia em português](README.pt-BR.md)
 
-A Pokémon GO raid DPS calculator and battle simulator. Pick an attacker and a raid boss to see DPS, TDO and how many trainers you need, rank the best counters and movesets, and factor in weather, Mega boosts, friendship, Party Power and dodging. The UI is in Portuguese (pt-BR) and English.
+A bilingual (`pt-BR` & `en`), ad-free Pokémon GO ecosystem: **Raid DPS/TDO Simulator**, **Web Worker Top Counters**, **Zero-JS Static Pokédex (`1,754` species per language)**, **Moves & Type Chart**, and a **Tools Workbench** (**PvP Ranker**, **Official Search Strings**, **Power-Up Cost Calculator**, and local **IV Vision** screenshot reader).
 
 ![The Raid Lab simulator: Mega Rayquaza against Giratina (Origin)](docs/images/desktop.webp)
 
-## About this project
+## About This Project
 
-Raid Lab is a personal study and portfolio project. It is **non-commercial**: free to use, with no ads, no accounts, no paid features and no tracking cookies. It is an unofficial fan project, not affiliated with or endorsed by Niantic, Nintendo, Creatures, Game Freak or The Pokémon Company.
+Raid Lab is an open-source personal study and engineering portfolio project. It is **non-commercial**: 100% free to use, with zero ads, zero paywalls, zero required accounts, and zero tracking cookies. It is an unofficial fan project, not affiliated with or endorsed by Niantic, Nintendo, Creatures, GAME FREAK, or The Pokémon Company.
 
-The goal is to practise building a real, tested front-end product end to end: modelling a game's battle math from primary data, keeping that math separate from the UI and covered by tests, shipping a fast static site with CI/CD, and writing documentation that explains every number.
+The engineering goal is to demonstrate end-to-end AI-assisted software craftsmanship under strict mechanical guardrails: pure deterministic game math isolated from UI, build-time multi-source ETL with committed fallbacks and *Write-Audit-Publish* circuit breakers, zero-JS static content pages alongside interactive React 19 Islands, and automated architectural fitness, coverage, and E2E gates.
 
-## Features
+## Delivered Modules
 
-- **Simulator:** DPS, TDO, estimated time to win and trainers needed for one attacker against one boss, with best / average / worst case over every boss moveset.
-- **Top Counters:** every Pokémon ranked against the boss by DPS, TDO or a balanced score, with filters for Mega, Shadow, legacy moves and unreleased Pokémon, at level 40 or 50.
-- **Team, Movesets and Compare tabs:** build a raid party, rank one Pokémon's movesets, compare attackers side by side.
-- **Modifiers:** weather, Mega/Primal boosts, friendship, Party Power, dodging, Shadow raids and raid tiers up to Tier 7 (Super Mega).
-- **"How we calculate" tab** explaining the model in plain language, in both languages.
-- Settings saved in the browser and in the URL, so a simulation can be shared as a link. Light and dark themes, works on phones.
+- **Raid Simulator (`/pt/raids`, `/en/raids`):** Per-matchup DPS, TDO, estimated time to win, and recommended trainers across best / average / worst boss moveset scenarios; weather, Mega/Primal ally boosts, friendship, Party Power, Shadow raids, dodging, and raid tiers up to Tier 7 (Super Mega); Saved Team with local Poke Genie CSV import (including `Charge Move 2`); Moveset Ranking; Side-by-Side Comparison; and a transparent `"How we calculate"` methodology tab.
+- **Top Counters (Web Worker):** Ranks every released/unreleased species off the main thread by DPS, TDO, or balanced Effective Rating (`ER`) at level 40 or 50.
+- **Static Pokédex & Reference (`/dex`, `/dex/[id]`, `/moves`, `/types`):** 3,508 pre-rendered static species pages (`pt-BR` and `en`, `0 KB` client game JSON) with 100% IV CP tables, defensive weaknesses, official Brazilian Portuguese APK move names, legacy badges, and 1-click Raid Simulator deep links; plus searchable Moves catalog and dual-type effectiveness analyzer.
+- **Tools Workbench (`/pt/tools`, `/en/tools`):**
+  - **PvP Stat Product Ranker:** Evaluates all 4,096 IV spreads for Great (`1500`), Ultra (`2500`), and Master leagues with wild/trade/raid/lucky IV floors.
+  - **Search String Builder:** Generates official `pt-BR` and `en` in-game Pokémon GO filter strings.
+  - **Power-Up Calculator:** Exact Stardust, Candy, and XL Candy costs across Normal, Shadow, Lucky, and Purified variants (`Lv. 1–50`).
+  - **IV Vision (Beta):** 100% local offscreen-Canvas appraisal bar reader (screenshots never leave the browser).
 
 <p align="center"><img src="docs/images/counters.webp" alt="Top Counters ranking against Giratina (Origin)" width="70%"> <img src="docs/images/mobile.webp" alt="The simulator on a phone" width="24%"></p>
 
-## Tech stack
+## Architecture & Tech Stack
 
-React 19, TypeScript 7 (strict), Vite 8, Tailwind CSS 4, Vitest with V8 coverage, oxlint, Prettier, GitHub Actions and GitHub Pages. No backend and no runtime API calls: the game data ships as JSON generated from the Pokémon GO game master.
-
-## Technical decisions
-
-- **No backend.** All the data is public and changes about once a week, so it is generated at build time and shipped as static JSON. The site costs nothing to host and works on any static host.
-- **Battle math isolated in `src/engine/`.** Components build a `BattleConfig` and ask the engine; they never compute damage themselves. One concern per file (stats, type chart, modifiers, battle model, rankings), so each part can be tested on its own.
-- **Numbers pinned to sources, not snapshots.** Tests check results against the game master and known matchups. Every game constant in the code cites where it comes from, and anything the data script had to guess is written to `src/data/data-notes.json`.
-- **Generated data, never edited by hand.** `scripts/build-data.mjs` rebuilds the Pokémon and move data from the game master and PvPoke, and a weekly workflow opens a pull request when the game changes.
-- **Honest about uncertainty.** Boss HP, boss CPM and the Party Power charge rate aren't public. The docs and the app say which values are community-measured or estimated, so results are meant for ranking counters, not as exact fight times.
-- **Quality gates.** One command, `npm run check`, runs type-checking, oxlint (including the React hooks rules), Prettier, the tests with a coverage floor (95% of lines in the engine and state code) and the build. CI and the deploy both run it.
-- **oxlint instead of ESLint.** `typescript-eslint` doesn't support TypeScript 7 yet; oxlint does, and runs in milliseconds.
-- **Performance.** Ranking every Pokémon is the heaviest work, so the Top Counters tab uses `useDeferredValue` and recomputes only when an input that affects the boss changes. Fonts and icons are self-hosted, so a visit makes no third-party requests except for a few missing icons.
-
-## How it was built
-
-The first version was generated in [Google AI Studio](https://aistudio.google.com/). Since then the project has been developed with AI coding agents working through pull requests, under the rules in [AGENTS.md](AGENTS.md): small reviewed changes, tests for every engine change and every bug fix, and the same checks in CI. Part of the study is learning how to direct and review that work: setting the architecture, checking the numbers against sources and deciding what ships.
-
-## Getting started
-
-Requires Node.js 20.19+ or 22.12+.
-
-```bash
-npm ci
-npm run dev      # http://localhost:3000
-```
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server on port 3000 |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | Type-check with `tsc --noEmit` (strict mode, no unused code), then lint with [oxlint](https://oxc.rs/) (`.oxlintrc.json`, includes the React hooks rules) |
-| `npm run format` / `format:check` | Format with Prettier / check formatting |
-| `npm test` | Run the tests (Vitest) once |
-| `npm run test:coverage` | Run the tests and fail below the coverage floor in `vitest.config.ts` |
-| `npm run check` | Everything CI runs: lint, format check, tests with coverage, build |
-| `npm run data` | Rebuild `src/data/pokemon.json` and `moves.json` from the game master (needs internet, see [docs/data.md](docs/data.md)) |
-| `npm run sprites` | Rebuild the Pokémon icons in `public/sprites/` (needs internet and `npm i --no-save sharp`, see [docs/data.md](docs/data.md#pokémon-icons)) |
-| `npm run clean` | Delete `dist/` |
-
-Before pushing a change, run `npm run check`. CI runs the same steps on every pull request, and the deploy runs them again before publishing.
-
-## Architecture
-
-Everything runs in the browser. The UI never does battle math itself: it builds a `BattleConfig` and asks the engine.
+Static-first `pnpm` monorepo deployed on **Cloudflare Pages** (`$0/month` runtime, zero runtime external APIs or LLM calls):
 
 ```mermaid
 flowchart LR
-  GM[(Game master + PvPoke)] -- npm run data --> DATA[src/data/*.json]
-  DATA --> ENGINE[src/engine/<br/>damage, DPS, TDO, rankings]
-  UI[src/components/ + App.tsx] -- BattleConfig --> ENGINE
-  ENGINE -- results --> UI
-  UI <--> STATE[src/state/<br/>localStorage + URL hash]
+  ETL["Game Master + PvPoke + APK pt-BR"] -- "pnpm run data (Write-Audit-Publish)" --> DATA["@raid-lab/data<br/>JSON + snapshots"]
+  DATA --> ENGINE["@raid-lab/engine<br/>Pure PvE, PvP, Power-Up & Search math"]
+  ENGINE --> I18N["@raid-lab/i18n<br/>Official pt-BR & en terms"]
+  I18N --> UI["@raid-lab/ui<br/>Apple Frosted Glass + SVG icons"]
+  UI --> WEB["apps/web (Astro 6 + React 19 Islands + Tailwind 4)"]
 ```
 
-## Project layout
+- **Strict Package DAG (`ADR-003`):** Enforced mechanically by `scripts/check-architecture.mjs` (`data -> engine -> i18n -> ui -> web`). `@raid-lab/engine` has zero React, DOM, storage, or network imports.
+- **Quality Gates:** TypeScript 7 (`strict`), `oxlint --deny-warnings`, Prettier, Vitest with V8 coverage (`>= 95%` lines/statements/functions on engine & state), and Playwright Chromium E2E against the production preview.
 
-- `src/engine/`: all damage, DPS, TDO and ranking math, one concern per file. UI code imports from `src/engine/index.ts`.
-  - `gameData.ts`: the Pokémon and move lists and lookup maps
-  - `typeChart.ts`: type effectiveness and STAB
-  - `stats.ts`: CP multiplier table, CP and the per-hit damage formula
-  - `modifiers.ts`: weather and Mega/Primal boosts
-  - `bossScenarios.ts`: best / average / worst solo time over every boss moveset
-  - `raidTiers.ts`: boss HP/CPM/timer per tier and the `BATTLE` constants
-  - `moves.ts`: movesets per Pokémon, Elite TM moves, boss movesets
-  - `battleModel.ts`: boss pressure, attacker energy and DPS, solo and group timelines
-  - `raidBattle.ts`: `calculateRaidBattle`, the full result for one matchup
-  - `rankings.ts`: `rankAttackerMovesets` and `rankTopCounters`
-  - `*.test.ts` next to the code; shared test configs in `testFixtures.ts`
-- `src/state/`: saving settings, snapshots and the team to the browser and the URL (`persistence.ts`), the Top Counters tab's saved filters (`topCountersPrefs.ts`) and the first-visit config (`defaultConfig.ts`)
-- `src/types/pokemon.ts`: `Pokemon`, `Move`, `BattleConfig` and result types
-- `src/data/pokemon.json`, `src/data/moves.json`: generated game data. Don't edit by hand; change `scripts/build-data.mjs` and rerun `npm run data`.
-- `src/data/data-notes.json`: everything the data script guessed or filled in, written on each run
-- `scripts/build-data.mjs`: the data generator (no dependencies); its sources, fallbacks and snapshots are in `scripts/data-sources.mjs`
-- `data/snapshots/`: last good copy of the game master and PvPoke data, rewritten by `npm run data`
-- `src/components/`: the UI panels (attacker, defender, modifiers, team, rankings, results); `topCounters/` holds the pieces of the Top Counters tab and `ui/` the shared controls (`GlassSelect` dropdown, `InfoTip` "i" bubbles, `LegacyBadge`)
-- `src/i18n/strings.pt.ts` and `strings.en.ts`: UI strings, one file per language; `translations.ts`: type names, tier labels and other helpers; `method.ts`: the in-app "How we calculate" page
-- `docs/`: the DPS model, the data pipeline and maintainer notes (deploy, analytics, AI Studio)
-- `public/privacidade.html`: the privacy page; `public/og-image.png`: the link-preview image
-- `public/sprites/`: the game's Pokémon icons as WebP, generated by `npm run sprites` and mapped in `src/data/sprites.json`; Pokémon without one load from Pokémon Showdown (`src/data/localSprites.ts`)
-- `src/data/data-meta.json`: when the game data was generated, shown in the footer
+## Getting Started
 
-## How the numbers are computed
+Requires **Node.js 22+** (`.node-version`) and **pnpm 10+** (`corepack enable`).
 
-The short version: per-hit damage uses the game formula `floor(0.5 × power × atk/def × multipliers) + 1`. DPS is a steady-state average where leftover energy carries over and the attacker also gains 0.5 energy per HP lost. The boss waits 2 seconds on average between moves and uses its charged move half the time; dodging cuts its charged damage by 75% and costs 0.5 seconds. Solo time adds a 1-second swap per faint and a 10-second relobby every 6 faints, against a 180-second (T1, T3) or 300-second timer.
+```bash
+pnpm install --frozen-lockfile
+pnpm run dev      # http://localhost:4321
+```
 
-The full model, every multiplier and its known gaps are in [docs/dps-model.md](docs/dps-model.md), and the app has the same explanation in its "How we calculate" tab. Boss HP and CPM aren't in the game master, and the Party Power charge rate isn't public, so treat results as good for ranking counters against each other, not as exact fight times.
+### Canonical CLI Scripts
 
-## Game data
+| Command | Purpose |
+| --- | --- |
+| `pnpm run dev` | Start the Astro dev server (`apps/web`) |
+| `pnpm run build` | Build static production output into `apps/web/dist/` |
+| `pnpm run preview` | Serve the production build locally |
+| `pnpm run lint:arch` | Run mechanical architectural fitness, boundary & `pt-BR` glossary checks |
+| `pnpm run lint` | Run `lint:arch` + `tsc --noEmit` + `oxlint --deny-warnings` |
+| `pnpm run format` / `format:check` | Format or check formatting with Prettier |
+| `pnpm test` / `pnpm run test:coverage` | Run Vitest unit & invariant suites (with `>= 95%` coverage gate) |
+| `pnpm run test:e2e` | Run Playwright headless E2E suite against built preview |
+| `pnpm run check` | Full local/CI pre-merge gate (`lint` + `format:check` + `test:coverage` + `build`) |
+| `pnpm run data` | Refresh game data from upstream mirrors (`--offline` for snapshots; `--dry-run` to audit without writing) |
 
-`npm run data` downloads two files and writes the JSON the app imports:
-
-- the Pokémon GO game master ([alexelgt/game_masters](https://github.com/alexelgt/game_masters), with [PokeMiners](https://github.com/PokeMiners/game_masters) as fallback), the source for every stat and move number;
-- [PvPoke's gamemaster](https://github.com/pvpoke/pvpoke), used only for the released flag, which forms to keep, and legacy moves the game master no longer lists.
-
-The last good copy of both files is kept in `data/snapshots/`, so the data can be rebuilt (`node scripts/build-data.mjs --offline`) even if a source goes away. Anything the script couldn't take straight from the game master goes into `src/data/data-notes.json`. [docs/data.md](docs/data.md) explains each section of that file and lists the current guesses.
+To remove a local checkout cleanly, delete the cloned directory (and optionally clear `raidlab_*` keys in browser `localStorage` for `localhost`).
 
 ## Documentation
 
-- [docs/dps-model.md](docs/dps-model.md): the battle model, every multiplier and its known gaps
-- [docs/data.md](docs/data.md): where the game data and icons come from, and what the data script guesses
-- [docs/maintaining.md](docs/maintaining.md): deploy, automation, analytics and the Google AI Studio sync
-- [AGENTS.md](AGENTS.md): code rules for contributors and AI agents
-- [docs/decisions/](docs/decisions/README.md): product, UI and data decisions, the project's long-term memory
-- [docs/ai-memory.md](docs/ai-memory.md): how session memory is shared across Claude Code, Antigravity and Codex
+- [AGENTS.md](AGENTS.md): Operational constitution and unified authority contract (Master Guide v2.1.1)
+- [docs/PROJECT.md](docs/PROJECT.md): Project charter, risk triage, domain glossary, and topology
+- [docs/DECISIONS.md](docs/DECISIONS.md) & [docs/decisions/](docs/decisions/README.md): Architectural Decision Records (One-Way Doors) and topic details
+- [docs/PROGRESS.md](docs/PROGRESS.md): Integration status and deferred verification
+- [docs/dps-model.md](docs/dps-model.md): Complete raid battle formulas, Game Master constants, and community-measured assumptions
+- [docs/data.md](docs/data.md): Multi-source ETL pipeline, snapshots, Write-Audit-Publish checks, and `data-notes.json`
+- [docs/maintaining.md](docs/maintaining.md): Cloudflare Pages deployment, rollback procedure, CI automation, and cookieless Umami analytics
+- [docs/ai-memory.md](docs/ai-memory.md): Cross-agent session continuity with `ai-memory`
+- [CHANGELOG.md](CHANGELOG.md): Versioned release history
 
-## Feedback
+## Known Limitations & Feedback
 
-Report a wrong number or suggest a feature in [Issues](../../issues/new/choose). The "Resultado errado" template asks for the attacker, the boss, what Raid Lab showed and what you expected with a source, which is what's needed to check the math.
+Raid boss HP, boss CPM, and Party Power charge rates are not published in the Pokémon GO Game Master and rely on community-measured estimates documented in [docs/dps-model.md](docs/dps-model.md); treat TTW and trainer counts as comparative rankings rather than exact server-tick fight durations.
 
-## Author
+Report calculation discrepancies or suggest features in [GitHub Issues](https://github.com/hiagoyanes/raid-lab/issues/new/choose). Never paste personal Poke Genie CSV files or private tokens in public issues — share a `#s=` simulation link instead.
 
-Made by Hiago Yanes ([@hiagoyanes](https://github.com/hiagoyanes)) as a study and portfolio project.
+## Author & License
 
-## License and disclaimer
+Created by Hiago Yanes ([@hiagoyanes](https://github.com/hiagoyanes)) as an engineering study and portfolio project.
 
-The source code is under the [MIT License](LICENSE). The MIT License covers the code only. Pokémon and Pokémon GO names, game data, icons and artwork are trademarks and copyrights of Niantic, Nintendo, Creatures, Game Freak and The Pokémon Company; they are used here for a non-commercial fan project and are not licensed under MIT.
+Source code is licensed under the [MIT License](LICENSE). Pokémon and Pokémon GO names, game data, icons, and artwork are trademarks and copyrights of Niantic, Nintendo, Creatures, GAME FREAK, and The Pokémon Company, used here strictly in a non-commercial fan context and not covered by the MIT License.

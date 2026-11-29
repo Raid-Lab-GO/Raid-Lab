@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Raid Lab are documented in this file.
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/) for public URL/storage contracts (`#s=` simulation hash, `localStorage` schemas, and canonical route slugs).
+
+## [Unreleased]
+
+### Added
+- **Static Bilingual Database (`/dex`, `/dex/[id]`, `/moves`, `/types`):** 1,754 static Zero-JS Pokédex species pages per language (`pt-BR` and `en`, 3,508 total) with 100% IV CP tables, defensive type effectiveness, official Brazilian Portuguese APK move names (`moves-pt.json`), legacy move badges, and 1-click Raid Simulator deep links; interactive searchable Pokédex, Moves catalog, and dual-type effectiveness chart.
+- **Tools Workbench (`/pt/tools`, `/en/tools`):** PvP Stat Product Ranker (`Great`, `Ultra`, `Master` leagues across all 4,096 IV spreads), official `pt-BR`/`en` Pokémon GO Search String Builder, Stardust/Candy/XL Power-Up Calculator, and local offscreen-Canvas `IV Vision` appraisal bar reader.
+- **Master Guide v2.1.1 Governance & Mechanical Enforcement:** Operational constitution (`AGENTS.md`), project charter (`docs/PROJECT.md`), consolidated ADR index (`docs/DECISIONS.md`), 4D gate tracking (`docs/PROGRESS.md`), architectural fitness runner (`scripts/check-architecture.mjs`), mathematical/monotonicity/oracle invariant suite (`packages/engine/src/invariants.test.ts`), and Write-Audit-Publish ETL circuit breakers (`packages/data/scripts/build-data.mjs --dry-run`).
+- **SEO & Accessibility Hardening:** `WebApplication` and `BreadcrumbList` JSON-LD structured data, skip-to-content navigation, 2-step confirmation on destructive clears, actionable empty-filter recovery states, WAI-ARIA APG tabs/groups, and `320px` mobile reflow verification.
+
+### Changed
+- **Ecosystem Monorepo Architecture:** Migrated from single-package Vite SPA to `pnpm` workspaces (`@raid-lab/{data,engine,i18n,ui}` + `apps/web` on Astro 6 + React 19 Islands + Tailwind CSS 4) hosted on Cloudflare Pages (`https://raid-lab.pages.dev/`) under `hiagoyanes/raid-lab`, preserving legacy `/#s=` links via `/root-redirect.js`.
+- **Hardened Boundaries:** Added strict prototype-pollution, payload-length, and `NaN`/`Infinity` guards across `#s=` URL parsing, `localStorage` readers, Canvas downscaling (`<= 15 MB`), and data download timeouts (`AbortSignal.timeout`).
+
+### Removed
+- Retired legacy Google AI Studio single-SPA sync artifacts (`metadata.json`, `DISABLE_HMR`) in favor of reproducible local/CI builds (`ADR-002`).
+
+## [1.0.0] - 2026-11-28
+
+### Added
+- Bilingual (`pt-BR` / `en`) Pokémon GO Raid DPS/TDO/TTW battle simulator with weather, Mega/Primal ally boosts, friendship, Party Power, Shadow raids, dodging, and best/average/worst boss moveset scenarios.
+- Web Worker Top Counters ranking across all species with Mega, Shadow, Elite TM, and unreleased filters.
+- Saved Team management with local Poke Genie CSV import (including `Charge Move 2`), Moveset Ranking, Side-by-Side Comparison, and transparent `"How we calculate"` methodology tab.
+- Vitest coverage gates (`>= 95%` lines on engine and state), `oxlint`, Prettier, and Playwright headless smoke E2E in CI.
