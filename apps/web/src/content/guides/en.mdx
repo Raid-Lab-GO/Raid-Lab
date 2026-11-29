@@ -1,0 +1,28 @@
+---
+title: Pokémon GO guides
+description: Calculate the cost of powering up a Pokémon and build filters for your collection.
+---
+
+import GuideSection from '../../components/guides/GuideSection.astro';
+import PowerUpExample from '../../components/guides/PowerUpExample.astro';
+import CollectionSearchExample from '../../components/guides/CollectionSearchExample.astro';
+
+<GuideSection id="power-up" title="How much does it cost to power up a Pokémon?">
+
+To plan a power-up, compare the current level with the level you want to reach. Each power-up raises the level by half a point.
+
+<PowerUpExample locale="en" caption="Example for a regular Pokémon from level 39 to 41" />
+
+In this example, the first two power-ups use Candy. From level 40, the next two use Candy XL. Select your Pokémon’s variant in the calculator to see its cost.
+
+</GuideSection>
+
+<GuideSection id="collection-search" title="How to combine collection filters">
+
+To find three-star Shadow Pokémon that are Fire or Ice type, paste the following string into your collection search.
+
+<CollectionSearchExample locale="en" />
+
+The `&` requires the conditions to match together. The comma between the types accepts Fire or Ice. Check the results in-game before making changes to your collection.
+
+</GuideSection>

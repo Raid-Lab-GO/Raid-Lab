@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -95,6 +96,7 @@ export default defineConfig({
   site: 'https://raid-lab.pages.dev',
   integrations: [
     react(),
+    mdx(),
     sitemap({
       // Exclude client-side root redirector and noindex privacy pages (D8.07 / Overlay E.2).
       filter: (page) =>

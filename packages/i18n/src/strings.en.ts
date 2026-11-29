@@ -395,6 +395,7 @@ export const EN_STRINGS = {
     navTypes: 'Types',
     navEngineering: 'Engineering',
     navGuides: 'Guides',
+    openTools: 'Open tools',
     navTools: 'Tools',
     switchLocaleAria: 'Mudar para Português',
     privacyPath: '/en/privacy',

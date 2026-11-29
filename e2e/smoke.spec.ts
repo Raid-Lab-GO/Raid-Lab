@@ -271,13 +271,13 @@ test('renders localized engine examples and reciprocal guide links without clien
   await expect(page).toHaveURL(/\/pt\/guides\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guias de Pokémon GO');
   await expect(page.locator('#power-up dd')).toHaveText(['40.000', '30', '20']);
-  await expect(page.locator('#collection-search code')).toHaveText('3*&sombroso&fogo,gelo');
+  await expect(page.locator('#collection-search').getByText('3*&sombroso&fogo,gelo', { exact: true })).toBeVisible();
   await expect(page.locator('astro-island')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Switch to English' }).click();
   await expect(page).toHaveURL(/\/en\/guides\/$/);
   await expect(page.locator('#power-up dd')).toHaveText(['40,000', '30', '20']);
-  await expect(page.locator('#collection-search code')).toHaveText('3*&shadow&fire,ice');
+  await expect(page.locator('#collection-search').getByText('3*&shadow&fire,ice', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open tools' })).toHaveAttribute('href', '/en/tools/');
   await expect(page.locator('link[rel="alternate"][hreflang="pt-BR"]')).toHaveAttribute(
     'href',

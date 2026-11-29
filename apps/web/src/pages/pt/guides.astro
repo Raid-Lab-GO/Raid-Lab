@@ -1,5 +1,8 @@
 ---
 import GuidesPage from '../../components/GuidesPage.astro';
+import { Content, frontmatter } from '../../content/guides/pt.mdx';
 ---
 
-<GuidesPage locale="pt" />
+<GuidesPage locale="pt" title={frontmatter.title} description={frontmatter.description}>
+  <Content />
+</GuidesPage>
