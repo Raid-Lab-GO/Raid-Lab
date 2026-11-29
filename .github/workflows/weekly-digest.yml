@@ -1,0 +1,41 @@
+name: Draft weekly digest
+
+on:
+  schedule:
+    - cron: '45 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-digest
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Generate the digest from the reviewed event snapshot
+        run: |
+          draft="$(mktemp docs/.weekly-digest.XXXXXX)"
+          trap 'rm -f "$draft"' EXIT
+          node scripts/build-weekly-digest.mjs > "$draft"
+          mv "$draft" docs/weekly-digest.md
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: automation/weekly-digest
+          commit-message: Draft weekly event digest
+          title: Draft weekly event digest
+          body: Verify linked event dates, local times and availability before approving this editorial draft.
+          draft: always-true
+          add-paths: docs/weekly-digest.md

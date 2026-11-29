@@ -13,7 +13,7 @@ Snapshot updated on 2026-11-29 (aligned with `docs/PROJECT.md` and `docs/DECISIO
 
 - **Phase 3 (Live Events & Max Lab):** The local branch adds bilingual `/events` for a validated ScrapedDuck snapshot, a curated official event fallback and a raid rotation that expires after 48 hours. A daily workflow proposes snapshot updates as PRs. Bilingual `/max` compares Max phase damage and estimates a deterministic solo battle with three Pokémon, adjustable meter and boss cadence, switching, Max Guard and Max Spirit.
 - **Phase 3 validation pending:** Run browser tests and validate the scheduled refresh before publication. Recheck historical boss presets when encounters recur. The solo scenario uses explicit assumptions and does not model group battles.
-- **Phase 4 (Guides, Newsletter & Engineering Showcase):** Bilingual `/engineering` explains the architecture, simulation methodology, and verification path using the existing Astro renderer. Engine-backed MDX guides and the PR-reviewed digest workflow remain next.
+- **Phase 4 (Guides, Newsletter & Engineering Showcase):** Bilingual `/engineering` explains the architecture and verification path. Bilingual `/guides` renders power-up costs and search examples from the engine at build time. A weekly workflow generates an event digest as a draft PR for editorial review. Converting the guide prose to MDX and validating the workflow on GitHub remain open.
 
 ## Upcoming Phases
 

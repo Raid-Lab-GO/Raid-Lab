@@ -396,6 +396,7 @@ export const PT_STRINGS = {
     navMoves: 'Ataques',
     navTypes: 'Tipos',
     navEngineering: 'Engenharia',
+    navGuides: 'Guias',
     navTools: 'Ferramentas',
     switchLocaleAria: 'Switch to English',
     privacyPath: '/pt/privacidade',

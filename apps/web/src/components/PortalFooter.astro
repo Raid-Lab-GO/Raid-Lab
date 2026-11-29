@@ -22,6 +22,9 @@ const dataDate = new Date(dataMeta.generatedAt).toLocaleDateString(t.numberLocal
   >
     <p>{t.portal.footerNote(dataDate)}</p>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
+      <a href={`/${locale}/guides/`} class="hover:text-slate-900 dark:hover:text-white transition-colors">
+        {t.portal.navGuides}
+      </a>
       <a href={`/${locale}/engineering/`} class="hover:text-slate-900 dark:hover:text-white transition-colors">
         {t.portal.navEngineering}
       </a>
