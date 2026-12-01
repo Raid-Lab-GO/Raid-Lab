@@ -11,14 +11,15 @@
 ## Resume from here
 
 - Use the GitHub `main` branch as the integration baseline. Local `main` tracks `origin/main` directly.
-- Phases 0 through 4 and their initial scheduled GitHub Actions runs (`data-refresh.yml`, `events-refresh.yml` and `weekly-digest.yml`) are verified and integrated on `main`.
+- Phases 0 through 4, automated WCAG 2.2 AA scanning (`@axe-core/playwright`), and the initial scheduled GitHub Actions runs (`data-refresh.yml`, `events-refresh.yml` and `weekly-digest.yml`) are verified and integrated on `main`.
+- Next up in [the roadmap](decisions/roadmap.md): **Phase 5 (Visual Overhaul, High-Res Artwork & Connected Pokédex Experience)**, followed by **Phase 6 (Simulator & Max Lab Depth + Accountless Team Export)**, **Phase 7 (Breakpoints & IV Vision Bridge)**, and **Phase 8 (Offline-First PWA)**. Optional accounts and cloud sync are deferred to **Phase 9**.
 - Start the next session from the Raid Lab repository root so ai-memory applies the `raid-lab/hiagoyanes-raid-lab` scope. See [AI memory](ai-memory.md) for capture and queue recovery.
 
 ## Deferred verification
 
-- Automated WCAG scanning and static Astro template type checks require a decision on adding `@axe-core/playwright` and `@astrojs/check`. Current checks cover keyboard and responsive behavior in Playwright, TypeScript sources in `tsc`, and template compilation in Astro.
+- `@axe-core/playwright` is now active in `e2e/smoke.spec.ts` and enforces zero WCAG 2.2 AA violations across all primary routes. `@astrojs/check` was evaluated and intentionally skipped to avoid language-server dependency bloat because `tsc --noEmit` and `astro build` already validate all TypeScript modules and Astro templates in `pnpm run check`.
 - Online dependency audit, hosted preview verification and field Core Web Vitals require access outside the local sandbox.
-- The IV Vision crop heuristics remain device-dependent. Advanced raid timing, Shadow/Elite variants and Super Mega shields remain model limitations listed in [the methodology](dps-model.md).
+- The IV Vision crop heuristics remain device-dependent (targeted for Phase 7). Advanced raid timing, Shadow/Elite variants and Super Mega shields remain model limitations listed in [the methodology](dps-model.md) (targeted for Phase 6).
 
 ## Local audit, 2026-11-29
 

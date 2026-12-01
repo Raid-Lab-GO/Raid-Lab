@@ -57,7 +57,7 @@ export const SearchStringPanel: React.FC<{ locale: Locale }> = ({ locale }) => {
           type="button"
           onClick={handleCopy}
           disabled={!output}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[12px] bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-40 transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[12px] bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-40 transition-colors"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
           <span>{copied ? t.tools.searchCopied : t.tools.searchCopy}</span>
@@ -76,7 +76,7 @@ export const SearchStringPanel: React.FC<{ locale: Locale }> = ({ locale }) => {
               aria-pressed={flags.includes(id)}
               onClick={() => toggleFlag(id)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                flags.includes(id) ? 'bg-sky-600 text-white' : 'glass-control text-slate-700 dark:text-slate-200'
+                flags.includes(id) ? 'bg-sky-700 text-white' : 'glass-control text-slate-700 dark:text-slate-200'
               }`}
             >
               {t.tools.searchFlags[id]}

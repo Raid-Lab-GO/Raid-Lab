@@ -107,11 +107,11 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
-            aria-label={ariaLabel}
             className="glass-control group mt-4 flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <Search size={15} className="shrink-0 text-slate-400" />
+              <span className="sr-only">{ariaLabel}: </span>
               <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {heroButtonLabel || selectedDisplayName}
               </span>
@@ -129,7 +129,6 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label={ariaLabel}
           className="glass-control group flex w-full items-center gap-4 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         >
           <PokemonIcon
@@ -141,6 +140,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({
           />
 
           <div className="min-w-0 flex-1">
+            <span className="sr-only">{ariaLabel}: </span>
             <div className="truncate text-base font-bold tracking-tight text-slate-900 dark:text-white">
               {selectedDisplayName}
             </div>

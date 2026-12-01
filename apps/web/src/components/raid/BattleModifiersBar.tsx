@@ -134,7 +134,7 @@ export const BattleModifiersBar: React.FC<BattleModifiersBarProps> = ({ config, 
             activeClassName={(v) =>
               v === 1
                 ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                : 'bg-sky-600 text-white shadow-xs dark:bg-sky-500'
+                : 'bg-sky-700 text-white shadow-xs dark:bg-sky-600'
             }
           />
         </div>

@@ -80,7 +80,7 @@ export const IvVisionPanel: React.FC<IvVisionPanelProps> = ({ locale, onApplyIvs
           <button
             type="button"
             onClick={() => onApplyIvs([reading.atkIV, reading.defIV, reading.staIV])}
-            className="rounded-[14px] bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-700 transition-colors"
+            className="rounded-[14px] bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
           >
             {t.tools.visionCheckPvp}
           </button>

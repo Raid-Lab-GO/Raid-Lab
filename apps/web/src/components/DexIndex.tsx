@@ -90,7 +90,7 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
           onClick={() => setSelectedType('')}
           className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
             selectedType === ''
-              ? 'bg-sky-600 text-white'
+              ? 'bg-sky-700 text-white'
               : 'glass-control text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10'
           }`}
         >
@@ -104,7 +104,7 @@ export const DexIndex: React.FC<DexIndexProps> = ({ items, locale }) => {
             onClick={() => setSelectedType(selectedType === tp ? '' : tp)}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               selectedType === tp
-                ? 'bg-sky-600 text-white'
+                ? 'bg-sky-700 text-white'
                 : 'glass-control text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-white/10'
             }`}
           >
