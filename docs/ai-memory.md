@@ -40,6 +40,7 @@ ai-memory bootstrap
 - From the repository root, run `ai-memory run antigravity`, `ai-memory run codex` or `ai-memory run claude` for managed resume. Launching a wired agent directly from that same root also routes its session to Raid Lab. Start a new scoped session if the current session opened in a parent directory. Shell commands run in the repo do not change the scope of an already-running agent session.
 - Antigravity has no "conversation ended" event. Run `ai-memory finalize-session --agent antigravity-cli` when you finish, or start it with `ai-memory run antigravity`, which does it on exit.
 - Run `ai-memory doctor` from the repository root to verify that the resolved scope is `raid-lab/hiagoyanes-raid-lab` and inspect capture coverage. For static memory clients, pass both names explicitly.
+- If `ai-memory status` reports queued events because a sandbox cannot access loopback, open a regular terminal and run `ai-memory recover` once the service is reachable. Start the next managed Codex session from the repository root with `ai-memory run codex`. If a handoff is unavailable, read [project status](PROGRESS.md) for the integration baseline and pending checks.
 
 ## The marker file
 
