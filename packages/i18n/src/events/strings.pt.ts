@@ -60,5 +60,11 @@ export const eventsStringsPT = {
     official: 'Notícias oficiais de Pokémon GO',
     curatedName: 'Dia de Batalhas Max com Inteleon Gigamax',
     stars: (count: string) => `Reides de ${count} ${count === '1' ? 'estrela' : 'estrelas'}`,
+    simulateBoss: 'Counters →',
+    viewDex: 'Ver na Pokédex',
+    megaXlTitle: 'Otimizador de Mega Evolução (Doce GG)',
+    megaXlSubtitle:
+      'Ative uma Mega Nível 3 para ganhar +25% de chance de Doce GG nos chefes de reide ativos que compartilham o tipo:',
+    megaXlCovers: (covered: number, total: number) => `Cobre ${covered}/${total} chefes ativos`,
   },
 } as const;

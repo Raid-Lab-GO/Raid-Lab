@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { POKEMON_LIST, POKEMON_MAP, rankPvpSpread, type PvpLeague } from '@raid-lab/engine';
 import { localizePokemonName, TRANSLATIONS, type Locale } from '@raid-lab/i18n';
-import { PokemonIcon, SegmentedControl } from '@raid-lab/ui';
+import { PokemonIcon, SegmentedControl, TypeInlineList } from '@raid-lab/ui';
 
 interface PvpRankPanelProps {
   locale: Locale;
@@ -53,6 +53,17 @@ export const PvpRankPanel: React.FC<PvpRankPanelProps> = ({ locale, initialIvs }
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="space-y-3">
+          <div className="glass-control flex items-center gap-3 p-3">
+            <PokemonIcon pokemonId={pokemon.id} name={pokemon.name} primaryType={pokemon.types[0]} size={48} />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                {localizePokemonName(pokemon.name, locale)}
+              </div>
+              <div className="mt-0.5">
+                <TypeInlineList types={pokemon.types} iconSize={14} locale={locale} />
+              </div>
+            </div>
+          </div>
           <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
             {t.tools.pvpPokemonLabel}
             <input

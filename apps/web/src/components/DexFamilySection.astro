@@ -1,0 +1,194 @@
+---
+import { getPokemonSpriteUrls } from '@raid-lab/data';
+import { computeCp, formatDexNumber, type ConnectedDexFamily, type Pokemon } from '@raid-lab/engine';
+import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
+
+interface Props {
+  pokemon: Pokemon;
+  family: ConnectedDexFamily;
+  locale: 'pt' | 'en';
+}
+
+const { pokemon, family, locale } = Astro.props;
+const t = TRANSLATIONS[locale];
+const d = t.dexDetail;
+const incomingEvoMap = new Map(family.links.map((link) => [link.to.id, link]));
+const hasEvolutionChain = family.stages.length > 1 || family.stages.some((st) => st.length > 1);
+---
+
+{
+  hasEvolutionChain && (
+    <section class="glass-panel p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">{d.evolutionChainTitle}</h2>
+        <span class="font-mono text-xs text-slate-500 dark:text-slate-400">
+          {family.stages.length} {family.stages.length === 1 ? 'stage' : 'stages'}
+        </span>
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {family.stages.map((stageMembers, stageIdx) => (
+          <div class="rounded-[18px] border border-slate-900/[0.08] dark:border-white/[0.09] bg-white/45 dark:bg-white/[0.02] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span>{d.stageLabel(stageIdx + 1)}</span>
+              <span class="font-mono tabular-nums">{stageMembers.length}</span>
+            </div>
+            <div class="space-y-2">
+              {stageMembers.map((member) => {
+                const isCurrent = member.id === pokemon.id;
+                const memberName = localizePokemonName(member.name, locale);
+                const memberSprite = getPokemonSpriteUrls(member.id)[0] ?? '';
+                const evoEdge = incomingEvoMap.get(member.id);
+                const memberCp50 = computeCp(member, 50, 15, 15, 15);
+                return (
+                  <a
+                    href={`/${locale}/dex/${member.id}/`}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    class={`flex items-center gap-3 rounded-[14px] p-2.5 transition-all ${
+                      isCurrent
+                        ? 'border border-sky-500/50 bg-sky-500/12 dark:bg-sky-400/15 shadow-xs'
+                        : 'glass-control hover:bg-white/80 dark:hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    <img
+                      src={memberSprite}
+                      alt={memberName}
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="h-12 w-12 shrink-0 object-contain drop-shadow-xs"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="truncate text-xs font-bold text-slate-900 dark:text-white">{memberName}</span>
+                        {isCurrent && (
+                          <span class="rounded-full bg-sky-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                            {d.currentEntryBadge}
+                          </span>
+                        )}
+                      </div>
+                      <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                        <span class="font-mono tabular-nums">{formatDexNumber(member.dex)}</span>
+                        <span>·</span>
+                        <span class="font-mono font-semibold tabular-nums">
+                          {t.cp} {memberCp50.toLocaleString(t.numberLocale)}
+                        </span>
+                      </div>
+                      {evoEdge && (evoEdge.candy || evoEdge.tradeFree) && (
+                        <div class="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                          {evoEdge.candy && (
+                            <span class="rounded-md bg-amber-500/15 px-1.5 py-0.5">
+                              → {d.candyCost(evoEdge.candy)}
+                            </span>
+                          )}
+                          {evoEdge.tradeFree && (
+                            <span class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-emerald-800 dark:text-emerald-300">
+                              {d.tradeFreeLabel}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  (family.megaEvolutions.length > 0 || family.alternateForms.length > 0 || family.shadowForms.length > 0) && (
+    <div class="grid gap-4 md:grid-cols-2">
+      {family.megaEvolutions.length > 0 && (
+        <section class="glass-panel min-w-0 p-5 space-y-3 border-sky-500/30">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">{d.megaFormsTitle}</h2>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {family.megaEvolutions.map((mega) => {
+              const isCurrent = mega.id === pokemon.id;
+              const megaName = localizePokemonName(mega.name, locale);
+              const megaSprite = getPokemonSpriteUrls(mega.id)[0] ?? '';
+              const megaCp50 = computeCp(mega, 50, 15, 15, 15);
+              return (
+                <a
+                  href={`/${locale}/dex/${mega.id}/`}
+                  class={`flex items-center gap-3 rounded-[14px] p-2.5 transition-all ${
+                    isCurrent
+                      ? 'border border-sky-500/50 bg-sky-500/12 dark:bg-sky-400/15'
+                      : 'glass-control hover:bg-white/80 dark:hover:bg-white/[0.08]'
+                  }`}
+                >
+                  <img
+                    src={megaSprite}
+                    alt={megaName}
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    class="h-12 w-12 shrink-0 object-contain drop-shadow-xs"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <div class="truncate text-xs font-bold text-slate-900 dark:text-white">{megaName}</div>
+                    <div class="mt-0.5 font-mono text-[11px] font-semibold tabular-nums text-sky-700 dark:text-sky-300">
+                      {t.cp} {megaCp50.toLocaleString(t.numberLocale)} · {t.atkShort} {mega.atk}
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {(family.alternateForms.length > 0 || family.shadowForms.length > 0) && (
+        <section class="glass-panel min-w-0 p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">
+            {family.alternateForms.length > 0 ? d.alternateFormsTitle : d.shadowVariantsTitle}
+          </h2>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {[...family.alternateForms, ...family.shadowForms.filter((s) => s.dex === pokemon.dex)]
+              .slice(0, 8)
+              .map((alt) => {
+                const isCurrent = alt.id === pokemon.id;
+                const altName = localizePokemonName(alt.name, locale);
+                const altSprite = getPokemonSpriteUrls(alt.id)[0] ?? '';
+                const altCp50 = computeCp(alt, 50, 15, 15, 15);
+                return (
+                  <a
+                    href={`/${locale}/dex/${alt.id}/`}
+                    class={`flex items-center gap-3 rounded-[14px] p-2.5 transition-all ${
+                      isCurrent
+                        ? 'border border-purple-500/50 bg-purple-500/12 dark:bg-purple-400/15'
+                        : 'glass-control hover:bg-white/80 dark:hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    <img
+                      src={altSprite}
+                      alt={altName}
+                      width="44"
+                      height="44"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="h-11 w-11 shrink-0 object-contain drop-shadow-xs"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="truncate text-xs font-bold text-slate-900 dark:text-white">{altName}</div>
+                      <div class="mt-0.5 font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
+                        {t.cp} {altCp50.toLocaleString(t.numberLocale)} · {t.atkShort} {alt.atk}
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

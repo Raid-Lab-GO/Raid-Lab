@@ -32,7 +32,7 @@ const POKEMON_FILE = path.join(pkgRoot, 'src/pokemon.json');
 const REPO = 'PokeMiners/pogo_assets';
 const ASSET_DIR = ['Images', 'Pokemon - 256x256', 'Addressable Assets'];
 const PVPOKE_GM = 'https://raw.githubusercontent.com/pvpoke/pvpoke/master/src/data/gamemaster.json';
-const SIZE = 96; // shown at 56px or less; 96 keeps it sharp on 2x screens at 48px
+const SIZE = 256; // Native 256x256 resolution from PokeMiners Addressable Assets for crisp HD display across hero cards and 2x/3x Retina screens
 const CONCURRENCY = 16;
 
 // App id words that the asset files spell differently.

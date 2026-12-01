@@ -16,20 +16,21 @@ Snapshot updated on 2026-11-30 (aligned with `docs/PROJECT.md` and `docs/DECISIO
 - **Phase 3 maintenance:** Recheck historical Max Battle boss presets when encounters recur. The solo scenario uses explicit assumptions and does not model group battles.
 - **Phase 4 maintenance:** Review the weekly digest draft PR generated every Monday after refreshing the event snapshot.
 
-## Upcoming Phases (100% Static / Zero-Backend `P1` Track)
+## Upcoming Phases (100% Static / Zero-Backend `P1` Decision-Copilot Track)
 
-- **Phase 5 (Visual Overhaul, High-Res Artwork & Connected Pokédex Experience):**
-  - **Pokémon-Authentic Visual Art Direction:** Evolve the generic frosted-glass surfaces into a Pokémon-authentic visual identity (Pokédex-inspired framing, rich elemental type motifs/backdrops, expressive Pokémon GO field HUD accents, and tactile card hierarchy while preserving `BrandPokeballIcon` and WCAG 2.2 AA contrast).
-  - **High-Resolution Sprites & Artwork Everywhere:** Upgrade low-res icons to crisp high-resolution Pokémon artwork/sprites across hero cards, Dex headers, Raid/Max bosses, and ensure every page or component referencing a Pokémon (Events, Raid Rotation, Max Lab, Guides, Tools) renders its sprite with zero missing-image gaps.
-  - **Connected Pokédex (`/dex` & `/dex/[id]`):** Extract and render full **Evolution Chains** (with candy/item/trade requirements), **Regional & Alternate Forms**, and **Mega / Primal / Gigantamax** transformations directly connected on each species page, plus richer index filtering (generation/region, form class, availability).
-- **Phase 6 (Raid Simulator, Max Lab Depth & Accountless Team Portability):**
-  - **Advanced Battle Mechanics:** Super Mega Raid shield modeling, multi-trainer **Group Max Battles** (4-player Tank / Healer / Attacker role coordination), and refined energy/relobby cycle modeling in `@raid-lab/engine`.
-  - **Accountless Team Portability:** Export and import full Saved Teams via JSON/CSV or compressed share links/QR codes so players can move teams between phone and desktop without accounts or servers.
-- **Phase 7 (Player Tools & Pokédex Deep Integration):**
-  - **IV Vision & Team Bridge (`/tools`):** Multi-aspect-ratio mobile screenshot calibration and 1-click export from `IV Vision` directly into the player's `Saved Team`.
-  - **Breakpoint & Bulkpoint Calculator:** Exact Attack/Defense IV and Level thresholds where a Fast Attack gains `+1` damage or survives an extra boss charged move against a chosen Raid/Max boss.
-- **Phase 8 (Offline-First Field PWA & Core Web Vitals Polish):**
-  - Installable **Progressive Web App (PWA)** with Service Worker asset/data caching so trainers can run Raid/Max simulations and browse Pokédex pages offline or on unstable cellular connections during live outdoor events.
+- **Phase 5 (Pokémon Visual Overhaul, Connected Pokédex & Daily Command Center):**
+  - **Pokémon-Authentic Visual Art Direction & High-Res Sprites Everywhere:** Evolve the generic frosted-glass surfaces into a Pokémon-authentic visual identity (Pokédex numbers `#0001`, elemental type backdrops, Poké Ball watermarks, tactile battle HUD headers, and high-resolution artwork/sprites across 100% of species references, including active Raid Rotation bosses, Max Lab pickers, and Tools).
+  - **Connected Pokédex (`/dex` & `/dex/[id]`):** Enrich the build-time ETL with National Pokédex numbers (`dex`), `familyId`, and `evolutions` (candy costs + item/trade/buddy requirements) from the Game Master. Render full **Evolution Chains**, **Regional & Alternate Forms**, and **Mega / Primal** transformations directly connected on every species page, plus generation/region and form filters on `/dex`.
+  - **Daily Command Center (`/pt/`, `/en/`, `/events`):** Turn the static event & raid rotation feed into an actionable tactical dashboard with resolved Boss sprites, 1-click Raid Simulator deep links for every active raid boss, and an automated **Mega Candy XL Optimizer** recommending the single best Mega/Primal evolution that covers the highest number of active raid bosses at once.
+- **Phase 6 (Account Optimizer & ROI Copilot + Real-Lobby Raid Mechanics):**
+  - **Auto-Squad Builder & Resource ROI Ranker (`Team` tab):** Automatically assemble the best 6-Pokémon raid party from the player's imported Poke Genie / Calcy IV Pokébox (enforcing the 1-Mega rule), rank Stardust / Candy XL / Elite TM investments by **marginal DPS gain per resource spent**, and support accountless JSON/share-link Pokébox export/import.
+  - **Shadow Raid Enrage, Purified Gems & Duo/Trio Viability:** Model the Shadow Raid Enrage defense boost, 8-Gem subdue threshold, Super Mega Raid shields, and clear Duo/Trio feasibility verdicts.
+- **Phase 7 (Max Battle Studio — Full Cycle & Max Particle ROI):**
+  - **Max Particle (MP) & Candy ROI Optimizer:** Compare whether upgrading a Max Move (`Lv 1 -> 2 -> 3`), unlocking `Max Guard` / `Max Spirit`, or leveling up the Pokémon yields higher battle value per MP/Candy spent.
+  - **Charged Attack Meter Penalty & 4-Trainer Group Roles:** Model the time penalty of using Charged Attacks during the normal meter-charging phase and coordinate 4-player Tank / Healer / Attacker roles using the player's saved Pokébox.
+- **Phase 8 (Actionable Search String Recipes, IV Vision Bridge & Offline Field PWA):**
+  - **1-Click Routine Search Strings (`pt-BR` / `en`):** Community Day bag-cleaning trash strings (auto-protecting `4*`, Shinies, PvP IV spreads, XXL/XXS), distance trade strings, and 1-click `IV Vision -> Saved Team` bridge.
+  - **Offline-First Field PWA:** Installable Service Worker caching the simulator and game data for zero-latency outdoor use during live events.
 
 ## Deferred Phases (Requires Backend — Escalates to `P2`)
 

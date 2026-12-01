@@ -8,6 +8,7 @@ import { DexIndex, type DexIndexItem } from '../../../components/DexIndex';
 
 const items: DexIndexItem[] = POKEMON_LIST.map((p) => ({
   id: p.id,
+  dex: p.dex,
   name: localizePokemonName(p.name, 'pt'),
   englishName: p.name,
   types: p.types,

@@ -60,5 +60,10 @@ export const eventsStringsEN = {
     official: 'Official Pokémon GO news',
     curatedName: 'Gigantamax Inteleon Max Battle Day',
     stars: (count: string) => `${count}-Star Raids`,
+    simulateBoss: 'Counters →',
+    viewDex: 'View in Pokédex',
+    megaXlTitle: 'Mega Evolution Optimizer (Candy XL)',
+    megaXlSubtitle: 'Activate a Mega Level 3 for +25% Candy XL chance across active raid bosses sharing its types:',
+    megaXlCovers: (covered: number, total: number) => `Covers ${covered}/${total} active bosses`,
   },
 } as const;

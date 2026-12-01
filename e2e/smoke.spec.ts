@@ -141,9 +141,17 @@ test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
   expect(await page.locator('a[href^="/pt/dex/"]').count()).toBeGreaterThan(20);
 
-  // Static Zero-JS species page + trailing-slash canonical + BreadcrumbList JSON-LD (DEF-05).
+  // Static Zero-JS species page + trailing-slash canonical + BreadcrumbList JSON-LD + Connected Evolution/Mega tree (DEF-05 / Phase 5).
+  await page.goto('/pt/dex/charizard/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Charizard');
+  await expect(page.getByText('#0006').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Linha Evolutiva' })).toBeVisible();
+  await expect(page.locator('a[href="/pt/dex/charmander/"]')).toBeVisible();
+  await expect(page.locator('a[href="/pt/dex/charizard_mega_y/"]')).toBeVisible();
+
   await page.goto('/pt/dex/rayquaza_mega/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Rayquaza');
+  await expect(page.getByText('#0384').first()).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://raid-lab.pages.dev/pt/dex/rayquaza_mega/'
@@ -209,6 +217,8 @@ test.describe('event schedule', () => {
 
     await page.goto('/pt/events/');
     await expect(page.getByRole('heading', { name: 'Eventos e reides' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Otimizador de Mega Evolução (Doce GG)' })).toBeVisible();
+    expect(await page.locator('[data-raid-list] img').count()).toBeGreaterThan(5);
     const battleDay = page.getByRole('listitem').filter({ hasText: 'Dia de Batalhas Max com Inteleon Gigamax' });
     await expect(battleDay.getByText('Em andamento')).toBeVisible();
     await expect(battleDay.locator('time').first()).toContainText('14:00');

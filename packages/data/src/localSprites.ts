@@ -131,23 +131,25 @@ export function toShowdownSlug(pokemonId: string): string {
 export function getPokemonSpriteUrls(pokemonId: string): string[] {
   const urls: string[] = [];
   const baseWithoutShadow = pokemonId.replace(/_shadow$/, '');
-
-  // Tier 1: local icon from public/sprites/
   const local = LOCAL_SPRITES[pokemonId] ?? LOCAL_SPRITES[baseWithoutShadow];
+  const slug = toShowdownSlug(pokemonId);
+  const homeUrl = `https://play.pokemonshowdown.com/sprites/home/${slug}.png`;
+  const baseSlug = slug.split('-')[0];
+  const baseHomeUrl =
+    baseSlug && baseSlug !== slug ? `https://play.pokemonshowdown.com/sprites/home/${baseSlug}.png` : null;
+  const dexUrl = `https://play.pokemonshowdown.com/sprites/dex/${slug}.png`;
+
+  // Tier 1: local icon from public/sprites/ (zero external network request)
   if (local) urls.push(`/sprites/${local}`);
 
-  // Tier 2: High-res HOME sprite (fast & form-aware)
-  const slug = toShowdownSlug(pokemonId);
-  urls.push(`https://play.pokemonshowdown.com/sprites/home/${slug}.png`);
+  // Tier 2: High-res HOME sprite (fast & form-aware fallback)
+  urls.push(homeUrl);
 
   // Tier 3: Base species fallback without form suffix
-  const baseSlug = slug.split('-')[0];
-  if (baseSlug && baseSlug !== slug) {
-    urls.push(`https://play.pokemonshowdown.com/sprites/home/${baseSlug}.png`);
-  }
+  if (baseHomeUrl) urls.push(baseHomeUrl);
 
   // Tier 4: Classic dex sprite fallback
-  urls.push(`https://play.pokemonshowdown.com/sprites/dex/${slug}.png`);
+  urls.push(dexUrl);
 
   return urls;
 }
