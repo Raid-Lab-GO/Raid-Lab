@@ -1,5 +1,5 @@
 import type { Move, Pokemon, PokemonType } from '@raid-lab/data';
-export type { Move, Pokemon, PokemonType } from '@raid-lab/data';
+export type { Move, Pokemon, PokemonEvolution, PokemonType } from '@raid-lab/data';
 
 export type RaidTier = '1' | '3' | '4' | '5' | '6' | '7' | 'custom';
 export type AdventureEffect = 'none' | 'blade' | 'bash';

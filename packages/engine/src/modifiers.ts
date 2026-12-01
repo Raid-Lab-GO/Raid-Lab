@@ -46,7 +46,7 @@ const PRIMAL_BOOST_TYPES: Record<string, PokemonType[]> = {
   rayquaza_mega: ['Dragon', 'Flying', 'Psychic'],
 };
 
-export function isMegaOrPrimal(pokemon: Pokemon): boolean {
+export function isMegaOrPrimal(pokemon: Pick<Pokemon, 'id'>): boolean {
   return pokemon.id.includes('_mega') || pokemon.id.includes('_primal');
 }
 

@@ -1,4 +1,4 @@
-export type { Move, Pokemon, PokemonType } from './types';
+export type { Move, Pokemon, PokemonEvolution, PokemonType } from './types';
 export { default as pokemonJson } from './pokemon.json';
 export { default as movesJson } from './moves.json';
 export { default as movesPtJson } from './moves-pt.json';

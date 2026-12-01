@@ -18,9 +18,19 @@ export type PokemonType =
   | 'Steel'
   | 'Fairy';
 
+export interface PokemonEvolution {
+  id: string;
+  candy?: number;
+  tradeFree?: boolean;
+  item?: string;
+}
+
 export interface Pokemon {
   id: string;
   name: string;
+  dex?: number;
+  familyId?: string;
+  evolutions?: PokemonEvolution[];
   types: PokemonType[];
   atk: number;
   def: number;

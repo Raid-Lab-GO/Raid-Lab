@@ -11,7 +11,7 @@ import {
   type PokemonType,
 } from '@raid-lab/engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
-import { FieldLabel, GlassSelect } from '@raid-lab/ui';
+import { FieldLabel, GlassSelect, PokemonIcon, TypeIcon } from '@raid-lab/ui';
 
 type PlannerMove = Pick<Move, 'id' | 'power' | 'duration'> & { label: string; type: PokemonType };
 
@@ -85,7 +85,11 @@ function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: 
       <legend className="px-1 text-sm font-bold">{pokemonLabel}</legend>
       <GlassSelect
         value={pokemonId}
-        options={roster.map(({ id, label }) => ({ value: id, label }))}
+        options={roster.map(({ id, label, types }) => ({
+          value: id,
+          label,
+          icon: <PokemonIcon pokemonId={id} name={label} primaryType={types[0]} size={34} showBadges={false} />,
+        }))}
         ariaLabel={pokemonLabel}
         onChange={(id) => onChange({ ...selection, pokemonId: id, moveId: '' })}
       />
@@ -93,7 +97,11 @@ function TeamSlot({ slot, locale, roster, boss, attacks, selection, onChange }: 
         <FieldLabel label={t.fastMove} />
         <GlassSelect
           value={fighter.fastMove.id}
-          options={pokemon.moves.map(({ id, label }) => ({ value: id, label }))}
+          options={pokemon.moves.map(({ id, label, type }) => ({
+            value: id,
+            label,
+            icon: <TypeIcon type={type} size={18} locale={locale} />,
+          }))}
           ariaLabel={`${t.fastMove} · ${slot}`}
           onChange={(moveId) => onChange({ ...selection, moveId })}
         />
@@ -169,7 +177,11 @@ export function MaxPlanner({
           <FieldLabel label={t.boss} />
           <GlassSelect
             value={bossId}
-            options={bosses.map(({ id, label }) => ({ value: id, label }))}
+            options={bosses.map(({ id, label, types }) => ({
+              value: id,
+              label,
+              icon: <PokemonIcon pokemonId={id} name={label} primaryType={types[0]} size={36} showBadges={false} />,
+            }))}
             ariaLabel={t.boss}
             onChange={setBossId}
           />

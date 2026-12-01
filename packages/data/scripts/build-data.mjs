@@ -350,10 +350,16 @@ async function main() {
   // Index the game master's pokémon templates by normalised id.
   const gmByKey = new Map();
   const gmSpeciesOf = new Map(); // key -> pokemonId
+  const gmDexByPid = new Map(); // pokemonId -> National Pokédex number
+  const gmFamilyByPid = new Map(); // pokemonId -> familyId
   const formlessByPid = new Map();
   for (const { templateId, data } of gm) {
     const s = data.pokemonSettings;
-    if (!s || !/^V\d{4}_POKEMON_/.test(templateId) || !s.stats?.baseAttack) continue;
+    const tplMatch = templateId.match(/^V(\d{4})_POKEMON_/);
+    if (!s || !tplMatch || !s.stats?.baseAttack) continue;
+    const dexNum = Number(tplMatch[1]);
+    if (dexNum > 0 && s.pokemonId) gmDexByPid.set(s.pokemonId, dexNum);
+    if (s.familyId && s.pokemonId) gmFamilyByPid.set(s.pokemonId, s.familyId);
     const base = speciesSlug(s.pokemonId);
     if (!s.form) {
       formlessByPid.set(s.pokemonId, s);
@@ -441,6 +447,9 @@ async function main() {
   const fromGm = (id, s, rel) => ({
     id,
     name: nameFor(id, titleCase(id)),
+    dex: pvpokeById.get(id)?.dex ?? gmDexByPid.get(s.pokemonId),
+    familyId: s.familyId ?? pvpokeById.get(id)?.family?.id ?? gmFamilyByPid.get(s.pokemonId),
+    _gmBranches: s.evolutionBranch ?? formlessByPid.get(s.pokemonId)?.evolutionBranch ?? [],
     types: typesOf(s.type, s.type2),
     atk: s.stats.baseAttack,
     def: s.stats.baseDefense,
@@ -456,6 +465,7 @@ async function main() {
       ...baseEntry,
       id,
       name: nameFor(id, `${baseEntry.name} (${MEGA_LABEL[suffix]})`),
+      _gmBranches: [],
       types: evo.typeOverride1 ? typesOf(evo.typeOverride1, evo.typeOverride2) : baseEntry.types,
       atk: evo.stats.baseAttack,
       def: evo.stats.baseDefense,
@@ -466,9 +476,13 @@ async function main() {
 
   const fromPvpoke = (p) => {
     notes.pokemonFromPvpoke.push(p.speciesId);
+    const basePid = String(p.speciesId).split('_')[0].toUpperCase();
     return {
       id: p.speciesId,
       name: nameFor(p.speciesId, p.speciesName),
+      dex: p.dex ?? gmDexByPid.get(basePid),
+      familyId: p.family?.id ?? gmFamilyByPid.get(basePid),
+      _gmBranches: [],
       types: p.types.filter((t) => t && t !== 'none').map(titleCase),
       atk: p.baseStats.atk,
       def: p.baseStats.def,
@@ -592,13 +606,64 @@ async function main() {
       }
     }
   }
+  const resolveEvoTargetId = (evoPid, evoForm, isShadowEntry) => {
+    const base = speciesSlug(evoPid);
+    let targetBase = null;
+    if (evoForm) {
+      let suffix = String(evoForm);
+      if (suffix.startsWith(`${evoPid}_`)) suffix = suffix.slice(evoPid.length + 1);
+      if (!suffix.endsWith('NORMAL')) {
+        const mapped = FORM_SUFFIX[suffix] ?? suffix.toLowerCase();
+        const candidate = `${base}_${mapped}`;
+        if (out.has(candidate)) targetBase = candidate;
+      }
+    }
+    if (!targetBase && out.has(base)) targetBase = base;
+    if (!targetBase) {
+      for (const id of out.keys()) {
+        if (id.startsWith(`${base}_`) && !id.endsWith('_shadow') && !/_(mega|mega_x|mega_y|primal)$/.test(id)) {
+          targetBase = id;
+          break;
+        }
+      }
+    }
+    if (!targetBase) return null;
+    if (isShadowEntry && out.has(`${targetBase}_shadow`)) return `${targetBase}_shadow`;
+    return targetBase;
+  };
+
   const pokemonList = [...out.values()]
-    .map(({ _regular, elite, ...e }) => {
+    .map(({ _regular, _gmBranches, elite, dex, familyId, ...e }) => {
       const learnable = new Set([...e.quick, ...e.charged]);
       const kept = [...new Set(elite ?? [])].filter((m) => learnable.has(m)).sort();
-      // Keep `released` last and only write `elite` when there is one.
+      const isShadowEntry = e.id.endsWith('_shadow');
+      const seenTargets = new Set();
+      const evolutions = [];
+      for (const b of _gmBranches ?? []) {
+        if (b.temporaryEvolution || !b.evolution) continue;
+        const targetId = resolveEvoTargetId(b.evolution, b.form, isShadowEntry);
+        if (!targetId || targetId === e.id || seenTargets.has(targetId)) continue;
+        seenTargets.add(targetId);
+        const evoItem = { id: targetId };
+        if (typeof b.candyCost === 'number' && b.candyCost > 0) evoItem.candy = b.candyCost;
+        if (b.noCandyCostViaTrade) evoItem.tradeFree = true;
+        if (typeof b.evolutionItemRequirement === 'string') {
+          evoItem.item = b.evolutionItemRequirement.replace(/^ITEM_/, '').toLowerCase();
+        } else if (typeof b.lureItemRequirement === 'string') {
+          evoItem.item = b.lureItemRequirement.replace(/^ITEM_TROY_DISK_/, 'lure_').toLowerCase();
+        }
+        evolutions.push(evoItem);
+      }
+      // Keep `released` last and only write optional fields when present.
       const { released: rel, ...rest } = e;
-      return kept.length ? { ...rest, elite: kept, released: rel } : { ...rest, released: rel };
+      return {
+        ...rest,
+        ...(typeof dex === 'number' && dex > 0 ? { dex } : {}),
+        ...(typeof familyId === 'string' && familyId ? { familyId } : {}),
+        ...(evolutions.length ? { evolutions } : {}),
+        ...(kept.length ? { elite: kept } : {}),
+        released: rel,
+      };
     })
     .sort((a, b) => a.id.localeCompare(b.id));
   const movesList = [...moves.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -677,8 +742,14 @@ function auditGeneratedData({ pokemonList, movesList, missingRefs, sortedMovesPt
   for (const p of pokemonList) {
     if (seenPokemon.has(p.id)) throw new Error(`Data contract failed: duplicate Pokémon id "${p.id}"`);
     seenPokemon.add(p.id);
-    if (!(p.atk > 0 && p.def > 0 && p.sta > 0) || !Array.isArray(p.types) || p.types.length === 0) {
-      throw new Error(`Data contract failed: invalid base stats or types on "${p.id}"`);
+    if (
+      !(p.atk > 0 && p.def > 0 && p.sta > 0) ||
+      !Array.isArray(p.types) ||
+      p.types.length === 0 ||
+      !(typeof p.dex === 'number' && p.dex > 0) ||
+      !(typeof p.familyId === 'string' && p.familyId.length > 0)
+    ) {
+      throw new Error(`Data contract failed: invalid base stats, types, dex, or familyId on "${p.id}"`);
     }
   }
   const seenMoves = new Set();

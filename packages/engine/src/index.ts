@@ -16,3 +16,4 @@ export * from './powerUp';
 export * from './searchStrings';
 export * from './maxBattle';
 export * from './maxFight';
+export * from './dexFamily';

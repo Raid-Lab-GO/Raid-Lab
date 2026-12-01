@@ -36,23 +36,64 @@
   }
 }
 
-/* Luminous Apple-inspired atmospheric backdrop for optical glass refraction */
+/* Luminous Pokémon-inspired atmospheric backdrop with subtle Pokédex grid & optical glass refraction */
 .glass-canvas {
   background-color: #eef2f7;
   background-image:
-    radial-gradient(at 14% 8%, rgba(56, 189, 248, 0.16) 0px, transparent 48%),
-    radial-gradient(at 86% 10%, rgba(129, 140, 248, 0.16) 0px, transparent 50%),
-    radial-gradient(at 52% 92%, rgba(52, 211, 153, 0.11) 0px, transparent 52%);
+    radial-gradient(at 12% 6%, rgba(239, 68, 68, 0.12) 0px, transparent 42%),
+    radial-gradient(at 88% 10%, rgba(14, 165, 233, 0.16) 0px, transparent 50%),
+    radial-gradient(at 52% 92%, rgba(245, 158, 11, 0.11) 0px, transparent 52%),
+    radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    24px 24px;
   background-attachment: fixed;
 }
 
 .dark .glass-canvas {
   background-color: #090c12;
   background-image:
-    radial-gradient(at 14% 8%, rgba(14, 165, 233, 0.17) 0px, transparent 48%),
-    radial-gradient(at 86% 10%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
-    radial-gradient(at 52% 92%, rgba(16, 185, 129, 0.1) 0px, transparent 52%);
+    radial-gradient(at 12% 6%, rgba(244, 63, 94, 0.16) 0px, transparent 44%),
+    radial-gradient(at 88% 10%, rgba(14, 165, 233, 0.18) 0px, transparent 50%),
+    radial-gradient(at 52% 92%, rgba(251, 191, 36, 0.1) 0px, transparent 52%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    24px 24px;
   background-attachment: fixed;
+}
+
+/* Pokédex sensor LED indicators (Rotom / Kalos Pokédex header accents) */
+.pokedex-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pokedex-led-main {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7 70%);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.8),
+    0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+.dark .pokedex-led-main {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.22),
+    0 0 12px rgba(56, 189, 248, 0.75);
+}
+
+.pokedex-led-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
 }
 
 /* Primary Apple Frosted Glass Panel (border-radius >= 24px) */

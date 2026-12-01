@@ -1,6 +1,9 @@
 ---
+import { getPokemonSpriteUrls } from '@raid-lab/data';
 import snapshot from '@raid-lab/data/live-events.json';
-import { TRANSLATIONS } from '@raid-lab/i18n';
+import { recommendMegaForCandyXl, resolveRaidBossName, type Pokemon } from '@raid-lab/engine';
+import { localizePokemonName, TRANSLATIONS } from '@raid-lab/i18n';
+import { TypeInlineList } from '@raid-lab/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortalHeader from './PortalHeader.astro';
 import PortalFooter from './PortalFooter.astro';
@@ -48,7 +51,44 @@ const tierName = (tier: string) => {
   const stars = /^(\d+)-Star Raids$/.exec(tier)?.[1];
   return stars ? e.stars(stars) : tier;
 };
-const raids = Map.groupBy(snapshot.raids, (raid) => raid.tier);
+
+function encodeSimHash(payload: Record<string, unknown>): string {
+  const b64 = Buffer.from(JSON.stringify(payload), 'utf8')
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  return `#s=${b64}`;
+}
+
+const resolvedRaids = snapshot.raids.map((raid) => {
+  const resolved = resolveRaidBossName(raid.name, raid.tier, raid.shiny);
+  const p = resolved.pokemon;
+  const spriteUrl = p ? (getPokemonSpriteUrls(p.id)[0] ?? '') : '';
+  const simHref = p
+    ? `/${locale}/raids/${encodeSimHash({
+        defenderId: p.id,
+        defType1: p.types[0],
+        defType2: p.types[1] ?? '',
+        defFastId: p.quick[0] ?? 'TACKLE',
+        defChargedId: p.charged[0] ?? 'STRUGGLE',
+        bossShadow: resolved.isShadow,
+        raidTier: resolved.raidTierCode,
+      })}`
+    : `/${locale}/raids/`;
+  const dexHref = p ? `/${locale}/dex/${p.id}/` : null;
+  return {
+    ...raid,
+    resolved,
+    spriteUrl,
+    simHref,
+    dexHref,
+  };
+});
+
+const raids = Map.groupBy(resolvedRaids, (raid) => raid.tier);
+const activeBossPokemon = resolvedRaids.map((r) => r.resolved.pokemon).filter((p): p is Pokemon => p !== null);
+const megaRecommendations = recommendMegaForCandyXl(activeBossPokemon, 3);
 const path = `/${locale}/events/`;
 const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 ---
@@ -56,11 +96,55 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
 <BaseLayout title={`${e.title} · Raid Lab`} description={e.description} locale={locale} canonicalPath={path} {altPath}>
   <div class="min-h-screen flex flex-col">
     <PortalHeader {locale} active="events" altHref={altPath} />
-    <main id="main-content" class="mx-auto w-full max-w-[1100px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+    <main id="main-content" class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{e.title}</h1>
 
+      {/* Mega Candy XL Optimizer Banner */}
+      {
+        megaRecommendations.length > 0 && (
+          <section class="glass-panel p-4 sm:p-6 space-y-3 border-sky-500/35">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">{e.megaXlTitle}</h2>
+              <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{e.megaXlSubtitle}</p>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {megaRecommendations.map((rec) => {
+                const megaName = localizePokemonName(rec.mega.name, locale);
+                const megaSprite = getPokemonSpriteUrls(rec.mega.id)[0] ?? '';
+                return (
+                  <a
+                    href={`/${locale}/dex/${rec.mega.id}/`}
+                    class="glass-control flex items-center gap-3 p-3 hover:bg-white/80 dark:hover:bg-white/[0.08] transition-colors"
+                  >
+                    <img
+                      src={megaSprite}
+                      alt={megaName}
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="h-12 w-12 shrink-0 object-contain drop-shadow-xs"
+                    />
+                    <div class="min-w-0 flex-1">
+                      <div class="truncate text-xs font-extrabold text-slate-900 dark:text-white">{megaName}</div>
+                      <div class="mt-0.5 font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                        {e.megaXlCovers(rec.coveredCount, rec.totalBosses)}
+                      </div>
+                      <div class="mt-1">
+                        <TypeInlineList types={rec.sharedTypes} iconSize={13} locale={locale} showText={false} />
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )
+      }
+
       <div
-        class="mt-6 grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        class="grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
         data-event-board
         data-locale={t.numberLocale}
         data-raid-expiry={expiry}
@@ -112,11 +196,55 @@ const altPath = locale === 'pt' ? '/en/events/' : '/pt/events/';
               [...raids].map(([tier, bosses]) => (
                 <div class="mt-4 border-t border-slate-500/20 pt-3">
                   <h3 class="text-sm font-bold">{tierName(tier)}</h3>
-                  <ul class="mt-2 space-y-2 text-sm">
+                  <ul class="mt-2.5 space-y-2 text-sm">
                     {bosses.map((boss) => (
-                      <li class="flex flex-wrap items-baseline justify-between gap-x-2">
-                        <span>{boss.name}</span>
-                        {boss.shiny && <span class="text-xs text-slate-600 dark:text-slate-300">{e.shiny}</span>}
+                      <li class="glass-control flex items-center justify-between gap-2.5 p-2.5">
+                        <div class="flex min-w-0 items-center gap-2.5">
+                          {boss.spriteUrl && (
+                            <img
+                              src={boss.spriteUrl}
+                              alt={boss.name}
+                              width="40"
+                              height="40"
+                              loading="lazy"
+                              decoding="async"
+                              referrerpolicy="no-referrer"
+                              class="h-10 w-10 shrink-0 object-contain drop-shadow-xs"
+                            />
+                          )}
+                          <div class="min-w-0">
+                            <div class="truncate text-xs font-bold text-slate-900 dark:text-white">
+                              {boss.dexHref ? (
+                                <a href={boss.dexHref} class="hover:underline">
+                                  {boss.name}
+                                </a>
+                              ) : (
+                                <span>{boss.name}</span>
+                              )}
+                            </div>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                              {boss.resolved.pokemon && (
+                                <TypeInlineList
+                                  types={boss.resolved.pokemon.types}
+                                  iconSize={12}
+                                  locale={locale}
+                                  showText={false}
+                                />
+                              )}
+                              {boss.shiny && (
+                                <span class="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                                  ✦ {e.shiny}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <a
+                          href={boss.simHref}
+                          class="shrink-0 rounded-[10px] bg-sky-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-800 transition-colors"
+                        >
+                          {e.simulateBoss}
+                        </a>
                       </li>
                     ))}
                   </ul>
