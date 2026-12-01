@@ -1,5 +1,21 @@
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+
+async function expectNoWcagViolations(page: Page, contextLabel: string): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    results.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.map((n) => n.html),
+    })),
+    `Expected zero WCAG 2.2 AA violations on ${contextLabel}`
+  ).toEqual([]);
+}
 
 async function monitorRuntimeAndCspErrors(page: Page): Promise<string[]> {
   const errors: string[] = [];
@@ -105,6 +121,7 @@ test('renders Home Hub, accessible theme toggle, JSON-LD, localized Raid Simulat
   await page.locator('header button', { hasText: 'PT' }).click();
   await expect(page).toHaveURL(/\/en\/raids/);
   await expect(page.locator('#results')).toContainText('Dragon Tail');
+  await expectNoWcagViolations(page, '/en/raids');
 
   expect(errors).toEqual([]);
 });
@@ -177,6 +194,7 @@ test('renders Pokédex, trailing-slash canonicals, Lucky PvP Rank #1, Tools tabs
     await page.goto(route);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `Expected no horizontal overflow at 320px on ${route}`).toBeLessThanOrEqual(0);
+    await expectNoWcagViolations(page, route);
   }
 
   expect(errors).toEqual([]);
@@ -207,6 +225,7 @@ test.describe('event schedule', () => {
     await page.getByRole('link', { name: 'Switch to English' }).click();
     await expect(page).toHaveURL(/\/en\/events\/$/);
     await expect(page.getByRole('heading', { name: 'Events and raids' })).toBeVisible();
+    await expectNoWcagViolations(page, '/en/events/');
     expect(errors).toEqual([]);
   });
 
@@ -242,6 +261,7 @@ test('compares three Max Pokémon and recalculates damage for the selected turns
   await page.getByRole('option', { name: '1', exact: true }).click();
   await expect(damage.first()).toHaveText('614');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await expectNoWcagViolations(page, '/pt/max/');
   expect(errors).toEqual([]);
 });
 
@@ -261,6 +281,7 @@ test('opens the bilingual engineering case study from the footer', async ({ page
   await page.getByRole('link', { name: 'Switch to English' }).click();
   await expect(page).toHaveURL(/\/en\/engineering\/$/);
   await expect(page.getByRole('heading', { name: 'Inside Raid Lab' })).toBeVisible();
+  await expectNoWcagViolations(page, '/en/engineering/');
   expect(errors).toEqual([]);
 });
 
@@ -288,5 +309,6 @@ test('renders localized engine examples and reciprocal guide links without clien
     await page.setViewportSize({ width, height: 720 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+  await expectNoWcagViolations(page, '/en/guides/');
   expect(errors).toEqual([]);
 });

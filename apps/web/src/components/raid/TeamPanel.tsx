@@ -103,7 +103,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
             <button
               type="button"
               onClick={() => onSaveCurrentAttacker()}
-              className="mt-5 inline-flex items-center gap-2 rounded-[16px] bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-700 transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-[16px] bg-sky-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-800 transition-colors"
             >
               <BookmarkPlus size={15} />
               <span>{t.teamSaveCurrentTitle}</span>

@@ -47,11 +47,11 @@ export function GlassSelect<T extends string | number>({ value, options, onChang
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel}
         className="glass-control flex min-h-[58px] w-full items-center gap-3 px-3.5 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
       >
         {current.icon && <span className="shrink-0">{current.icon}</span>}
         <span className="min-w-0 flex-1">
+          <span className="sr-only">{ariaLabel}: </span>
           <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{current.label}</span>
           {current.detail && (
             <span className="mt-0.5 block truncate font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">

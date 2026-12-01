@@ -77,7 +77,7 @@ export const InfoTip: React.FC<InfoTipProps> = ({ text, label }) => {
         aria-describedby={open ? id : undefined}
         className={`relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-serif text-[10px] font-bold italic leading-none transition-colors before:absolute before:-inset-3 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
           open
-            ? 'bg-sky-600 text-white dark:bg-sky-500'
+            ? 'bg-sky-700 text-white dark:bg-sky-600'
             : 'bg-slate-900/[0.08] text-slate-500 hover:bg-slate-900/[0.14] hover:text-slate-700 dark:bg-white/[0.1] dark:text-slate-400 dark:hover:bg-white/[0.18] dark:hover:text-slate-200'
         }`}
       >

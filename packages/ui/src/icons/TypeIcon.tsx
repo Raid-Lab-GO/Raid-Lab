@@ -152,6 +152,7 @@ export const TypeIcon: React.FC<TypeIconProps> = ({ type, size = 20, locale = 'p
 
   return (
     <span
+      role="img"
       className={`inline-flex shrink-0 items-center justify-center rounded-full text-white shadow-xs ${className}`}
       style={{
         width: size,

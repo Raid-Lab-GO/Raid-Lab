@@ -130,7 +130,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               type="button"
               onClick={onToggleLocale}
               title={t.langToggleTooltip}
-              aria-label={t.langToggleTooltip}
+              aria-label={`${locale.toUpperCase()} — ${t.langToggleTooltip}`}
               className="glass-control inline-flex h-9 min-w-[44px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               {locale.toUpperCase()}

@@ -98,7 +98,7 @@ export const MovesIndex: React.FC<MovesIndexProps> = ({ moves, locale }) => {
           aria-pressed={selectedType === ''}
           onClick={() => setSelectedType('')}
           className={`rounded-full px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-            selectedType === '' ? 'bg-sky-600 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
+            selectedType === '' ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
           }`}
         >
           {t.all}
@@ -110,7 +110,7 @@ export const MovesIndex: React.FC<MovesIndexProps> = ({ moves, locale }) => {
             aria-pressed={selectedType === tp}
             onClick={() => setSelectedType(selectedType === tp ? '' : tp)}
             className={`rounded-full px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-              selectedType === tp ? 'bg-sky-600 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
+              selectedType === tp ? 'bg-sky-700 text-white' : 'glass-control text-slate-600 dark:text-slate-300'
             }`}
           >
             {TYPE_NAMES[locale][tp]}
@@ -134,7 +134,12 @@ export const MovesIndex: React.FC<MovesIndexProps> = ({ moves, locale }) => {
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-[12px]"
+          tabIndex={0}
+          role="region"
+          aria-label={t.portal.navMoves}
+        >
           <table className="w-full min-w-[600px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-900/[0.07] dark:border-white/[0.08] text-slate-500 dark:text-slate-400">

@@ -99,7 +99,8 @@ const links = [
       <a
         href={altHref}
         class="glass-control inline-flex h-9 min-w-[40px] items-center justify-center px-2.5 font-mono text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100"
-        aria-label={t.portal.switchLocaleAria}
+        aria-label={`${locale.toUpperCase()} — ${t.portal.switchLocaleAria}`}
+        title={t.portal.switchLocaleAria}
       >
         {locale.toUpperCase()}
       </a>

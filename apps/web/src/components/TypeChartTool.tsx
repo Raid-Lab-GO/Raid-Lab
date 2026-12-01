@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import type { PokemonType } from '@raid-lab/engine/types';
 import { ALL_TYPES, getEffectiveness } from '@raid-lab/engine';
 import { TRANSLATIONS, TYPE_NAMES, type Locale } from '@raid-lab/i18n';
-import { TYPE_META, TypeIcon } from '@raid-lab/ui';
+import { TypeIcon } from '@raid-lab/ui';
 
 export const TypeChartTool: React.FC<{ locale: Locale }> = ({ locale }) => {
   const t = TRANSLATIONS[locale];
@@ -37,9 +37,10 @@ export const TypeChartTool: React.FC<{ locale: Locale }> = ({ locale }) => {
                   aria-pressed={type1 === tp}
                   onClick={() => setType1(tp)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    type1 === tp ? 'text-white shadow-xs' : 'glass-control text-slate-700 dark:text-slate-200'
+                    type1 === tp
+                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                      : 'glass-control text-slate-700 dark:text-slate-200'
                   }`}
-                  style={type1 === tp ? { backgroundColor: TYPE_META[tp].color } : undefined}
                 >
                   <TypeIcon type={tp} size={14} locale={locale} />
                   <span>{TYPE_NAMES[locale][tp]}</span>
@@ -59,7 +60,7 @@ export const TypeChartTool: React.FC<{ locale: Locale }> = ({ locale }) => {
                 onClick={() => setType2('')}
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   type2 === ''
-                    ? 'bg-slate-800 text-white dark:bg-white dark:text-slate-900'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                     : 'glass-control text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -72,9 +73,10 @@ export const TypeChartTool: React.FC<{ locale: Locale }> = ({ locale }) => {
                   aria-pressed={type2 === tp}
                   onClick={() => setType2(type2 === tp ? '' : tp)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    type2 === tp ? 'text-white shadow-xs' : 'glass-control text-slate-700 dark:text-slate-200'
+                    type2 === tp
+                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900'
+                      : 'glass-control text-slate-700 dark:text-slate-200'
                   }`}
-                  style={type2 === tp ? { backgroundColor: TYPE_META[tp].color } : undefined}
                 >
                   <TypeIcon type={tp} size={14} locale={locale} />
                   <span>{TYPE_NAMES[locale][tp]}</span>
@@ -97,8 +99,7 @@ export const TypeChartTool: React.FC<{ locale: Locale }> = ({ locale }) => {
                 {g.items.map((item) => (
                   <span
                     key={item.type}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white"
-                    style={{ backgroundColor: TYPE_META[item.type].color }}
+                    className="glass-control inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-slate-800 dark:text-slate-100"
                   >
                     <TypeIcon type={item.type} size={14} locale={locale} />
                     <span>{TYPE_NAMES[locale][item.type]}</span>
